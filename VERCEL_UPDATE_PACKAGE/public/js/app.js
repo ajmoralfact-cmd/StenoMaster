@@ -6954,7 +6954,7 @@ ${link}`;
       });
 
       const isEn = this.currentLang === 'en';
-      const html = displayCats.map(cat => {
+      const buildCatCard = (cat) => {
         const userUnlockedIds = (this.user && (this.user.unlocked_category_ids || this.user.unlocked_categories)) || [];
         const hasFullAccess = Boolean(this.user && (this.user.role === 'admin' || this.user.subscription_status === 'active' || this.user.is_free_access));
         const isCatDirectlyUnlocked = Array.isArray(userUnlockedIds) && userUnlockedIds.map(Number).includes(Number(cat.id));
@@ -7031,9 +7031,12 @@ ${link}`;
             </div>
           </div>
         `;
-      }).join('');
+      };
+      const homeCatsOnly = displayCats.filter(c => String(c.slug || '') !== 'hindi-100wpm-special');
+      const homeHtml = homeCatsOnly.map(buildCatCard).join('');
+      const html = displayCats.map(buildCatCard).join('');
 
-      if (homeContainer) homeContainer.innerHTML = html;
+      if (homeContainer) homeContainer.innerHTML = homeHtml;
       if (classesContainer) {
         classesContainer.innerHTML = html;
         if (this.activeClassesSpeedFilter) {
