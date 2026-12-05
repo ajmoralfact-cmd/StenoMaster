@@ -31,6 +31,7 @@ import db
 import hindi_converter
 import evaluation
 import ai_voice_service
+import sitemap_generator
 from cashfree_service import CashfreeService
 
 PORT = 8085
@@ -397,6 +398,24 @@ class StenoMasterHandler(http.server.SimpleHTTPRequestHandler):
                 self.wfile.write(content)
                 return
 
+        # Serve auto-synced XML Sitemap
+        if path == '/sitemap.xml':
+            try:
+                if not IS_SERVERLESS:
+                    xml_text, _, _ = sitemap_generator.sync_sitemap_files(BASE_DIR)
+                else:
+                    xml_text, _ = sitemap_generator.build_sitemap_xml(STATIC_DIR)
+                content = xml_text.encode('utf-8')
+                self.send_response(200)
+                self.send_header('Content-Type', 'application/xml; charset=utf-8')
+                self.send_header('Cache-Control', 'public, max-age=0, must-revalidate')
+                self.send_header('Content-Length', str(len(content)))
+                self.end_headers()
+                self.wfile.write(content)
+                return
+            except Exception:
+                pass
+
         # Serve SEO Landing Pages (clean URLs without .html)
         seo_landing_map = {
             '/hindi-steno-practice': 'hindi-steno-practice.html',
@@ -409,6 +428,8 @@ class StenoMasterHandler(http.server.SimpleHTTPRequestHandler):
             '/90-wpm-hindi-steno-test/': '90-wpm-hindi-steno-test.html',
             '/100-wpm-hindi-steno-test': '100-wpm-hindi-steno-test.html',
             '/100-wpm-hindi-steno-test/': '100-wpm-hindi-steno-test.html',
+            '/plans': 'plans.html',
+            '/plans/': 'plans.html',
         }
         if path in seo_landing_map:
             seo_file = os.path.join(STATIC_DIR, seo_landing_map[path])
