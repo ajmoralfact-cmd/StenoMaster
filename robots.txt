@@ -1,15 +1,19 @@
-# StenoMaster Robots.txt - Optimized for Googlebot, Bingbot & Search Crawlers
+# Steno Master Robots.txt - Optimized for Googlebot, Bingbot & Search Crawlers
 User-agent: *
+Allow: /api/passages
+Allow: /api/categories
+Disallow: /api/
+Disallow: /admin
+Disallow: /admin/
+Disallow: /admin.html
+Disallow: /uploads/
+Disallow: /scratch/
+Disallow: /tests/
+Disallow: /?auth=
+Disallow: /*?auth=
 Allow: /
 Allow: /assets/
 Allow: /css/
 Allow: /js/
 
-# Disallow private API endpoints, uploads, and admin portal
-Disallow: /api/
-Disallow: /admin.html
-Disallow: /admin/
-Disallow: /uploads/
-
-# Sitemap location
 Sitemap: https://stenomaster.co.in/sitemap.xml
