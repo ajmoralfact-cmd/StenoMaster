@@ -632,7 +632,19 @@ details.seo-faq-item p {
 }
 
 @media (max-width: 767px) {
-  .seo-nav-links { display: none; }
+  .seo-navbar-inner { flex-wrap: wrap; row-gap: 8px; padding: 8px 12px; }
+  .seo-nav-links {
+    display: flex;
+    order: 3;
+    width: 100%;
+    overflow-x: auto;
+    white-space: nowrap;
+    gap: 6px;
+    padding: 4px 0 2px 0;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .seo-nav-links::-webkit-scrollbar { display: none; }
   .seo-container { padding: 14px 12px 44px 12px; }
   .seo-landing-hero { padding: 18px 16px; border-radius: 14px; }
   .seo-landing-hero h1 { font-size: 1.38rem; }
