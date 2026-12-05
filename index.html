@@ -156,23 +156,30 @@
         "@id": "https://stenomaster.co.in/#website",
         "url": "https://stenomaster.co.in/",
         "name": "Steno Master",
-        "alternateName": ["StenoMaster", "स्टेनो मास्टर"],
+        "alternateName": [
+          "StenoMaster",
+          "स्टेनो मास्टर"
+        ],
         "description": "Steno Master पर हिंदी स्टेनोग्राफी की 80, 90 और 100 WPM डिक्टेशन का अभ्यास करें। ऑनलाइन टेस्ट, हिंदी स्टेनो प्रैक्टिस और नियमित अभ्यास सामग्री प्राप्त करें।",
-        "inLanguage": ["hi", "en"],
-        "potentialAction": {
-          "@type": "SearchAction",
-          "target": {
-            "@type": "EntryPoint",
-            "urlTemplate": "https://stenomaster.co.in/?q={search_term_string}"
-          },
-          "query-input": "required name=search_term_string"
+        "inLanguage": [
+          "hi",
+          "en"
+        ],
+        "publisher": {
+          "@id": "https://stenomaster.co.in/#organization"
         }
       },
       {
-        "@type": "EducationalOrganization",
+        "@type": [
+          "Organization",
+          "EducationalOrganization"
+        ],
         "@id": "https://stenomaster.co.in/#organization",
         "name": "Steno Master",
-        "alternateName": "StenoMaster",
+        "alternateName": [
+          "StenoMaster",
+          "स्टेनो मास्टर"
+        ],
         "url": "https://stenomaster.co.in/",
         "logo": {
           "@type": "ImageObject",
@@ -181,7 +188,43 @@
           "height": 256
         },
         "image": "https://stenomaster.co.in/assets/og-banner.png",
+        "email": "stenomaster101@gmail.com",
+        "sameAs": [
+          "https://t.me/+Flh4wmJt6lA1MGE1"
+        ],
+        "contactPoint": {
+          "@type": "ContactPoint",
+          "contactType": "customer support",
+          "email": "stenomaster101@gmail.com",
+          "availableLanguage": [
+            "Hindi",
+            "English"
+          ]
+        },
         "description": "Steno Master पर SSC Stenographer, UPSSSC और हाई कोर्ट परीक्षाओं के लिए 80, 90 और 100 WPM हिंदी स्टेनोग्राफी डिक्टेशन और ऑनलाइन टाइपिंग टेस्ट अभ्यास उपलब्ध है।"
+      },
+      {
+        "@type": "WebPage",
+        "@id": "https://stenomaster.co.in/#webpage",
+        "url": "https://stenomaster.co.in/",
+        "name": "Steno Master – Hindi Stenography Practice & Test",
+        "description": "Steno Master पर हिंदी स्टेनोग्राफी की 80, 90 और 100 WPM डिक्टेशन का अभ्यास करें। ऑनलाइन टेस्ट, हिंदी स्टेनो प्रैक्टिस और नियमित अभ्यास सामग्री प्राप्त करें।",
+        "isPartOf": {
+          "@id": "https://stenomaster.co.in/#website"
+        },
+        "about": {
+          "@id": "https://stenomaster.co.in/#organization"
+        },
+        "breadcrumb": {
+          "@id": "https://stenomaster.co.in/#breadcrumb"
+        },
+        "primaryImageOfPage": {
+          "@type": "ImageObject",
+          "url": "https://stenomaster.co.in/assets/og-banner.png",
+          "width": 1200,
+          "height": 630
+        },
+        "inLanguage": "hi"
       },
       {
         "@type": "WebApplication",
@@ -190,17 +233,14 @@
         "url": "https://stenomaster.co.in/",
         "applicationCategory": "EducationalApplication",
         "operatingSystem": "Web, Windows, macOS, Android, iOS",
+        "publisher": {
+          "@id": "https://stenomaster.co.in/#organization"
+        },
         "offers": {
           "@type": "Offer",
           "price": "0",
-          "priceCurrency": "INR"
-        },
-        "aggregateRating": {
-          "@type": "AggregateRating",
-          "ratingValue": "4.9",
-          "reviewCount": "1280",
-          "bestRating": "5",
-          "worstRating": "1"
+          "priceCurrency": "INR",
+          "description": "निःशुल्क डेमो डिक्टेशन एवं सेल्फ टाइपिंग अभ्यास"
         }
       },
       {
@@ -209,9 +249,17 @@
         "name": "हिंदी स्टेनोग्राफी अभ्यास और ऑनलाइन डिक्टेशन टेस्ट (80, 90, 100 WPM)",
         "description": "SSC Steno Grade C & D, UPSSSC व हाई कोर्ट परीक्षा हेतु 80, 90 और 100 WPM हिंदी ऑडियो डिक्टेशन, रामधारी गुप्ता खंड 1 और 2, आनंद पत्रिका एवं रीयल-टाइम टाइपिंग टेस्ट।",
         "provider": {
-          "@type": "Organization",
-          "name": "Steno Master",
-          "sameAs": "https://stenomaster.co.in/"
+          "@id": "https://stenomaster.co.in/#organization"
+        },
+        "offers": {
+          "@type": "Offer",
+          "category": "Online",
+          "price": "0",
+          "priceCurrency": "INR"
+        },
+        "hasCourseInstance": {
+          "@type": "CourseInstance",
+          "courseMode": "online"
         }
       },
       {
@@ -267,27 +315,52 @@
           {
             "@type": "ListItem",
             "position": 1,
-            "name": "Steno Master Home",
+            "name": "Steno Master",
             "item": "https://stenomaster.co.in/"
-          },
-          {
-            "@type": "ListItem",
-            "position": 2,
-            "name": "हिंदी स्टेनोग्राफी एवं डिक्टेशन अभ्यास",
-            "item": "https://stenomaster.co.in/#/classes"
           }
         ]
       },
       {
         "@type": "ItemList",
         "@id": "https://stenomaster.co.in/#modules",
-        "name": "हिंदी स्टेनोग्राफी और डिक्टेशन अभ्यास श्रेणियाँ",
+        "name": "हिंदी स्टेनोग्राफी और डिक्टेशन अभ्यास पृष्ठ",
         "itemListElement": [
-          { "@type": "ListItem", "position": 1, "name": "हिंदी स्टेनोग्राफी अभ्यास", "url": "https://stenomaster.co.in/#/classes" },
-          { "@type": "ListItem", "position": 2, "name": "हिंदी डिक्टेशन टेस्ट", "url": "https://stenomaster.co.in/#/category-detail?id=126" },
-          { "@type": "ListItem", "position": 3, "name": "80 WPM डिक्टेशन अभ्यास", "url": "https://stenomaster.co.in/#/classes?speed=80" },
-          { "@type": "ListItem", "position": 4, "name": "90 WPM डिक्टेशन अभ्यास", "url": "https://stenomaster.co.in/#/classes?speed=90" },
-          { "@type": "ListItem", "position": 5, "name": "100 WPM डिक्टेशन अभ्यास", "url": "https://stenomaster.co.in/#/classes?speed=100" }
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "हिंदी स्टेनोग्राफी अभ्यास",
+            "url": "https://stenomaster.co.in/hindi-steno-practice"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "हिंदी डिक्टेशन टेस्ट",
+            "url": "https://stenomaster.co.in/hindi-steno-dictation"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "80 WPM डिक्टेशन अभ्यास",
+            "url": "https://stenomaster.co.in/80-wpm-hindi-steno-test"
+          },
+          {
+            "@type": "ListItem",
+            "position": 4,
+            "name": "90 WPM डिक्टेशन अभ्यास",
+            "url": "https://stenomaster.co.in/90-wpm-hindi-steno-test"
+          },
+          {
+            "@type": "ListItem",
+            "position": 5,
+            "name": "100 WPM डिक्टेशन अभ्यास",
+            "url": "https://stenomaster.co.in/100-wpm-hindi-steno-test"
+          },
+          {
+            "@type": "ListItem",
+            "position": 6,
+            "name": "Steno Master Pro Pass & Plans",
+            "url": "https://stenomaster.co.in/plans"
+          }
         ]
       }
     ]
