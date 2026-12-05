@@ -1,0 +1,46 @@
+{
+  "name": "Steno Master – Hindi Stenography Practice, Dictation & Online Test",
+  "short_name": "Steno Master",
+  "description": "Steno Master पर हिंदी स्टेनोग्राफी की 80, 90 और 100 WPM डिक्टेशन का अभ्यास करें। ऑनलाइन टेस्ट, हिंदी स्टेनो प्रैक्टिस और नियमित अभ्यास सामग्री प्राप्त करें।",
+  "lang": "hi",
+  "dir": "ltr",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#2563eb",
+  "orientation": "portrait-primary",
+  "categories": ["education", "productivity"],
+  "icons": [
+    {
+      "src": "/assets/icon-192.png",
+      "type": "image/png",
+      "sizes": "192x192",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/assets/icon-512.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/assets/logo.png",
+      "type": "image/png",
+      "sizes": "256x256",
+      "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "डिक्टेशन प्रैक्टिस (Practice)",
+      "url": "/",
+      "icons": [{ "src": "/assets/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "लीडरबोर्ड (Leaderboard)",
+      "url": "/#/leaderboard",
+      "icons": [{ "src": "/assets/icon-192.png", "sizes": "192x192" }]
+    }
+  ]
+}

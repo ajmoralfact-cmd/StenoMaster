@@ -1,7 +1,7 @@
 {
-  "name": "StenoMaster — Professional Stenographer Platform",
-  "short_name": "StenoMaster",
-  "description": "भारत का #1 ऑनलाइन स्टेनोग्राफी एवं टाइपिंग प्रैक्टिस प्लेटफॉर्म। SSC Steno, UPSSSC, और Court परीक्षाओं के लिए 80 व 100 WPM ऑडियो डिक्टेशन।",
+  "name": "Steno Master – Hindi Stenography Practice, Dictation & Online Test",
+  "short_name": "Steno Master",
+  "description": "Steno Master पर हिंदी स्टेनोग्राफी की 80, 90 और 100 WPM डिक्टेशन का अभ्यास करें। ऑनलाइन टेस्ट, हिंदी स्टेनो प्रैक्टिस और नियमित अभ्यास सामग्री प्राप्त करें।",
   "lang": "hi",
   "dir": "ltr",
   "start_url": "/",

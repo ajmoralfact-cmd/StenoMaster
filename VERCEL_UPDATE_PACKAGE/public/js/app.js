@@ -3504,6 +3504,15 @@ class StenoApp {
     if (viewId === 'admin') {
       const adminTab = (params && params.adminTab) || (window.stenoAdmin && window.stenoAdmin.activeTab) || localStorage.getItem('stenomaster_last_admin_tab') || 'overview';
       routeStr = `admin/${adminTab}`;
+    } else if (viewId === 'classes') {
+      if (params && params.speed) {
+        this.activeClassesSpeedFilter = parseInt(params.speed, 10) || 0;
+        if (this.activeClassesSpeedFilter) {
+          routeStr = `classes?speed=${this.activeClassesSpeedFilter}`;
+        }
+      } else if (!isBack) {
+        this.activeClassesSpeedFilter = 0;
+      }
     } else if (viewId === 'category-detail') {
       const cId = (params && params.id) || this.currentCategoryId;
       if (cId) routeStr = `category-detail?id=${cId}`;
@@ -3530,7 +3539,7 @@ class StenoApp {
 
     // Update document title dynamically
     const pageTitles = {
-      'home': 'डैशबोर्ड (Dashboard) — StenoMaster',
+      'home': 'Steno Master – Hindi Stenography Practice, Dictation & Online Test',
       'category-detail': 'डिक्टेशन कक्षाएं — StenoMaster',
       'self-practice': 'सेल्फ प्रैक्टिस — StenoMaster',
       'classes': 'अभ्यास कक्षाएं (Classes) — StenoMaster',
@@ -7025,7 +7034,14 @@ ${link}`;
       }).join('');
 
       if (homeContainer) homeContainer.innerHTML = html;
-      if (classesContainer) classesContainer.innerHTML = html;
+      if (classesContainer) {
+        classesContainer.innerHTML = html;
+        if (this.activeClassesSpeedFilter) {
+          this.filterClassesBySpeed(this.activeClassesSpeedFilter);
+        } else if (typeof this.syncSpeedChipsUI === 'function') {
+          this.syncSpeedChipsUI(0);
+        }
+      }
     } catch (err) {
       console.error('Error in renderHorizontalCategories:', err);
     }
@@ -8967,15 +8983,38 @@ ${link}`;
     this.openPractice(pId);
   }
 
+  openSpeedPractice(wpm) {
+    const targetSpeed = parseInt(wpm, 10) || 0;
+    this.activeClassesSpeedFilter = targetSpeed;
+    this.navigate('classes', targetSpeed ? { speed: targetSpeed } : {});
+    setTimeout(() => {
+      this.filterClassesBySpeed(targetSpeed);
+    }, 30);
+  }
+
+  syncSpeedChipsUI(wpm) {
+    const target = parseInt(wpm, 10) || 0;
+    document.querySelectorAll('.desktop-speed-chip').forEach(btn => {
+      const btnSpeed = parseInt(btn.getAttribute('data-speed') || '0', 10);
+      btn.classList.toggle('btn-primary', btnSpeed === target);
+      btn.classList.toggle('btn-secondary', btnSpeed !== target);
+    });
+    document.querySelectorAll('.mobile-speed-chip').forEach(btn => {
+      const oc = btn.getAttribute('onclick') || '';
+      const isMatch = oc.includes(`(${target},`) || (target === 0 && oc.includes('(0,'));
+      btn.classList.toggle('active', isMatch);
+    });
+  }
+
   filterClassesMobile(query) {
     const q = (query || '').toLowerCase().trim();
     const catList = document.getElementById('classesCategoriesList');
     if (!catList) return;
-    const cards = catList.querySelectorAll('.series-card, .category-row-card');
+    const cards = catList.querySelectorAll('.category-series-card, .series-card, .category-row-card');
     cards.forEach(card => {
       const text = card.textContent.toLowerCase();
       if (!q || text.includes(q)) {
-        card.style.display = '';
+        card.style.display = 'flex';
       } else {
         card.style.display = 'none';
       }
@@ -8983,20 +9022,26 @@ ${link}`;
   }
 
   filterClassesBySpeed(wpm, btnEl) {
-    if (btnEl) {
+    const targetWpm = parseInt(wpm, 10) || 0;
+    this.activeClassesSpeedFilter = targetWpm;
+    this.syncSpeedChipsUI(targetWpm);
+    if (btnEl && btnEl.classList.contains('mobile-speed-chip')) {
       document.querySelectorAll('.mobile-speed-chip').forEach(c => c.classList.remove('active'));
       btnEl.classList.add('active');
     }
     const catList = document.getElementById('classesCategoriesList');
     if (!catList) return;
-    const cards = catList.querySelectorAll('.series-card, .category-row-card');
+    const cards = catList.querySelectorAll('.category-series-card, .series-card, .category-row-card');
     cards.forEach(card => {
-      if (!wpm || wpm === 0) {
-        card.style.display = '';
+      if (!targetWpm || targetWpm === 0) {
+        card.style.display = 'flex';
       } else {
         const text = card.textContent;
-        const speedMatch = text.includes(`${wpm} WPM`) || text.includes(`${wpm} शब्द`) || text.includes(`गति ${wpm}`);
-        card.style.display = speedMatch ? '' : 'none';
+        let speedMatch = text.includes(`${targetWpm} WPM`) || text.includes(`${targetWpm} शब्द`) || text.includes(`गति ${targetWpm}`);
+        if (!speedMatch && (targetWpm === 80 || targetWpm === 100)) {
+          speedMatch = text.includes('80 - 100') || text.includes('80-100');
+        }
+        card.style.display = speedMatch ? 'flex' : 'none';
       }
     });
   }
@@ -9008,7 +9053,7 @@ ${link}`;
     }
     const catList = document.getElementById('classesCategoriesList');
     if (!catList) return;
-    const cards = catList.querySelectorAll('.series-card, .category-row-card');
+    const cards = catList.querySelectorAll('.category-series-card, .series-card, .category-row-card');
     cards.forEach(card => {
       const text = card.textContent.toLowerCase();
       if (lang === 'hi') {

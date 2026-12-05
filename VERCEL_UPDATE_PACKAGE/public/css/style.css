@@ -424,6 +424,7 @@ body {
 /* Main Content Area — Full width on normal screens, no huge 260px blank margin */
 .main-wrapper {
   flex: 1;
+  min-width: 0;
   margin-left: 0;
   display: flex;
   flex-direction: column;
@@ -16553,4 +16554,405 @@ body.dark .modern-tag-paid,
 body.dark #view-category-detail,
 [data-theme="dark"] #view-category-detail {
   background: #090e17 !important;
+}
+
+
+/* ==========================================================================
+   SEO HERO BANNER, 5-SECTION PRACTICE HUB & FOOTER (MOBILE & DESKTOP)
+   ========================================================================== */
+.seo-hero-banner {
+  background: linear-gradient(135deg, rgba(239, 246, 255, 0.96) 0%, rgba(255, 255, 255, 0.98) 55%, rgba(240, 253, 250, 0.95) 100%);
+  border: 1.5px solid rgba(59, 130, 246, 0.25);
+  border-bottom: 3px solid #2563eb;
+  border-radius: 16px;
+  padding: 16px 20px;
+  margin-bottom: 14px;
+  box-shadow: 0 6px 18px -4px rgba(37, 99, 235, 0.09);
+  box-sizing: border-box;
+  max-width: 100%;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.seo-hero-top-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 14px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.seo-hero-text-col {
+  flex: 1 1 200px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.seo-brand-kicker {
+  margin-bottom: 6px;
+}
+
+.seo-kicker-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #1d4ed8;
+  background: rgba(37, 99, 235, 0.1);
+  border: 1px solid rgba(37, 99, 235, 0.22);
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+
+.seo-hero-h1 {
+  margin: 0 0 6px 0;
+  font-size: 1.52rem;
+  font-weight: 850;
+  line-height: 1.28;
+  color: #0f172a;
+  letter-spacing: -0.015em;
+}
+
+.seo-hero-desc {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.55;
+  color: #334155;
+  max-width: 820px;
+}
+
+.seo-hero-status-col {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.seo-hero-quick-links {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.seo-quick-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 13px;
+  border-radius: 10px;
+  font-size: 0.8rem;
+  font-weight: 750;
+  text-decoration: none;
+  color: #1e293b;
+  background: #ffffff;
+  border: 1.5px solid #cbd5e1;
+  box-shadow: 0 2px 5px rgba(15, 23, 42, 0.04);
+  transition: all 0.18s ease;
+}
+
+.seo-quick-link:hover {
+  border-color: #2563eb;
+  color: #1d4ed8;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 10px rgba(37, 99, 235, 0.14);
+}
+
+.seo-quick-link.seo-ql-primary {
+  background: linear-gradient(135deg, #2563eb, #1d4ed8);
+  color: #ffffff;
+  border-color: #1d4ed8;
+}
+
+.seo-quick-link.seo-ql-primary:hover {
+  color: #ffffff;
+  box-shadow: 0 6px 14px rgba(37, 99, 235, 0.28);
+}
+
+/* 5-Section Practice Hub */
+.seo-practice-hub {
+  margin-top: 24px;
+  margin-bottom: 18px;
+  background: linear-gradient(180deg, rgba(248, 250, 252, 0.96) 0%, rgba(241, 245, 249, 0.9) 100%);
+  border: 1.5px solid #dbe4ef;
+  border-radius: 18px;
+  padding: 20px;
+}
+
+.seo-hub-header {
+  margin-bottom: 16px;
+}
+
+.seo-hub-title {
+  margin: 0 0 4px 0;
+  font-size: 1.2rem;
+  font-weight: 850;
+  color: #0f172a;
+}
+
+.seo-hub-subtitle {
+  margin: 0;
+  font-size: 0.85rem;
+  color: #475569;
+  font-weight: 500;
+}
+
+.seo-topics-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.seo-topic-card {
+  background: #ffffff;
+  border: 1.5px solid #dbe4ef;
+  border-bottom: 3.5px solid #3b82f6;
+  border-radius: 14px;
+  padding: 15px 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.seo-topic-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 20px rgba(37, 99, 235, 0.1);
+}
+
+.seo-topic-badge {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  font-size: 0.72rem;
+  font-weight: 800;
+  padding: 3px 9px;
+  border-radius: 6px;
+}
+
+.seo-topic-badge.badge-steno { background: rgba(37, 99, 235, 0.1); color: #1d4ed8; }
+.seo-topic-badge.badge-dict { background: rgba(16, 185, 129, 0.12); color: #047857; }
+.seo-topic-badge.badge-80 { background: rgba(2, 132, 199, 0.12); color: #0369a1; }
+.seo-topic-badge.badge-90 { background: rgba(217, 119, 6, 0.12); color: #b45309; }
+.seo-topic-badge.badge-100 { background: rgba(124, 58, 237, 0.12); color: #6d28d9; }
+
+.seo-topic-title {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 850;
+  color: #0f172a;
+}
+
+.seo-topic-desc {
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.55;
+  color: #475569;
+  flex: 1;
+}
+
+.seo-topic-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid #e2e8f0;
+}
+
+.seo-topic-link {
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: #2563eb;
+  text-decoration: none;
+}
+
+.seo-topic-link:hover {
+  text-decoration: underline;
+}
+
+.seo-topic-sublink {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: #475569;
+  text-decoration: none;
+  background: #f1f5f9;
+  padding: 4px 9px;
+  border-radius: 6px;
+}
+
+.seo-topic-sublink:hover {
+  color: #0f172a;
+  background: #e2e8f0;
+}
+
+/* SEO Footer */
+.seo-home-footer {
+  margin-top: 14px;
+  padding: 14px 18px;
+  border-radius: 14px;
+  background: var(--bg-card, #ffffff);
+  border: 1px solid var(--border, #e2e8f0);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: 0.82rem;
+  color: var(--text-muted, #475569);
+}
+
+.seo-footer-brand strong {
+  color: var(--text-main, #0f172a);
+}
+
+.seo-footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.seo-footer-links a {
+  color: #2563eb;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.seo-footer-links a:hover {
+  text-decoration: underline;
+}
+
+/* Dark Theme Support */
+[data-theme="dark"] .seo-hero-banner,
+body.dark .seo-hero-banner {
+  background: linear-gradient(135deg, rgba(15, 23, 42, 0.96) 0%, rgba(30, 41, 59, 0.94) 100%);
+  border-color: rgba(59, 130, 246, 0.35);
+}
+
+[data-theme="dark"] .seo-hero-h1,
+[data-theme="dark"] .seo-hub-title,
+[data-theme="dark"] .seo-topic-title,
+body.dark .seo-hero-h1,
+body.dark .seo-hub-title,
+body.dark .seo-topic-title {
+  color: #f8fafc;
+}
+
+[data-theme="dark"] .seo-hero-desc,
+[data-theme="dark"] .seo-hub-subtitle,
+[data-theme="dark"] .seo-topic-desc,
+body.dark .seo-hero-desc,
+body.dark .seo-hub-subtitle,
+body.dark .seo-topic-desc {
+  color: #cbd5e1;
+}
+
+[data-theme="dark"] .seo-quick-link,
+body.dark .seo-quick-link {
+  background: #1e293b;
+  color: #e2e8f0;
+  border-color: #334155;
+}
+
+[data-theme="dark"] .seo-practice-hub,
+body.dark .seo-practice-hub {
+  background: rgba(15, 23, 42, 0.85);
+  border-color: #334155;
+}
+
+[data-theme="dark"] .seo-topic-card,
+body.dark .seo-topic-card {
+  background: #1e293b;
+  border-color: #334155;
+  border-bottom-color: #3b82f6;
+}
+
+[data-theme="dark"] .seo-topic-actions,
+body.dark .seo-topic-actions {
+  border-top-color: #334155;
+}
+
+[data-theme="dark"] .seo-topic-sublink,
+body.dark .seo-topic-sublink {
+  background: #0f172a;
+  color: #cbd5e1;
+}
+
+[data-theme="dark"] .seo-topic-link,
+[data-theme="dark"] .seo-footer-links a {
+  color: #60a5fa;
+}
+
+/* Responsive Tablet & Mobile */
+@media (max-width: 1024px) {
+  .seo-topics-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 767px) {
+  html, body, .app-container, .main-wrapper, #view-home {
+    max-width: 100vw !important;
+    min-width: 0 !important;
+    overflow-x: hidden !important;
+  }
+  .seo-hero-banner {
+    margin: 10px 12px 4px 12px;
+    width: calc(100% - 24px);
+    padding: 13px 14px;
+    border-radius: 14px;
+  }
+  .seo-hero-h1 {
+    font-size: 1.15rem;
+    line-height: 1.32;
+    overflow-wrap: break-word;
+  }
+  .seo-hero-desc {
+    font-size: 0.79rem;
+    line-height: 1.45;
+    overflow-wrap: break-word;
+  }
+  .seo-hero-quick-links {
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 10px;
+    max-width: 100%;
+  }
+  .seo-quick-link {
+    padding: 6px 10px;
+    font-size: 0.74rem;
+    white-space: nowrap;
+  }
+  .seo-practice-hub {
+    margin: 14px 12px 12px 12px;
+    width: calc(100% - 24px);
+    box-sizing: border-box;
+    padding: 14px;
+    border-radius: 14px;
+  }
+  .seo-hub-title {
+    font-size: 1.05rem;
+  }
+  .seo-topics-grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .seo-topic-card {
+    padding: 13px;
+    min-width: 0;
+  }
+  .seo-home-footer {
+    margin: 10px 12px 16px 12px;
+    width: calc(100% - 24px);
+    box-sizing: border-box;
+    padding: 12px 14px;
+    flex-direction: column;
+    align-items: flex-start;
+  }
 }
