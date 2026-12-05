@@ -23,8 +23,6 @@
   <meta name="twitter:image" content="https://stenomaster.co.in/assets/og-banner.png">
 
   <link rel="icon" type="image/png" href="/assets/logo.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="/css/seo_landing.css?v=1.0">
 
   <script type="application/ld+json">
@@ -116,7 +114,7 @@
   <header class="seo-navbar">
     <div class="seo-navbar-inner">
       <a href="/" class="seo-nav-brand">
-        <img src="/assets/logo.png" alt="Steno Master – हिंदी डिक्टेशन प्लेटफॉर्म लोगो">
+        <picture style="display:contents;"><source srcset="/assets/logo.webp" type="image/webp"><img src="/assets/logo.png" alt="Steno Master – हिंदी डिक्टेशन प्लेटफॉर्म लोगो" width="36" height="36" decoding="async"></picture>
         <span>Steno Master</span>
       </a>
       <nav class="seo-nav-links" aria-label="स्टेनोग्राफी पृष्ठ नेविगेशन">
@@ -293,7 +291,7 @@
     </div>
   </footer>
 
-  <script src="/js/seo_landing.js?v=1.0"></script>
+  <script defer src="/js/seo_landing.js?v=1.0"></script>
   <script>
     loadRealDictationsForSeoPage({ limit: 9 });
   </script>

@@ -34,12 +34,10 @@
   <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Mukta:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Mukta:wght@400;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Mukta:wght@400;600;700;800&display=swap" rel="stylesheet"></noscript>
   <link rel="stylesheet" href="/css/style.css?v=23.0">
 
-  <!-- Font Preloads for Instant Hindi Typography -->
-  <link rel="preload" href="/assets/fonts/Mangal.ttf" as="font" type="font/ttf" crossorigin>
-  <link rel="preload" href="/assets/fonts/Kruti_Dev_010.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="preload" href="/assets/banners/plans_hero_banner.webp" as="image" type="image/webp" fetchpriority="high">
 
   <!-- Theme flash prevention -->
   <script>
@@ -127,7 +125,7 @@
     <aside class="sidebar slide-drawer" id="appSidebar" role="navigation" aria-label="Sidebar Navigation">
       <div class="sidebar-header">
         <a href="/" class="brand-logo" title="StenoMaster — मुख्य पृष्ठ">
-          <img src="/assets/logo.png" alt="StenoMaster Logo" class="brand-logo-img" width="36" height="36" loading="lazy">
+          <picture style="display:contents;"><source srcset="/assets/logo.webp" type="image/webp"><img src="/assets/logo.png" alt="StenoMaster Logo" class="brand-logo-img" width="36" height="36" loading="lazy" decoding="async"></picture>
           <div>
             <div class="brand-name-text">StenoMaster</div>
             <div class="brand-tagline-text" style="font-size:0.65rem; color:var(--text-muted); font-weight:500;">Listen. Type. Improve.</div>
@@ -157,7 +155,7 @@
             </svg>
           </button>
           <a href="/" class="header-brand-link" title="StenoMaster">
-            <img src="/assets/logo.png" alt="StenoMaster" class="header-brand-logo" width="34" height="34">
+            <picture style="display:contents;"><source srcset="/assets/logo.webp" type="image/webp"><img src="/assets/logo.png" alt="StenoMaster" class="header-brand-logo" width="34" height="34" decoding="async"></picture>
             <span class="header-brand-name">StenoMaster</span>
             <span class="header-view-badge hide-mobile" id="activeViewBadge">Subscription Plans</span>
           </a>
@@ -199,7 +197,7 @@
 
           <!-- Top Hero Banner (User Uploaded 3rd Image Poster) -->
           <div class="plans-top-hero-banner">
-            <img src="/assets/banners/plans_hero_banner.jpg" alt="Stenomaster Selection in SSC, High Court, UPSSSC" loading="eager">
+            <picture style="display:contents;"><source srcset="/assets/banners/plans_hero_banner.webp" type="image/webp"><img src="/assets/banners/plans_hero_banner.jpg" alt="Stenomaster Selection in SSC, High Court, UPSSSC" width="1024" height="275" loading="eager" fetchpriority="high" decoding="async"></picture>
           </div>
 
           <!-- Header with Title & Subtitle -->
@@ -1177,11 +1175,10 @@
   
 
   <!-- Core Lightweight Scripts -->
-  <script src="/js/audio_player.js?v=21.1"></script>
-  <script src="/js/keyboard_map.js?v=8.1"></script>
-  <script src="/js/typing_engine.js?v=21.1"></script>
-  <script src="/js/ocr_service.js?v=1.1"></script>
-  <script src="/js/app.js?v=21.8"></script>
+  <script defer src="/js/audio_player.js?v=24.1"></script>
+  <script defer src="/js/keyboard_map.js?v=8.1"></script>
+  <script defer src="/js/typing_engine.js?v=24.0"></script>
+  <script defer src="/js/app.js?v=33.1"></script>
 
   <!-- Plans Page Bootstrap Script -->
   <script>

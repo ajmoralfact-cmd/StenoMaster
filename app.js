@@ -4868,7 +4868,8 @@ class StenoApp {
   async ensureComparisonView() {
     if (window.stenoComparisonView) return window.stenoComparisonView;
     try {
-      await this.loadScript('/js/comparison_view.js?v=16.1');
+      if (!window.stenoDictionary) await this.loadScript('/js/steno_dictionary.js?v=1.0');
+      await this.loadScript('/js/comparison_view.js?v=21.5');
     } catch (e) {
       console.warn('Failed to dynamic load comparison_view.js:', e);
     }
@@ -4901,6 +4902,8 @@ class StenoApp {
       return;
     }
     const type = this.currentPassage.steno_notes_type || (this.currentPassage.steno_notes_url.toLowerCase().endsWith('.pdf') ? 'pdf' : 'image');
+    await this.ensureComparisonView();
+    if (!window.stenoComparisonView) return;
     stenoComparisonView.openStenoLightbox(
       this.currentPassage.steno_notes_url,
       type,

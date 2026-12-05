@@ -11,7 +11,7 @@
   </script>
 
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>स्टेनो टंकण अभ्यास — StenoMaster</title>
   <meta name="description" content="StenoMaster Live Dictation Practice Room — 80/100 WPM Audio Dictation with real-time scoring.">
   <meta name="robots" content="noindex, nofollow">
@@ -21,9 +21,6 @@
   <meta name="theme-color" content="#2563eb">
   <link rel="icon" type="image/png" sizes="256x256" href="/assets/logo.png">
 
-  <!-- Google Fonts -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="/css/style.css?v=24.0">
 
   <!-- Shield Root Hindi Shorthand Content from Chrome / Browser Auto-Translation -->
@@ -217,7 +214,7 @@
             </div>
           </div>
 
-          <audio id="stenoMainAudio" preload="auto" playsinline webkit-playsinline style="display:none;"></audio>
+          <audio id="stenoMainAudio" preload="metadata" playsinline webkit-playsinline style="display:none;"></audio>
           <!-- Audio Player Card -->
           <div class="audio-player-card sm-audio-ribbon">
             <!-- Mobile Step 1: Dictation Hero Gauge (Demo 3 - Mobile Only) -->
@@ -642,14 +639,10 @@
 
   <!-- Scripts (same as index.html) -->
   <script defer src="https://sdk.cashfree.com/js/v3/cashfree.js"></script>
-  <script src="/js/charts.js?v=13.5"></script>
-  <script src="/js/steno_dictionary.js?v=1.0"></script>
-  <script src="/js/comparison_view.js?v=21.5"></script>
-  <script src="/js/audio_player.js?v=24.0"></script>
-  <script src="/js/keyboard_map.js?v=8.1"></script>
-  <script src="/js/typing_engine.js?v=24.0"></script>
-  <script src="/js/ocr_service.js?v=1.1"></script>
-  <script src="/js/app.js?v=24.0"></script>
+  <script defer src="/js/audio_player.js?v=24.1"></script>
+  <script defer src="/js/keyboard_map.js?v=8.1"></script>
+  <script defer src="/js/typing_engine.js?v=24.0"></script>
+  <script defer src="/js/app.js?v=33.1"></script>
 
   <!-- Practice Page Bootstrap -->
   <script>

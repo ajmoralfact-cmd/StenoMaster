@@ -71,12 +71,13 @@ class StenoAudioPlayer {
     this.playRequestedWhenReady = false;
 
     this.initListeners();
-    this.initCountdownAudios();
+    // Countdown audios loaded lazily on dictation entry or countdown enable
     this.initMediaSession();
   }
 
   toggleCountdownSetting() {
     this.enableCountdown = !this.enableCountdown;
+    if (this.enableCountdown) this.initCountdownAudios();
     try {
       localStorage.setItem('stenomaster_enable_countdown', String(this.enableCountdown));
     } catch(e) {}
@@ -199,6 +200,7 @@ class StenoAudioPlayer {
     const rate = this.currentWpm / (this.baseTargetWpm || 80);
     this.playbackSpeed = Math.max(0.4, Math.min(2.5, rate));
 
+    if (this.enableCountdown) this.initCountdownAudios();
     if (audioUrl && audioUrl.trim() !== '') {
       this.isSpeechSynthesis = false;
       this.audioUrl = audioUrl;

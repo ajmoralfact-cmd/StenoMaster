@@ -12,7 +12,7 @@
 
   <meta name="google-site-verification" content="googlee61739c7b3adf5e3" />
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <script>
     (function() {
       var t = localStorage.getItem("stenomaster_theme") || "light";
@@ -81,9 +81,6 @@
   <link rel="apple-touch-icon" sizes="192x192" href="/assets/icon-192.png">
   <link rel="apple-touch-icon" sizes="512x512" href="/assets/icon-512.png">
 
-  <!-- Performance Preconnects for Google Fonts -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="/css/style.css?v=32.0">
 
   <!-- Shield Root Hindi Shorthand Content from Chrome / Browser Auto-Translation -->
@@ -371,7 +368,7 @@
 
   <!-- Font Preloads for Instant Hindi Typography -->
   <link rel="preload" href="/assets/fonts/Mangal.ttf" as="font" type="font/ttf" crossorigin>
-  <link rel="preload" href="/assets/fonts/Kruti_Dev_010.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="preload" href="/assets/banners/banner_demo1_male_student.webp" as="image" type="image/webp" fetchpriority="high">
 </head>
 <body>
   <!-- Sleek Browser Native-Style Top Loading Progress Bar -->
@@ -390,7 +387,7 @@
         <!-- Top Bar: Brand Pill & Role Toggle -->
           <div class="auth-top-bar">
             <div class="auth-brand-pill">
-              <img src="/assets/logo.png" alt="Steno Master – हिंदी स्टेनोग्राफी एवं ऑनलाइन डिक्टेशन लोगो" style="width:20px; height:20px; border-radius:4px;">
+              <picture style="display:contents;"><source srcset="/assets/logo.webp" type="image/webp"><img src="/assets/logo.png" alt="Steno Master – हिंदी स्टेनोग्राफी एवं ऑनलाइन डिक्टेशन लोगो" width="20" height="20" loading="lazy" decoding="async" style="width:20px; height:20px; border-radius:4px;"></picture>
               <span>Steno Master</span>
             </div>
 
@@ -626,7 +623,7 @@
           <span>कोर्ट डिक्टेशन सत्र • 80 WPM</span>
         </div>
 
-        <img src="/assets/steno_vector_hero.jpg" alt="Steno Master हिंदी स्टेनोग्राफी और कोर्ट रूम डिक्टेशन अभ्यास" class="auth-hero-img">
+        <picture style="display:contents;"><source srcset="/assets/steno_vector_hero.webp" type="image/webp"><img src="/assets/steno_vector_hero.jpg" alt="Steno Master हिंदी स्टेनोग्राफी और कोर्ट रूम डिक्टेशन अभ्यास" class="auth-hero-img" width="1200" height="896" loading="lazy" decoding="async"></picture>
 
         <div class="hero-bottom-tag">
           <span>⚖️ 100% कोर्ट व SSC आशुलिपिक ओरिएंटेड</span>
@@ -649,7 +646,7 @@
     <aside class="sidebar slide-drawer" id="appSidebar" role="navigation" aria-label="Sidebar Navigation">
       <div class="sidebar-header">
         <a href="/" class="brand-logo" onclick="event.preventDefault(); stenoApp.handleLogoClick(); stenoApp.closeSidebar();" title="Steno Master Homepage">
-          <img src="/assets/logo.png" alt="Steno Master – हिंदी स्टेनोग्राफी अभ्यास प्लेटफॉर्म लोगो" class="brand-logo-img" width="36" height="36" loading="lazy">
+          <picture style="display:contents;"><source srcset="/assets/logo.webp" type="image/webp"><img src="/assets/logo.png" alt="Steno Master – हिंदी स्टेनोग्राफी अभ्यास प्लेटफॉर्म लोगो" class="brand-logo-img" width="36" height="36" loading="lazy" decoding="async"></picture>
           <div>
             <div class="brand-name-text">Steno Master</div>
             <div class="brand-tagline-text" style="font-size:0.65rem; color:var(--text-muted); font-weight:500;">Listen. Type. Improve.</div>
@@ -695,7 +692,7 @@
 
           <!-- Brand Logo -->
           <a href="/" class="header-brand-link" onclick="event.preventDefault(); stenoApp.handleLogoClick();" title="Steno Master Homepage">
-            <img src="/assets/logo.png" alt="Steno Master – Hindi Stenography Practice Logo" class="header-brand-logo" width="34" height="34">
+            <picture style="display:contents;"><source srcset="/assets/logo.webp" type="image/webp"><img src="/assets/logo.png" alt="Steno Master – Hindi Stenography Practice Logo" class="header-brand-logo" width="34" height="34" decoding="async"></picture>
             <span class="header-brand-name">Steno Master</span>
             <span class="header-view-badge" id="activeViewBadge" style="display:none;">Dashboard</span>
           </a>
@@ -1030,7 +1027,7 @@
               </div>
 
               <div class="poster-visual-right">
-                <img src="/assets/banners/banner_demo1_male_student.jpg" alt="Steno Master पर 80 और 100 WPM हिंदी स्टेनोग्राफी व ऑनलाइन टाइपिंग अभ्यास करते विद्यार्थी" class="poster-bg-photo">
+                <picture style="display:contents;"><source srcset="/assets/banners/banner_demo1_male_student.webp" type="image/webp"><img src="/assets/banners/banner_demo1_male_student.jpg" alt="Steno Master पर 80 और 100 WPM हिंदी स्टेनोग्राफी व ऑनलाइन टाइपिंग अभ्यास करते विद्यार्थी" class="poster-bg-photo" width="1376" height="768" loading="eager" fetchpriority="high" decoding="async"></picture>
                 <div class="floating-card-top">
                   <div style="font-size: 1.6rem;">🏆</div>
                   <div>
@@ -1089,7 +1086,7 @@
               </div>
 
               <div class="poster-visual-right">
-                <img src="/assets/banners/banner_demo2_court_workspace.jpg" alt="SSC Stenographer और हाई कोर्ट परीक्षा के लिए हिंदी डिक्टेशन व स्टेनोग्राफी अभ्यास स्टूडियो" class="poster-bg-photo">
+                <picture style="display:contents;"><source srcset="/assets/banners/banner_demo2_court_workspace.webp" type="image/webp"><img src="/assets/banners/banner_demo2_court_workspace.jpg" alt="SSC Stenographer और हाई कोर्ट परीक्षा के लिए हिंदी डिक्टेशन व स्टेनोग्राफी अभ्यास स्टूडियो" class="poster-bg-photo" width="1376" height="768" loading="lazy" decoding="async"></picture>
                 <div class="floating-card-top">
                   <div style="font-size: 1.6rem;">⚡</div>
                   <div>
@@ -1148,7 +1145,7 @@
               </div>
 
               <div class="poster-visual-right">
-                <img src="/assets/banners/banner_demo3_selection_success.jpg" alt="Steno Master ऑनलाइन डिक्टेशन टेस्ट से चयनित सफल स्टेनोग्राफर अभ्यर्थी" class="poster-bg-photo">
+                <picture style="display:contents;"><source srcset="/assets/banners/banner_demo3_selection_success.webp" type="image/webp"><img src="/assets/banners/banner_demo3_selection_success.jpg" alt="Steno Master ऑनलाइन डिक्टेशन टेस्ट से चयनित सफल स्टेनोग्राफर अभ्यर्थी" class="poster-bg-photo" width="1376" height="768" loading="lazy" decoding="async"></picture>
                 <div class="floating-card-top">
                   <div style="font-size: 1.6rem;">📊</div>
                   <div>
@@ -2077,7 +2074,7 @@
           </div>
 
           <!-- Professional Audio Player Card -->
-          <audio id="stenoMainAudio" preload="auto" playsinline webkit-playsinline style="display:none;"></audio>
+          <audio id="stenoMainAudio" preload="metadata" playsinline webkit-playsinline style="display:none;"></audio>
           <div class="audio-player-card">
             <!-- Mobile Step 1: Dictation Hero Gauge (Demo 3 - Mobile Only) -->
             <div class="mobile-dictation-hero" id="mobileDictationHero">
@@ -4005,13 +4002,10 @@
   
 
   <!-- Core Lightweight Scripts (charts.js & comparison_view.js?v=21.5 are lazy-loaded on demand for 50% faster startup) -->
-  <script src="/js/audio_player.js?v=24.0"></script>
-  <script src="/js/keyboard_map.js?v=8.1"></script>
-  <script src="/js/typing_engine.js?v=24.0"></script>
-  <script src="/js/ocr_service.js?v=1.1"></script>
-  <script src="/js/steno_dictionary.js?v=1.0"></script>
-  <script src="/js/comparison_view.js?v=21.5"></script>
-  <script src="/js/app.js?v=33.0"></script>
+  <script defer src="/js/audio_player.js?v=24.1"></script>
+  <script defer src="/js/keyboard_map.js?v=8.1"></script>
+  <script defer src="/js/typing_engine.js?v=24.0"></script>
+  <script defer src="/js/app.js?v=33.1"></script>
   <!-- Strict Exam Hall Anti-Cheat Warning Modal -->
   <div class="modal-overlay" id="examHallWarningModal" style="z-index:99999;" onclick="if(event.target === this) stenoTypingEngine.exitExamModeFromModal()">
     <div class="modal-card" style="max-width: 480px; text-align:center; border:2px solid #ef4444; box-shadow:0 10px 40px rgba(239,68,68,0.3); position:relative; padding:28px 24px;">
