@@ -57,6 +57,18 @@
     {
       "source": "/100-wpm-hindi-steno-test",
       "destination": "/100-wpm-hindi-steno-test.html"
+    },
+    {
+      "source": "/blog",
+      "destination": "/blog.html"
+    },
+    {
+      "source": "/blog/",
+      "destination": "/blog.html"
+    },
+    {
+      "source": "/blog/([^/.]+)",
+      "destination": "/blog/$1.html"
     }
   ],
   "headers": [

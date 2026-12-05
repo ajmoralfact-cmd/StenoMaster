@@ -26,6 +26,7 @@ PRIORITY_MAP = {
     "/90-wpm-hindi-steno-test": ("weekly", "0.95"),
     "/100-wpm-hindi-steno-test": ("weekly", "0.95"),
     "/plans": ("weekly", "0.85"),
+    "/blog": ("weekly", "0.90"),
 }
 
 ORDER_INDEX = {
@@ -36,6 +37,7 @@ ORDER_INDEX = {
     "/90-wpm-hindi-steno-test": 4,
     "/100-wpm-hindi-steno-test": 5,
     "/plans": 6,
+    "/blog": 7,
 }
 
 
@@ -48,7 +50,8 @@ def _file_lastmod_date(filepath: str) -> str:
 def collect_indexable_entries(public_dir: str, base_url: str = BASE_URL) -> list:
     """Scan public_dir/*.html and return sorted, deduplicated indexable sitemap entries."""
     entries_by_loc = {}
-    for path in sorted(glob.glob(os.path.join(public_dir, "*.html"))):
+    html_files = sorted(glob.glob(os.path.join(public_dir, "*.html"))) + sorted(glob.glob(os.path.join(public_dir, "blog", "*.html")))
+    for path in html_files:
         fname = os.path.basename(path)
         lower_fn = fname.lower()
         if lower_fn in EXCLUDED_FILES or any(lower_fn.startswith(pfx) for pfx in EXCLUDED_PREFIXES):
@@ -76,14 +79,15 @@ def collect_indexable_entries(public_dir: str, base_url: str = BASE_URL) -> list
             if not loc.startswith(f"{base_url}/") and loc != base_url:
                 continue
         else:
-            slug = "" if fname == "index.html" else os.path.splitext(fname)[0]
+            rel_html = os.path.relpath(path, public_dir).replace("\\", "/")
+            slug = "" if rel_html == "index.html" else os.path.splitext(rel_html)[0]
             loc = f"{base_url}/{slug}"
 
         if loc == base_url:
             loc = f"{base_url}/"
 
         route = "/" if loc == f"{base_url}/" else loc[len(base_url):]
-        changefreq, priority = PRIORITY_MAP.get(route, ("weekly", "0.80"))
+        changefreq, priority = PRIORITY_MAP.get(route, ("weekly", "0.85" if route.startswith("/blog/") else "0.80"))
 
         entries_by_loc[loc] = {
             "loc": loc,
