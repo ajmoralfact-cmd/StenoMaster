@@ -1,16 +1,35 @@
-# Steno Master Robots.txt - Optimized for Googlebot, Bingbot & Search Crawlers
+# Steno Master Robots.txt - Audited & Optimized for Googlebot and Search Crawlers
 User-agent: *
+
+# Allow public read-only catalog APIs required for SPA rendering
 Allow: /api/passages
 Allow: /api/categories
+
+# Protect admin, backend APIs, private account portals, and internal tooling
 Disallow: /api/
 Disallow: /admin
 Disallow: /admin/
 Disallow: /admin.html
+Disallow: /profile
+Disallow: /profile.html
+Disallow: /settings
+Disallow: /settings/
+Disallow: /wallet
+Disallow: /wallet.html
+Disallow: /refer
+Disallow: /refer.html
+Disallow: /subscription.html
+Disallow: /mobile-preview.html
+Disallow: /poster_demos.html
+Disallow: /anand_voice_demos.html
 Disallow: /uploads/
 Disallow: /scratch/
 Disallow: /tests/
+Disallow: /VERCEL_UPDATE_PACKAGE/
 Disallow: /?auth=
 Disallow: /*?auth=
+
+# Explicitly allow public pages and required static resources (CSS, JS, Images, Fonts)
 Allow: /
 Allow: /assets/
 Allow: /css/
