@@ -3539,7 +3539,7 @@ class StenoApp {
 
     // Update document title dynamically
     const pageTitles = {
-      'home': 'Steno Master – Hindi Stenography Practice, Dictation & Online Test',
+      'home': 'Steno Master – Hindi Stenography Practice & Test',
       'category-detail': 'डिक्टेशन कक्षाएं — StenoMaster',
       'self-practice': 'सेल्फ प्रैक्टिस — StenoMaster',
       'classes': 'अभ्यास कक्षाएं (Classes) — StenoMaster',

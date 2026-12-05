@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>StenoMaster - Dashboard Hero Poster Demos</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-canvas: #f0f4f9;
+      --bg-surface: #ffffff;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --text-main: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --border-subtle: #e2e8f0;
+      --radius-lg: 16px;
+      --radius-xl: 22px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', 'Noto Sans Devanagari', -apple-system, sans-serif;
+      background: var(--bg-canvas);
+      color: var(--text-main);
+      padding: 24px;
+      line-height: 1.5;
+    }
+
+    /* Top Selector Bar */
+    .demo-control-bar {
+      max-width: 1240px;
+      margin: 0 auto 24px auto;
+      background: #ffffff;
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 16px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.04);
+    }
+
+    .demo-title-group h1 {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .demo-title-group p {
+      font-size: 0.85rem;
+      color: #64748b;
+    }
+
+    .demo-tabs {
+      display: flex;
+      gap: 8px;
+      background: #f1f5f9;
+      padding: 4px;
+      border-radius: 12px;
+    }
+
+    .demo-tab-btn {
+      border: none;
+      background: transparent;
+      padding: 8px 16px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: #475569;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-family: inherit;
+    }
+
+    .demo-tab-btn.active {
+      background: #ffffff;
+      color: #1d4ed8;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+
+    .workspace-wrapper {
+      max-width: 1240px;
+      margin: 0 auto;
+    }
+
+    /* Simulation of StenoMaster Dashboard Top Header */
+    .dashboard-header-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .dashboard-title-box h2 {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: #0f172a;
+      letter-spacing: -0.3px;
+    }
+
+    .dashboard-title-box p {
+      font-size: 0.88rem;
+      color: #64748b;
+      margin-top: 2px;
+    }
+
+    .dashboard-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .live-sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #ecfdf5;
+      color: #059669;
+      border: 1px solid #a7f3d0;
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .pulse-dot {
+      width: 7px;
+      height: 7px;
+      background: #10b981;
+      border-radius: 50%;
+      animation: pulse 1.5s infinite;
+    }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.6); }
+      70% { box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+    }
+
+    .refresh-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      padding: 6px 14px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #334155;
+      cursor: pointer;
+    }
+
+    /* ==========================================================================
+       HERO POSTER BANNER CONTAINER & EXACT STENOSHALA STYLE
+       ========================================================================== */
+    .hero-poster-card {
+      position: relative;
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      margin-bottom: 24px;
+      border: 1px solid rgba(226, 232, 240, 0.85);
+      box-shadow: 0 12px 32px -4px rgba(37, 99, 235, 0.08), 0 3px 10px rgba(0, 0, 0, 0.02);
+      display: flex;
+      align-items: stretch;
+      min-height: 350px;
+      background: linear-gradient(108deg, #eff6ff 0%, #f8faff 42%, #ffffff 85%);
+      transition: all 0.3s ease;
+    }
+
+    /* Left Text Content (52% width) */
+    .poster-content-left {
+      flex: 1.15;
+      padding: 34px 38px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      z-index: 2;
+    }
+
+    .poster-headline {
+      font-size: 2.15rem;
+      font-weight: 900;
+      line-height: 1.22;
+      color: #0f172a;
+      letter-spacing: -0.6px;
+      margin-bottom: 8px;
+    }
+
+    .poster-gold-line {
+      width: 48px;
+      height: 4px;
+      background: #f59e0b;
+      border-radius: 4px;
+      margin-bottom: 18px;
+    }
+
+    .poster-feature-list {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      margin-bottom: 20px;
+      max-width: 520px;
+    }
+
+    .poster-feature-pill {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid rgba(219, 234, 254, 0.85);
+      border-radius: 14px;
+      padding: 9px 15px;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.04);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .poster-feature-pill:hover {
+      transform: translateX(3px);
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.08);
+    }
+
+    .poster-feature-icon {
+      width: 38px;
+      height: 38px;
+      min-width: 38px;
+      border-radius: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.15rem;
+      flex-shrink: 0;
+      box-shadow: 0 3px 8px rgba(37, 99, 235, 0.2);
+    }
+
+    .poster-feature-text {
+      font-size: 0.93rem;
+      color: #334155;
+      line-height: 1.4;
+      font-weight: 500;
+    }
+
+    .poster-feature-text strong {
+      color: #0f172a;
+      font-weight: 800;
+    }
+
+    .poster-laurel-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+      border: 1.5px solid #fde68a;
+      border-radius: 12px;
+      padding: 8px 16px;
+      box-shadow: 0 4px 14px rgba(245, 158, 11, 0.12);
+      align-self: flex-start;
+    }
+
+    .laurel-shield {
+      width: 32px;
+      height: 32px;
+      background: #f59e0b;
+      color: #ffffff;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.95rem;
+      font-weight: 900;
+      box-shadow: 0 2px 6px rgba(245, 158, 11, 0.3);
+    }
+
+    .laurel-text {
+      font-size: 0.94rem;
+      font-weight: 800;
+      color: #0f172a;
+      letter-spacing: -0.2px;
+    }
+
+    /* Right Visual Side (48% width) */
+    .poster-visual-right {
+      flex: 1.05;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+    }
+
+    .poster-bg-photo {
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center right;
+      mask-image: linear-gradient(to right, transparent 0%, rgba(0,0,0,0.4) 15%, black 40%);
+      -webkit-mask-image: linear-gradient(to right, transparent 0%, rgba(0,0,0,0.4) 15%, black 40%);
+      z-index: 1;
+    }
+
+    /* Floating Badges on Visual Side */
+    .floating-card-top {
+      position: absolute;
+      top: 24px;
+      left: 30px;
+      background: rgba(255, 255, 255, 0.96);
+      border-radius: 14px;
+      padding: 10px 15px;
+      box-shadow: 0 12px 28px -4px rgba(15, 23, 42, 0.14), 0 2px 8px rgba(0,0,0,0.04);
+      border: 1px solid rgba(226, 232, 240, 0.9);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      z-index: 4;
+      backdrop-filter: blur(8px);
+      animation: floatTop 4s ease-in-out infinite alternate;
+    }
+
+    @keyframes floatTop {
+      0% { transform: translateY(0); }
+      100% { transform: translateY(-6px); }
+    }
+
+    .floating-card-bottom {
+      position: absolute;
+      bottom: 24px;
+      left: 10px;
+      background: rgba(255, 255, 255, 0.96);
+      border-radius: 14px;
+      padding: 10px 16px;
+      box-shadow: 0 12px 28px -4px rgba(15, 23, 42, 0.14), 0 2px 8px rgba(0,0,0,0.04);
+      border: 1px solid rgba(226, 232, 240, 0.9);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      z-index: 4;
+      backdrop-filter: blur(8px);
+      animation: floatBottom 4.5s ease-in-out infinite alternate;
+    }
+
+    @keyframes floatBottom {
+      0% { transform: translateY(0); }
+      100% { transform: translateY(6px); }
+    }
+
+    /* Carousel Pagination Indicator Dots */
+    .poster-carousel-dots {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      margin-top: -12px;
+      margin-bottom: 24px;
+    }
+
+    .carousel-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #cbd5e1;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .carousel-dot.active {
+      width: 28px;
+      height: 8px;
+      border-radius: 10px;
+      background: #2563eb;
+    }
+
+    @media (max-width: 992px) {
+      .hero-poster-card {
+        flex-direction: column;
+        min-height: auto;
+      }
+      .poster-visual-right {
+        min-height: 280px;
+        width: 100%;
+      }
+      .poster-bg-photo {
+        mask-image: none;
+        -webkit-mask-image: none;
+      }
+      .floating-card-top {
+        top: 14px;
+        left: 14px;
+      }
+      .floating-card-bottom {
+        bottom: 14px;
+        left: 14px;
+      }
+    }
+
+    /* Sample Metric Cards Below Poster to Show Real Context */
+    .context-metrics-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    @media (max-width: 900px) {
+      .context-metrics-row {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .mock-stat-card {
+      background: #ffffff;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.02);
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .mock-stat-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.3rem;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Demo Interactive Switcher Controls -->
+  <div class="demo-control-bar">
+    <div class="demo-title-group">
+      <h1><span>🎨</span> StenoMaster Hero Poster Banner Demos (Photographic)</h1>
+      <p>Stenoshala स्टाइल में लड़की की जगह नए अट्रैक्टिव पोस्टर विज़ुअल्स के साथ 3 डेमो</p>
+    </div>
+    <div class="demo-tabs">
+      <button class="demo-tab-btn active" onclick="switchDemo(1)">डेमो 1: Practicing Male Aspirant</button>
+      <button class="demo-tab-btn" onclick="switchDemo(2)">डेमो 2: High Court & SSC Studio Desk</button>
+      <button class="demo-tab-btn" onclick="switchDemo(3)">डेमो 3: Qualified Officer Celebration</button>
+      <button class="demo-tab-btn" onclick="switchDemo('all')">तीनों एक साथ (Compare All)</button>
+    </div>
+  </div>
+
+  <div class="workspace-wrapper">
+
+    <!-- Actual Dashboard Header Position -->
+    <div class="dashboard-header-bar">
+      <div class="dashboard-title-box">
+        <h2>डैशबोर्ड (Dashboard)</h2>
+        <p>आपकी दैनिक स्टेनो अभ्यास प्रगति, गति एवं सटीकता का संपूर्ण विवरण</p>
+      </div>
+      <div class="dashboard-actions">
+        <span class="live-sync-pill"><span class="pulse-dot"></span> लाइव सिंक सक्रिय</span>
+        <button class="refresh-btn"><span>🔄</span> रिफ्रेश</button>
+      </div>
+    </div>
+
+    <!-- ========================================================================
+         DEMO 1: FOCUSED MALE ASPIRANT PRACTICING WITH HEADPHONES & PARLIAMENT
+         ======================================================================== -->
+    <div class="demo-section" id="section-demo1">
+      <div class="hero-poster-card" style="background: linear-gradient(108deg, #eff6ff 0%, #f8faff 45%, #ffffff 85%); border-color: #bfdbfe;">
+
+        <!-- Left Column: High-Impact Typography & Value Pills -->
+        <div class="poster-content-left">
+          <h2 class="poster-headline">
+            1250+ Selections in <br>
+            <span style="color: #1d4ed8;">SSC Steno & High Court Exams</span>
+          </h2>
+          <div class="poster-gold-line"></div>
+
+          <div class="poster-feature-list">
+            <!-- Feature 1 -->
+            <div class="poster-feature-pill">
+              <div class="poster-feature-icon" style="background: linear-gradient(135deg, #2563eb, #1d4ed8); color: #fff;">
+                🎧
+              </div>
+              <div class="poster-feature-text">
+                <strong>2500+ ऑडियो डिक्टेशन्स</strong> — 60 से 160 WPM तक किसी भी मनचाही गति पर सुनें व लिखें
+              </div>
+            </div>
+
+            <!-- Feature 2 -->
+            <div class="poster-feature-pill">
+              <div class="poster-feature-icon" style="background: linear-gradient(135deg, #0284c7, #0369a1); color: #fff;">
+                🖥️
+              </div>
+              <div class="poster-feature-text">
+                <strong>सरकारी परीक्षा अनुरूप सॉफ्टवेयर</strong> — हूबहू SSC Grade C/D व कोर्ट जैसा रियल टाइपिंग सॉफ्टवेयर
+              </div>
+            </div>
+          </div>
+
+          <!-- Bottom Laurel Badge -->
+          <div class="poster-laurel-badge">
+            <div class="laurel-shield">#1</div>
+            <div class="laurel-text">🏆 भारत का सर्वश्रेष्ठ हिंदी एवं अंग्रेजी आशुलिपि अभ्यास मंच</div>
+          </div>
+        </div>
+
+        <!-- Right Column: Dedicated Male Student with Headphones & Shorthand Pad -->
+        <div class="poster-visual-right">
+          <img src="/assets/banners/banner_demo1_male_student.jpg" alt="Steno Aspirant Practicing" class="poster-bg-photo">
+
+          <!-- Floating Trophy Badge -->
+          <div class="floating-card-top">
+            <div style="font-size: 1.8rem;">🏆</div>
+            <div>
+              <div style="font-size: 0.96rem; font-weight: 800; color: #1d4ed8;">1,250+ Selections</div>
+              <div style="font-size: 0.72rem; color: #64748b; font-weight: 600;">SSC & Court Steno 2025-26</div>
+              <div style="color: #f59e0b; font-size: 0.75rem; letter-spacing: 1px; margin-top: 1px;">★★★★★</div>
+            </div>
+          </div>
+
+          <!-- Floating Success Equation Badge -->
+          <div class="floating-card-bottom">
+            <div style="width:26px; height:26px; background:#2563eb; color:#fff; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:0.85rem; font-weight:900;">✓</div>
+            <div style="font-size:0.82rem; font-weight:700; color:#0f172a;">
+              आपकी मेहनत + हमारी तकनीक = <span style="color:#2563eb;">निश्चित सफलता</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="poster-carousel-dots">
+        <span class="carousel-dot active"></span>
+        <span class="carousel-dot"></span>
+        <span class="carousel-dot"></span>
+      </div>
+    </div>
+
+    <!-- ========================================================================
+         DEMO 2: HIGH COURT & SSC STENO WORKSPACE (SCALES OF JUSTICE & TROPHY)
+         ======================================================================== -->
+    <div class="demo-section" id="section-demo2" style="display:none;">
+      <div class="hero-poster-card" style="background: linear-gradient(110deg, #f0fdf4 0%, #f8fafc 42%, #ffffff 85%); border-color: #bbf7d0;">
+
+        <!-- Left Column: High-Impact Typography & Value Pills -->
+        <div class="poster-content-left">
+          <h2 class="poster-headline">
+            Complete Shorthand Mastery <br>
+            <span style="color: #059669;">60 से 160 WPM तक स्पीड बूस्टर</span>
+          </h2>
+          <div class="poster-gold-line" style="background:#10b981;"></div>
+
+          <div class="poster-feature-list">
+            <!-- Feature 1 -->
+            <div class="poster-feature-pill">
+              <div class="poster-feature-icon" style="background: linear-gradient(135deg, #059669, #10b981); color: #fff;">
+                📚
+              </div>
+              <div class="poster-feature-text">
+                <strong>रामधारी गुप्ता (खंड 1 व 2) के 150 अभ्यास</strong> + आनंद मासिक पत्रिका के 800-1000 शब्द डिक्टेशन्स
+              </div>
+            </div>
+
+            <!-- Feature 2 -->
+            <div class="poster-feature-pill">
+              <div class="poster-feature-icon" style="background: linear-gradient(135deg, #0284c7, #2563eb); color: #fff;">
+                ⚖️
+              </div>
+              <div class="poster-feature-text">
+                <strong>विधिक एवं संपादकीय डिक्टेशन्स</strong> — हाई कोर्ट, सिविल कोर्ट व SSC ग्रेड C/D स्पेशल मैटर
+              </div>
+            </div>
+          </div>
+
+          <!-- Bottom Laurel Badge -->
+          <div class="poster-laurel-badge" style="background:linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%); border-color:#86efac;">
+            <div class="laurel-shield" style="background:#059669;">PRO</div>
+            <div class="laurel-text">⚡ 60 → 120 WPM सर्टिफाइड स्पीड ग्रोथ गारंटी</div>
+          </div>
+        </div>
+
+        <!-- Right Column: Studio Workspace with Scales of Justice & Trophy -->
+        <div class="poster-visual-right">
+          <img src="/assets/banners/banner_demo2_court_workspace.jpg" alt="High Court & SSC Steno Studio" class="poster-bg-photo">
+
+          <!-- Floating Badge Top -->
+          <div class="floating-card-top">
+            <div style="font-size: 1.8rem;">⚡</div>
+            <div>
+              <div style="font-size: 0.96rem; font-weight: 800; color: #059669;">160 WPM Ready</div>
+              <div style="font-size: 0.72rem; color: #64748b; font-weight: 600;">विधानसभा / रिपोर्टर स्पेशल</div>
+              <div style="color: #059669; font-size: 0.75rem; font-weight:700;">🚀 100% Accuracy Ladder</div>
+            </div>
+          </div>
+
+          <!-- Floating Badge Bottom -->
+          <div class="floating-card-bottom">
+            <div style="width:26px; height:26px; background:#10b981; color:#fff; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:0.85rem; font-weight:900;">🎯</div>
+            <div style="font-size:0.82rem; font-weight:700; color:#0f172a;">
+              0.5x, 0.75x, 1.0x, 1.2x, 1.5x स्पीड कंट्रोल
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="poster-carousel-dots">
+        <span class="carousel-dot"></span>
+        <span class="carousel-dot active" style="background:#059669;"></span>
+        <span class="carousel-dot"></span>
+      </div>
+    </div>
+
+    <!-- ========================================================================
+         DEMO 3: CONFIDENT QUALIFIED ASPIRANT (THUMBS UP & MEDAL)
+         ======================================================================== -->
+    <div class="demo-section" id="section-demo3" style="display:none;">
+      <div class="hero-poster-card" style="background: linear-gradient(110deg, #fdf4ff 0%, #f8faff 45%, #ffffff 85%); border-color: #e9d5ff;">
+
+        <!-- Left Column: High-Impact Typography & Value Pills -->
+        <div class="poster-content-left">
+          <h2 class="poster-headline">
+            Smart AI Shorthand Engine <br>
+            <span style="color: #7c3aed;">सरकारी मानकों पर सटीक त्रुटि मूल्यांकन</span>
+          </h2>
+          <div class="poster-gold-line" style="background:#a855f7;"></div>
+
+          <div class="poster-feature-list">
+            <!-- Feature 1 -->
+            <div class="poster-feature-pill">
+              <div class="poster-feature-icon" style="background: linear-gradient(135deg, #7c3aed, #9333ea); color: #fff;">
+                🎯
+              </div>
+              <div class="poster-feature-text">
+                <strong>पूर्ण व अर्ध गलती (Full & Half Mistake)</strong> — SSC, UPSSSC एवं हाई कोर्ट के नियमों अनुसार शब्द-दर-शब्द जांच
+              </div>
+            </div>
+
+            <!-- Feature 2 -->
+            <div class="poster-feature-pill">
+              <div class="poster-feature-icon" style="background: linear-gradient(135deg, #2563eb, #3b82f6); color: #fff;">
+                📲
+              </div>
+              <div class="poster-feature-text">
+                <strong>OTG कीबोर्ड टाइपिंग सपोर्ट</strong> — मोबाइल पर बाहरी कीबोर्ड जोड़कर या लैपटॉप पर वास्तविक परीक्षा अभ्यास
+              </div>
+            </div>
+          </div>
+
+          <!-- Bottom Laurel Badge -->
+          <div class="poster-laurel-badge" style="background:linear-gradient(135deg, #faf5ff 0%, #f3e8ff 100%); border-color:#d8b4fe;">
+            <div class="laurel-shield" style="background:#7c3aed;">AI</div>
+            <div class="laurel-text">🤖 लाइव स्कोरकार्ड, नेट WPM व ऑल-इंडिया रैंक तुरंत</div>
+          </div>
+        </div>
+
+        <!-- Right Column: Qualified Candidate with Thumbs Up & Medal -->
+        <div class="poster-visual-right">
+          <img src="/assets/banners/banner_demo3_selection_success.jpg" alt="Selected Candidate" class="poster-bg-photo">
+
+          <!-- Floating Top Card -->
+          <div class="floating-card-top">
+            <div style="font-size: 1.8rem;">📊</div>
+            <div>
+              <div style="font-size: 0.96rem; font-weight: 800; color: #7c3aed;">Instant Result</div>
+              <div style="font-size: 0.72rem; color: #64748b; font-weight: 600;">Zero-Delay Evaluation</div>
+              <div style="color: #059669; font-size: 0.75rem; font-weight:700;">✓ 98.6% Accuracy</div>
+            </div>
+          </div>
+
+          <!-- Floating Bottom Card -->
+          <div class="floating-card-bottom">
+            <div style="width:26px; height:26px; background:#7c3aed; color:#fff; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:0.85rem; font-weight:900;">🏆</div>
+            <div style="font-size:0.82rem; font-weight:700; color:#0f172a;">
+              SSC Grade C & D Qualified Aspirant
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="poster-carousel-dots">
+        <span class="carousel-dot"></span>
+        <span class="carousel-dot"></span>
+        <span class="carousel-dot active" style="background:#7c3aed;"></span>
+      </div>
+    </div>
+
+    <!-- Context Preview: Metrics Row Underneath the Banner -->
+    <div class="context-metrics-row">
+      <div class="mock-stat-card">
+        <div class="mock-stat-icon" style="background:#eff6ff; color:#2563eb;">🎧</div>
+        <div>
+          <div style="font-size:0.78rem; color:#64748b; font-weight:600;">कुल अभ्यास डिक्टेशन्स</div>
+          <div style="font-size:1.35rem; font-weight:900; color:#0f172a;">284+ कक्षाएं</div>
+        </div>
+      </div>
+      <div class="mock-stat-card">
+        <div class="mock-stat-icon" style="background:#ecfdf5; color:#059669;">⚡</div>
+        <div>
+          <div style="font-size:0.78rem; color:#64748b; font-weight:600;">सर्वोच्च टाइपिंग गति</div>
+          <div style="font-size:1.35rem; font-weight:900; color:#0f172a;">92 WPM</div>
+        </div>
+      </div>
+      <div class="mock-stat-card">
+        <div class="mock-stat-icon" style="background:#fef3c7; color:#d97706;">🎯</div>
+        <div>
+          <div style="font-size:0.78rem; color:#64748b; font-weight:600;">औसत सटीकता दर</div>
+          <div style="font-size:1.35rem; font-weight:900; color:#0f172a;">97.4%</div>
+        </div>
+      </div>
+      <div class="mock-stat-card">
+        <div class="mock-stat-icon" style="background:#faf5ff; color:#7c3aed;">🔥</div>
+        <div>
+          <div style="font-size:0.78rem; color:#64748b; font-weight:600;">दैनिक अभ्यास स्ट्रीक</div>
+          <div style="font-size:1.35rem; font-weight:900; color:#0f172a;">14 Days</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    function switchDemo(num) {
+      document.querySelectorAll('.demo-tab-btn').forEach((b, i) => {
+        b.classList.remove('active');
+      });
+
+      const s1 = document.getElementById('section-demo1');
+      const s2 = document.getElementById('section-demo2');
+      const s3 = document.getElementById('section-demo3');
+
+      if (num === 'all') {
+        s1.style.display = 'block';
+        s2.style.display = 'block';
+        s3.style.display = 'block';
+        document.querySelectorAll('.demo-tab-btn')[3].classList.add('active');
+      } else {
+        s1.style.display = (num === 1) ? 'block' : 'none';
+        s2.style.display = (num === 2) ? 'block' : 'none';
+        s3.style.display = (num === 3) ? 'block' : 'none';
+        document.querySelectorAll('.demo-tab-btn')[num - 1].classList.add('active');
+      }
+    }
+  </script>
+</body>
+</html>

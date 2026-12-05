@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>आनंद पत्रिका अंक 01 — Deeper Voice Modification Demos</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #4361ee;
+      --bg: #0b0f19;
+      --card-bg: #151c2c;
+      --border: #232d42;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Outfit', 'Noto Sans Devanagari', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 2.5rem 1rem;
+    }
+    .header {
+      text-align: center;
+      max-width: 700px;
+      margin-bottom: 2rem;
+    }
+    .header h1 {
+      font-size: 1.85rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #38bdf8, #818cf8, #c084fc);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 0.5rem;
+    }
+    .header p {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      line-height: 1.5;
+    }
+    .badge {
+      display: inline-block;
+      background: rgba(99, 102, 241, 0.15);
+      color: #818cf8;
+      border: 1px solid rgba(99, 102, 241, 0.3);
+      padding: 4px 12px;
+      border-radius: 9999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      margin-bottom: 0.85rem;
+    }
+    .demos-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.25rem;
+      width: 100%;
+      max-width: 700px;
+    }
+    .demo-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.35rem 1.5rem;
+      transition: all 0.2s ease;
+      position: relative;
+    }
+    .demo-card:hover {
+      border-color: #38bdf8;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5), 0 0 15px rgba(56, 189, 248, 0.15);
+    }
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.75rem;
+    }
+    .demo-tag {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 3px 10px;
+      border-radius: 6px;
+    }
+    .tag-a { background: rgba(56, 189, 248, 0.15); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.3); }
+    .tag-b { background: rgba(168, 85, 247, 0.15); color: #c084fc; border: 1px solid rgba(168, 85, 247, 0.3); }
+    .tag-c { background: rgba(244, 63, 94, 0.15); color: #fb7185; border: 1px solid rgba(244, 63, 94, 0.3); }
+    .tag-prev { background: rgba(148, 163, 184, 0.15); color: #94a3b8; }
+    .demo-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #fff;
+    }
+    .demo-desc {
+      font-size: 0.875rem;
+      color: var(--text-muted);
+      margin-bottom: 1rem;
+      line-height: 1.45;
+    }
+    .audio-wrap {
+      background: #0f1523;
+      border-radius: 10px;
+      padding: 8px 10px;
+      border: 1px solid #1e293b;
+    }
+    audio {
+      width: 100%;
+      height: 40px;
+      outline: none;
+    }
+    .note-box {
+      margin-top: 2rem;
+      background: rgba(30, 41, 59, 0.6);
+      border: 1px dashed #334155;
+      padding: 1.1rem 1.4rem;
+      border-radius: 12px;
+      max-width: 700px;
+      font-size: 0.88rem;
+      color: #cbd5e1;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <div class="badge"><i class="fa-solid fa-sliders"></i> पिच डीप + वोकल क्लैरिटी बूस्ट</div>
+    <h1>3 New Deeper Voice Samples</h1>
+    <p>आपकी मांग के अनुसार पिच को और अधिक माइनस (-14%, -18%, -23%) करके और वोकल क्लैरिटी (मात्राओं व अक्षरों का साफ उच्चारण) को बूस्ट करके 3 नए सैंपल्स तैयार किए गए हैं:</p>
+  </div>
+
+  <div class="demos-grid">
+    <!-- Demo A -->
+    <div class="demo-card">
+      <div class="card-top">
+        <span class="demo-title"><i class="fa-solid fa-microphone" style="color: #38bdf8; margin-right: 6px;"></i> Demo A: Deep Heavy (-14% Pitch)</span>
+        <span class="demo-tag tag-a">-14% Pitch (~2.6 Semitones)</span>
+      </div>
+      <div class="demo-desc">
+        पिछली बार से काफी भारी और गंभीर आवाज़। साथ में <strong>+4dB वोकल प्रेजेंस बूस्ट</strong> है जिससे 'स', 'श', 'त', 'क' और मात्राओं का उच्चारण एकदम शीशे की तरह साफ सुनाई देता है।
+      </div>
+      <div class="audio-wrap">
+        <audio controls preload="metadata">
+          <source src="/uploads/anand_demo_deep_14.mp3" type="audio/mpeg">
+          Your browser does not support audio.
+        </audio>
+      </div>
+    </div>
+
+    <!-- Demo B -->
+    <div class="demo-card">
+      <div class="card-top">
+        <span class="demo-title"><i class="fa-solid fa-tower-broadcast" style="color: #c084fc; margin-right: 6px;"></i> Demo B: Extra Deep Baritone (-18% Pitch)</span>
+        <span class="demo-tag tag-b">-18% Pitch (~3.4 Semitones)</span>
+      </div>
+      <div class="demo-desc">
+        और अधिक भारी बेस और गहरा मर्दाना टोन। इसमें 1000Hz की मडनेस काटकर <strong>+4.5dB वोकल पंच और +2.5dB हाई एयर क्लैरिटी</strong> जोड़ी गई है, ताकि भारी होने के बावजूद आवाज़ दबी हुई न लगे।
+      </div>
+      <div class="audio-wrap">
+        <audio controls preload="metadata">
+          <source src="/uploads/anand_demo_extra_deep_18.mp3" type="audio/mpeg">
+          Your browser does not support audio.
+        </audio>
+      </div>
+    </div>
+
+    <!-- Demo C -->
+    <div class="demo-card">
+      <div class="card-top">
+        <span class="demo-title"><i class="fa-solid fa-bolt-lightning" style="color: #fb7185; margin-right: 6px;"></i> Demo C: Ultra Deep Bass (-23% Pitch)</span>
+        <span class="demo-tag tag-c">-23% Pitch (~4.5 Semitones)</span>
+      </div>
+      <div class="demo-desc">
+        सुपर डीप और अत्यंत भारी बेस। इसमें <strong>+5dB वोकल क्लिपिंग प्रिवेंशन और +3dB हाई-ट्रेबल</strong> है जिससे बेहद भारी पिच में भी हर शब्द क्रिस्टल क्लियर समझ आता है।
+      </div>
+      <div class="audio-wrap">
+        <audio controls preload="metadata">
+          <source src="/uploads/anand_demo_ultra_deep_23.mp3" type="audio/mpeg">
+          Your browser does not support audio.
+        </audio>
+      </div>
+    </div>
+
+    <!-- Reference Old Demo 3 -->
+    <div class="demo-card" style="opacity: 0.85; background: #0f1523;">
+      <div class="card-top">
+        <span class="demo-title" style="font-size: 1rem; color: #94a3b8;"><i class="fa-solid fa-clock-rotate-left" style="margin-right: 6px;"></i> पुराना संदर्भ (Reference): Demo 3 (-9% Pitch)</span>
+        <span class="demo-tag tag-prev">-9% (Previous)</span>
+      </div>
+      <div class="demo-desc">
+        यह पहले वाला Demo 3 है (जो खंड 1 व 2 में था), ताकि आप नए तीनों सैंपल्स को इससे कंपेयर कर सकें।
+      </div>
+      <div class="audio-wrap">
+        <audio controls preload="metadata">
+          <source src="/uploads/anand_demo_voice_3_deep_baritone.mp3" type="audio/mpeg">
+          Your browser does not support audio.
+        </audio>
+      </div>
+    </div>
+  </div>
+
+  <div class="note-box">
+    <i class="fa-solid fa-circle-check" style="color: #38bdf8; margin-right: 6px;"></i>
+    <strong>सटीक स्पीड व समय:</strong> सभी सैंपल्स में <code>atempo = 1 / pitch_ratio</code> का इस्तेमाल किया गया है, जिससे डिक्टेशन की गति (WPM) और टाइमिंग में 0.01 सेकंड का भी फर्क नहीं पड़ता, केवल आवाज़ का बेस और पिच बदलता है।
+  </div>
+
+</body>
+</html>
