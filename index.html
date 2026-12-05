@@ -84,7 +84,7 @@
   <!-- Performance Preconnects for Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="/css/style.css?v=31.0">
+  <link rel="stylesheet" href="/css/style.css?v=32.0">
 
   <!-- Shield Root Hindi Shorthand Content from Chrome / Browser Auto-Translation -->
   <script>
@@ -267,15 +267,27 @@
           {
             "@type": "ListItem",
             "position": 1,
-            "name": "Home",
+            "name": "Steno Master Home",
             "item": "https://stenomaster.co.in/"
           },
           {
             "@type": "ListItem",
             "position": 2,
-            "name": "Dictations & Typing Practice",
-            "item": "https://stenomaster.co.in/#practice"
+            "name": "हिंदी स्टेनोग्राफी एवं डिक्टेशन अभ्यास",
+            "item": "https://stenomaster.co.in/#/classes"
           }
+        ]
+      },
+      {
+        "@type": "ItemList",
+        "@id": "https://stenomaster.co.in/#modules",
+        "name": "हिंदी स्टेनोग्राफी और डिक्टेशन अभ्यास श्रेणियाँ",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "हिंदी स्टेनोग्राफी अभ्यास", "url": "https://stenomaster.co.in/#/classes" },
+          { "@type": "ListItem", "position": 2, "name": "हिंदी डिक्टेशन टेस्ट", "url": "https://stenomaster.co.in/#/category-detail?id=126" },
+          { "@type": "ListItem", "position": 3, "name": "80 WPM डिक्टेशन अभ्यास", "url": "https://stenomaster.co.in/#/classes?speed=80" },
+          { "@type": "ListItem", "position": 4, "name": "90 WPM डिक्टेशन अभ्यास", "url": "https://stenomaster.co.in/#/classes?speed=90" },
+          { "@type": "ListItem", "position": 5, "name": "100 WPM डिक्टेशन अभ्यास", "url": "https://stenomaster.co.in/#/classes?speed=100" }
         ]
       }
     ]
@@ -720,46 +732,38 @@
            VIEW: HOME (DASHBOARD)
            =================================================================== -->
       <main class="page-view active" id="view-home">
-        <!-- =================================================================
-             SEO HERO HEADER (Clear H1 + Speed Quick Links for Mobile & Desktop)
-             ================================================================= -->
-        <section class="seo-hero-banner" aria-label="Steno Master परिचय">
-          <div class="seo-hero-top-row">
-            <div class="seo-hero-text-col">
-              <div class="seo-brand-kicker">
-                <span class="seo-kicker-badge">🎯 Steno Master • हिंदी व अंग्रेजी स्टेनोग्राफी</span>
-              </div>
-              <h1 class="seo-hero-h1">हिंदी स्टेनोग्राफी अभ्यास और ऑनलाइन डिक्टेशन टेस्ट</h1>
-              <p class="seo-hero-desc">
-                <strong>Steno Master</strong> पर हिंदी स्टेनोग्राफी की <strong>80, 90 और 100 WPM</strong> डिक्टेशन का अभ्यास करें। SSC Stenographer, UPSSSC व हाई कोर्ट परीक्षाओं के लिए ऑनलाइन टेस्ट और नियमित अभ्यास सामग्री प्राप्त करें।
-              </p>
-            </div>
-            <div class="seo-hero-status-col hide-mobile">
-              <span class="live-pulse-badge" id="liveSyncStatus"><span class="pulse-dot"></span> <span id="liveSyncStatusText" data-i18n="live_sync_active">लाइव सिंक सक्रिय</span></span>
-              <button type="button" class="btn-sm btn-secondary" onclick="stenoApp.refreshDashboardLive(true)" title="लाइव आंकड़े रिफ्रेश करें" style="display:inline-flex; align-items:center; gap:6px; font-weight:700; font-size:0.78rem; padding:6px 12px; border-radius:8px; cursor:pointer;">
-                <span>🔄</span> <span data-i18n="btn_refresh">रिफ्रेश</span>
-              </button>
-            </div>
-          </div>
-
-          <nav class="seo-hero-quick-links" aria-label="त्वरित डिक्टेशन और गति लिंक">
-            <a href="#/classes" class="seo-quick-link seo-ql-primary" onclick="event.preventDefault(); stenoApp.navigate('classes');">
-              <span>✍️</span> हिंदी स्टेनोग्राफी कक्षाएं
-            </a>
-            <a href="#/category-detail?id=126" class="seo-quick-link" onclick="event.preventDefault(); stenoApp.openCategoryDetail(126);">
-              <span>🎧</span> हिंदी डिक्टेशन टेस्ट
-            </a>
-            <a href="#/classes?speed=80" class="seo-quick-link" onclick="event.preventDefault(); stenoApp.openSpeedPractice(80);">
-              <span>⚡</span> 80 WPM अभ्यास
-            </a>
-            <a href="#/classes?speed=90" class="seo-quick-link" onclick="event.preventDefault(); stenoApp.openSpeedPractice(90);">
-              <span>📰</span> 90 WPM अभ्यास
-            </a>
-            <a href="#/classes?speed=100" class="seo-quick-link" onclick="event.preventDefault(); stenoApp.openSpeedPractice(100);">
-              <span>🚀</span> 100 WPM अभ्यास
-            </a>
-          </nav>
-        </section>
+        <!-- Semantic Screen-Reader & Search Engine Landmark (Visually unobtrusive; preserves original dashboard UI) -->
+        <div class="sr-only-seo">
+          <h1>हिंदी स्टेनोग्राफी अभ्यास और ऑनलाइन डिक्टेशन टेस्ट</h1>
+          <p>Steno Master पर हिंदी स्टेनोग्राफी की 80, 90 और 100 WPM डिक्टेशन का अभ्यास करें। ऑनलाइन टेस्ट, हिंदी स्टेनो प्रैक्टिस और नियमित अभ्यास सामग्री प्राप्त करें।</p>
+          <section id="seo-hindi-stenography">
+            <h2>हिंदी स्टेनोग्राफी</h2>
+            <p>SSC Stenographer, UPSSSC व हाई कोर्ट परीक्षाओं के लिए मंगल व कृति देव 010 हिंदी स्टेनोग्राफी अभ्यास।</p>
+            <a href="#/classes" onclick="event.preventDefault(); stenoApp.navigate('classes');">हिंदी स्टेनोग्राफी कक्षाएं</a>
+            <a href="#/rules" onclick="event.preventDefault(); stenoApp.navigate('rules');">परीक्षा नियम</a>
+          </section>
+          <section id="seo-hindi-dictation">
+            <h2>हिंदी डिक्टेशन</h2>
+            <p>रामधारी गुप्ता खंड 1 व 2 और आनंद मासिक पत्रिका ऑडियो डिक्टेशन टेस्ट।</p>
+            <a href="#/category-detail?id=126" onclick="event.preventDefault(); stenoApp.openCategoryDetail(126);">हिंदी डिक्टेशन अभ्यास</a>
+            <a href="#/self-practice" onclick="event.preventDefault(); stenoApp.navigate('self-practice');">सेल्फ टाइपिंग व AI डिक्टेशन</a>
+          </section>
+          <section id="seo-80-wpm">
+            <h2>80 WPM अभ्यास</h2>
+            <p>SSC Grade D व कोर्ट परीक्षा हेतु 80 शब्द प्रति मिनट हिंदी डिक्टेशन अभ्यास।</p>
+            <a href="#/classes?speed=80" onclick="event.preventDefault(); stenoApp.openSpeedPractice(80);">80 WPM अभ्यास</a>
+          </section>
+          <section id="seo-90-wpm">
+            <h2>90 WPM अभ्यास</h2>
+            <p>आनंद पत्रिका एवं संपादकीय मैटर पर 90 शब्द प्रति मिनट डिक्टेशन अभ्यास।</p>
+            <a href="#/classes?speed=90" onclick="event.preventDefault(); stenoApp.openSpeedPractice(90);">90 WPM अभ्यास</a>
+          </section>
+          <section id="seo-100-wpm">
+            <h2>100 WPM अभ्यास</h2>
+            <p>SSC Grade C व उच्च गति परीक्षा हेतु 100 शब्द प्रति मिनट हिंदी डिक्टेशन अभ्यास।</p>
+            <a href="#/classes?speed=100" onclick="event.preventDefault(); stenoApp.openSpeedPractice(100);">100 WPM अभ्यास</a>
+          </section>
+        </div>
         <!-- =================================================================
              MOBILE NATIVE DASHBOARD (Strictly Mobile View: <=767px)
              ================================================================= -->
@@ -878,7 +882,19 @@
           </div>
         </div>
 
-        <!-- Real-Time Sync Bar moved cleanly into Hero Banner above -->
+        <!-- Dashboard Section Title & Real-Time Sync Bar -->
+        <div class="section-header hide-mobile" style="margin-bottom: 20px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+          <div>
+            <h2 class="section-title" data-i18n="nav_dashboard">डैशबोर्ड</h2>
+            <p class="section-subtitle" data-i18n="dash_welcome_sub">आपकी दैनिक स्टेनो अभ्यास प्रगति, गति एवं सटीकता का संपूर्ण विवरण</p>
+          </div>
+          <div style="display:inline-flex; align-items:center; gap:8px;">
+            <span class="live-pulse-badge" id="liveSyncStatus"><span class="pulse-dot"></span> <span id="liveSyncStatusText" data-i18n="live_sync_active">लाइव सिंक सक्रिय</span></span>
+            <button type="button" class="btn-sm btn-secondary" onclick="stenoApp.refreshDashboardLive(true)" title="लाइव आंकड़े रिफ्रेश करें" style="display:inline-flex; align-items:center; gap:6px; font-weight:700; font-size:0.78rem; padding:6px 12px; border-radius:8px; cursor:pointer;">
+              <span>🔄</span> <span data-i18n="btn_refresh">रिफ्रेश</span>
+            </button>
+          </div>
+        </div>
 
         <!-- Mockup Style: Mobile User Greeting Header Card (Hidden for guests; populated dynamically on login) -->
         <div class="mobile-student-greeting-card" id="mobileStudentGreetingCard" style="display:none !important; align-items:center; gap:12px; margin-bottom:14px; padding:12px 14px; background:var(--bg-card, #ffffff); border-radius:16px; border:1px solid var(--border-subtle, #e2e8f0); box-shadow:0 2px 8px rgba(0,0,0,0.03);">
@@ -1589,96 +1605,7 @@
         <!-- Classes are exclusively displayed inside their respective categories -->
         <div id="homeClassCardsGrid" style="display:none;" aria-hidden="true"></div>
 
-        <!-- =================================================================
-             SEO PRACTICE HUB: 5 Dedicated Sections with Direct Page Links
-             ================================================================= -->
-        <section class="seo-practice-hub" id="seoPracticeHub" aria-label="हिंदी स्टेनोग्राफी व डिक्टेशन अभ्यास खंड">
-          <div class="seo-hub-header">
-            <h2 class="seo-hub-title">📚 हिंदी स्टेनोग्राफी और डिक्टेशन अभ्यास श्रेणियाँ</h2>
-            <p class="seo-hub-subtitle">अपनी परीक्षा और गति (80, 90, 100 WPM) के अनुसार उपयुक्त अभ्यास श्रेणी चुनें और ऑनलाइन टेस्ट दें।</p>
-          </div>
 
-          <div class="seo-topics-grid">
-            <!-- Section 1: हिंदी स्टेनोग्राफी -->
-            <section class="seo-topic-card" id="section-hindi-stenography">
-              <div class="seo-topic-badge badge-steno">✍️ स्टेनोग्राफी फाउंडेशन</div>
-              <h3 class="seo-topic-title">हिंदी स्टेनोग्राफी</h3>
-              <p class="seo-topic-desc">
-                SSC Stenographer Grade C &amp; D, UPSSSC और हाई कोर्ट परीक्षाओं के लिए मंगल (Remington Gail / Inscript) व कृति देव 010 कीबोर्ड पर संपूर्ण हिंदी स्टेनोग्राफी अभ्यास, शॉर्टहैंड आउटलाइन और लाइव त्रुटि मूल्यांकन।
-              </p>
-              <div class="seo-topic-actions">
-                <a href="#/classes" class="seo-topic-link" onclick="event.preventDefault(); stenoApp.navigate('classes');">सभी स्टेनोग्राफी कक्षाएं देखें →</a>
-                <a href="#/rules" class="seo-topic-sublink" onclick="event.preventDefault(); stenoApp.navigate('rules');">परीक्षा नियम व फॉन्ट गाइड</a>
-              </div>
-            </section>
-
-            <!-- Section 2: हिंदी डिक्टेशन -->
-            <section class="seo-topic-card" id="section-hindi-dictation">
-              <div class="seo-topic-badge badge-dict">🎧 ऑडियो डिक्टेशन</div>
-              <h3 class="seo-topic-title">हिंदी डिक्टेशन</h3>
-              <p class="seo-topic-desc">
-                रामधारी गुप्ता (खंड 1 व खंड 2), आनंद मासिक पत्रिका और विधिक आलेखों की स्पष्ट ऑडियो डिक्टेशन सुनकर लिखें। 0.5x से 1.5x स्पीड कंट्रोल व सेल्फ डिक्टेशन टेस्ट की सुविधा उपलब्ध है।
-              </p>
-              <div class="seo-topic-actions">
-                <a href="#/category-detail?id=126" class="seo-topic-link" onclick="event.preventDefault(); stenoApp.openCategoryDetail(126);">हिंदी डिक्टेशन शुरू करें →</a>
-                <a href="#/self-practice" class="seo-topic-sublink" onclick="event.preventDefault(); stenoApp.navigate('self-practice');">सेल्फ टाइपिंग व AI डिक्टेशन</a>
-              </div>
-            </section>
-
-            <!-- Section 3: 80 WPM अभ्यास -->
-            <section class="seo-topic-card" id="section-80-wpm">
-              <div class="seo-topic-badge badge-80">⚡ मानक गति • 80 WPM</div>
-              <h3 class="seo-topic-title">80 WPM अभ्यास</h3>
-              <p class="seo-topic-desc">
-                SSC Grade D, UPSSSC आशुलिपिक एवं सिविल कोर्ट परीक्षाओं के मानकों के अनुरूप 80 शब्द प्रति मिनट (400 व 800 शब्द) हिंदी डिक्टेशन का नियमित अभ्यास करें और नेट स्पीड बढ़ाएं।
-              </p>
-              <div class="seo-topic-actions">
-                <a href="#/classes?speed=80" class="seo-topic-link" onclick="event.preventDefault(); stenoApp.openSpeedPractice(80);">80 WPM डिक्टेशन अभ्यास खोलें →</a>
-                <a href="#/category-detail?id=126" class="seo-topic-sublink" onclick="event.preventDefault(); stenoApp.openCategoryDetail(126);">रामधारी खंड 1 (80 WPM)</a>
-              </div>
-            </section>
-
-            <!-- Section 4: 90 WPM अभ्यास -->
-            <section class="seo-topic-card" id="section-90-wpm">
-              <div class="seo-topic-badge badge-90">📰 संपादकीय • 90 WPM</div>
-              <h3 class="seo-topic-title">90 WPM अभ्यास</h3>
-              <p class="seo-topic-desc">
-                आनंद मासिक पत्रिका (अंक 01 व अंक 02), संपादकीय तथा मध्यम-उच्च स्तर के विधिक मैटर पर 90 शब्द प्रति मिनट मानक ऑडियो डिक्टेशन और सटीक टाइपिंग टेस्ट का अभ्यास करें।
-              </p>
-              <div class="seo-topic-actions">
-                <a href="#/classes?speed=90" class="seo-topic-link" onclick="event.preventDefault(); stenoApp.openSpeedPractice(90);">90 WPM डिक्टेशन अभ्यास खोलें →</a>
-                <a href="#/category-detail?id=130" class="seo-topic-sublink" onclick="event.preventDefault(); stenoApp.openCategoryDetail(130);">आनंद पत्रिका (90 WPM)</a>
-              </div>
-            </section>
-
-            <!-- Section 5: 100 WPM अभ्यास -->
-            <section class="seo-topic-card" id="section-100-wpm">
-              <div class="seo-topic-badge badge-100">🚀 उच्च गति • 100 WPM</div>
-              <h3 class="seo-topic-title">100 WPM अभ्यास</h3>
-              <p class="seo-topic-desc">
-                SSC Stenographer Grade C, हाई कोर्ट एवं रिपोर्टर स्तर की परीक्षाओं की तैयारी हेतु 100 शब्द प्रति मिनट तेज़ गति ऑडियो डिक्टेशन, लाइव टाइमर और ऑल-इंडिया रैंक मॉक टेस्ट।
-              </p>
-              <div class="seo-topic-actions">
-                <a href="#/classes?speed=100" class="seo-topic-link" onclick="event.preventDefault(); stenoApp.openSpeedPractice(100);">100 WPM डिक्टेशन अभ्यास खोलें →</a>
-                <a href="#/category-detail?id=129" class="seo-topic-sublink" onclick="event.preventDefault(); stenoApp.openCategoryDetail(129);">रामधारी खंड 2 (100 WPM)</a>
-              </div>
-            </section>
-          </div>
-        </section>
-
-        <!-- SEO Site Footer -->
-        <footer class="seo-home-footer" aria-label="Steno Master Footer">
-          <div class="seo-footer-brand">
-            <strong>Steno Master</strong> — हिंदी स्टेनोग्राफी अभ्यास, 80/90/100 WPM ऑडियो डिक्टेशन एवं ऑनलाइन टाइपिंग टेस्ट प्लेटफॉर्म।
-          </div>
-          <nav class="seo-footer-links" aria-label="महत्वपूर्ण लिंक">
-            <a href="#/classes" onclick="event.preventDefault(); stenoApp.navigate('classes');">अभ्यास कक्षाएं</a>
-            <a href="#/self-practice" onclick="event.preventDefault(); stenoApp.navigate('self-practice');">सेल्फ प्रैक्टिस</a>
-            <a href="/plans">प्रो पास प्लान्स</a>
-            <a href="#/leaderboard" onclick="event.preventDefault(); stenoApp.navigate('leaderboard');">लीडरबोर्ड</a>
-            <a href="#/rules" onclick="event.preventDefault(); stenoApp.navigate('rules');">परीक्षा नियम</a>
-          </nav>
-        </footer>
       </main>
 
       
