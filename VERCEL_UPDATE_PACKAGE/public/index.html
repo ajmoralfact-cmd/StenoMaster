@@ -575,7 +575,7 @@
          ===================================================================== -->
     <aside class="sidebar slide-drawer" id="appSidebar" role="navigation" aria-label="Sidebar Navigation">
       <div class="sidebar-header">
-        <a href="javascript:void(0)" class="brand-logo" onclick="stenoApp.handleLogoClick(); stenoApp.closeSidebar();" title="StenoMaster">
+        <a href="/" class="brand-logo" onclick="event.preventDefault(); stenoApp.handleLogoClick(); stenoApp.closeSidebar();" title="Steno Master Homepage">
           <img src="/assets/logo.png" alt="Steno Master – हिंदी स्टेनोग्राफी अभ्यास प्लेटफॉर्म लोगो" class="brand-logo-img" width="36" height="36" loading="lazy">
           <div>
             <div class="brand-name-text">Steno Master</div>
@@ -621,7 +621,7 @@
           <button class="mobile-menu-btn" id="mobileMenuBtn" onclick="stenoApp.toggleSidebar()" aria-label="Open Navigation" style="display:none;">☰</button>
 
           <!-- Brand Logo -->
-          <a href="javascript:void(0)" class="header-brand-link" onclick="stenoApp.handleLogoClick()" title="StenoMaster">
+          <a href="/" class="header-brand-link" onclick="event.preventDefault(); stenoApp.handleLogoClick();" title="Steno Master Homepage">
             <img src="/assets/logo.png" alt="Steno Master – Hindi Stenography Practice Logo" class="header-brand-logo" width="34" height="34">
             <span class="header-brand-name">Steno Master</span>
             <span class="header-view-badge" id="activeViewBadge" style="display:none;">Dashboard</span>
@@ -3104,9 +3104,23 @@
             </div>
           </div>
 
+          <div class="footer-seo-links-row" style="padding:10px 0 12px 0; border-top:1px solid rgba(148,163,184,0.18); display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:8px 16px; font-size:0.8rem;">
+            <a href="/hindi-steno-practice" style="color:var(--text-muted); text-decoration:none; font-weight:600;">हिंदी स्टेनो प्रैक्टिस</a>
+            <span style="opacity:0.4;">•</span>
+            <a href="/hindi-steno-dictation" style="color:var(--text-muted); text-decoration:none; font-weight:600;">हिंदी डिक्टेशन ऑनलाइन</a>
+            <span style="opacity:0.4;">•</span>
+            <a href="/80-wpm-hindi-steno-test" style="color:var(--text-muted); text-decoration:none; font-weight:600;">80 WPM हिंदी टेस्ट</a>
+            <span style="opacity:0.4;">•</span>
+            <a href="/90-wpm-hindi-steno-test" style="color:var(--text-muted); text-decoration:none; font-weight:600;">90 WPM हिंदी टेस्ट</a>
+            <span style="opacity:0.4;">•</span>
+            <a href="/100-wpm-hindi-steno-test" style="color:var(--text-muted); text-decoration:none; font-weight:600;">100 WPM हिंदी टेस्ट</a>
+            <span style="opacity:0.4;">•</span>
+            <a href="/plans" style="color:var(--text-muted); text-decoration:none; font-weight:600;">प्रो पास प्लान्स</a>
+          </div>
+
           <div class="footer-bottom-bar">
             <div>
-              © 2026 StenoMaster. सर्वाधिकार सुरक्षित। All Rights Reserved.
+              © 2026 Steno Master. सर्वाधिकार सुरक्षित। All Rights Reserved.
             </div>
             <div class="footer-bottom-links">
               <a href="javascript:void(0)" onclick="stenoApp.openModal('privacyModal')">गोपनीयता नीति</a>

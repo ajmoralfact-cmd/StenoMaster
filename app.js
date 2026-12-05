@@ -3193,15 +3193,41 @@ class StenoApp {
         </a>
       ` : ''}
 
-      ${studentItems.map(item => `
-        <a href="javascript:void(0)" class="nav-item ${currentView === item.id ? 'active' : ''}" data-sidebar-item="${item.id}" title="${item.label}">
+      ${studentItems.map(item => {
+        const realHref = item.url ? item.url : (item.id === 'home' ? '/' : (item.action ? '#' : `#/${item.id}`));
+        return `
+        <a href="${realHref}" class="nav-item ${currentView === item.id ? 'active' : ''}" data-sidebar-item="${item.id}" title="${item.label}">
           <div class="nav-item-icon-bubble" style="background:${item.iconBg}; color:${item.iconColor};">
             ${item.icon}
           </div>
           <span class="nav-item-title">${item.label}</span>
           ${item.badge ? `<span class="nav-badge-pill ${item.badgeClass}">${item.badge}</span>` : ''}
-        </a>
-      `).join('')}
+        </a>`;
+      }).join('')}
+
+      <div style="margin:12px 8px 6px 8px; padding-top:10px; border-top:1px solid var(--border); font-size:0.7rem; font-weight:800; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.4px;">
+        ${isEn ? 'Practice Guides' : 'डिक्टेशन व गति गाइड'}
+      </div>
+      <a href="/hindi-steno-practice" class="nav-item" title="Hindi Steno Practice">
+        <div class="nav-item-icon-bubble" style="background:#eff6ff; color:#2563eb;">✍️</div>
+        <span class="nav-item-title">${isEn ? 'Hindi Steno Practice' : 'हिंदी स्टेनो अभ्यास'}</span>
+      </a>
+      <a href="/hindi-steno-dictation" class="nav-item" title="Hindi Steno Dictation">
+        <div class="nav-item-icon-bubble" style="background:#ecfdf5; color:#059669;">🎧</div>
+        <span class="nav-item-title">${isEn ? 'Hindi Dictation Audio' : 'हिंदी डिक्टेशन ऑनलाइन'}</span>
+      </a>
+      <a href="/80-wpm-hindi-steno-test" class="nav-item" title="80 WPM Hindi Steno Test">
+        <div class="nav-item-icon-bubble" style="background:#e0f2fe; color:#0284c7;">⚡</div>
+        <span class="nav-item-title">80 WPM हिंदी टेस्ट</span>
+      </a>
+      <a href="/90-wpm-hindi-steno-test" class="nav-item" title="90 WPM Hindi Steno Test">
+        <div class="nav-item-icon-bubble" style="background:#fef3c7; color:#d97706;">📰</div>
+        <span class="nav-item-title">90 WPM हिंदी टेस्ट</span>
+      </a>
+      <a href="/100-wpm-hindi-steno-test" class="nav-item" title="100 WPM Hindi Steno Test">
+        <div class="nav-item-icon-bubble" style="background:#f3e8ff; color:#7c3aed;">🚀</div>
+        <span class="nav-item-title">100 WPM हिंदी टेस्ट</span>
+      </a>
     `;
 
     studentItems.forEach(item => {
