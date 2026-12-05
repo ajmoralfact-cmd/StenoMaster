@@ -6995,10 +6995,10 @@ ${link}`;
             <div class="cat-middle-specs" style="display:flex; flex-direction:column; gap:6px;">
               <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
                 <span style="background:rgba(2,132,199,0.1); color:#0284c7; border:1px solid rgba(2,132,199,0.25); font-weight:800; font-size:0.8rem; padding:4px 10px; border-radius:8px; display:inline-flex; align-items:center; gap:4px;">
-                  ⚡ ${(Number(cat.id) === 130 || Number(cat.id) === 131) ? '90 WPM (मानक ऑडियो)' : (Number(cat.id) === 132 || String(cat.slug||'').includes('kailash')) ? '80 - 100 WPM (English)' : '80 - 100 WPM'}
+                  ⚡ ${(String(cat.slug||'') === 'hindi-100wpm-special') ? '100 WPM (मानक ऑडियो)' : (Number(cat.id) === 130 || Number(cat.id) === 131) ? '90 WPM (मानक ऑडियो)' : (Number(cat.id) === 132 || String(cat.slug||'').includes('kailash')) ? '80 - 100 WPM (English)' : '80 - 100 WPM'}
                 </span>
                 <span style="background:rgba(99,102,241,0.1); color:#4f46e5; border:1px solid rgba(99,102,241,0.25); font-weight:800; font-size:0.8rem; padding:4px 10px; border-radius:8px; display:inline-flex; align-items:center; gap:4px;">
-                  📝 ${(Number(cat.id) === 132 || String(cat.slug||'').includes('kailash')) ? (isEn ? '800 words • 24 Volumes' : '800 शब्द • 24 वॉल्यूम') : (Number(cat.id) === 126 || Number(cat.id) === 129 ? '400 शब्द' : (Number(cat.id) === 130 ? '800 शब्द' : (Number(cat.id) === 131 ? '800-1000 शब्द' : '400 शब्द')))}
+                  📝 ${(Number(cat.id) === 132 || String(cat.slug||'').includes('kailash')) ? (isEn ? '800 words • 24 Volumes' : '800 शब्द • 24 वॉल्यूम') : (String(cat.slug||'') === 'hindi-100wpm-special' ? '350-400 शब्द • 100 WPM' : (Number(cat.id) === 126 || Number(cat.id) === 129 ? '400 शब्द' : (Number(cat.id) === 130 ? '800 शब्द' : (Number(cat.id) === 131 ? '800-1000 शब्द' : '400 शब्द'))))}
                 </span>
                 <span style="background:rgba(16,185,129,0.1); color:#059669; border:1px solid rgba(16,185,129,0.25); font-weight:800; font-size:0.8rem; padding:4px 10px; border-radius:8px; display:inline-flex; align-items:center; gap:4px;">
                   🎙️ ${isEn ? 'Audio + Steno Notes' : 'ऑडियो + आउटलाइन'}

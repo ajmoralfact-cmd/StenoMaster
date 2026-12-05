@@ -37,6 +37,26 @@
     {
       "source": "/settings/(.*)",
       "destination": "/profile.html"
+    },
+    {
+      "source": "/hindi-steno-practice",
+      "destination": "/hindi-steno-practice.html"
+    },
+    {
+      "source": "/hindi-steno-dictation",
+      "destination": "/hindi-steno-dictation.html"
+    },
+    {
+      "source": "/80-wpm-hindi-steno-test",
+      "destination": "/80-wpm-hindi-steno-test.html"
+    },
+    {
+      "source": "/90-wpm-hindi-steno-test",
+      "destination": "/90-wpm-hindi-steno-test.html"
+    },
+    {
+      "source": "/100-wpm-hindi-steno-test",
+      "destination": "/100-wpm-hindi-steno-test.html"
     }
   ],
   "headers": [

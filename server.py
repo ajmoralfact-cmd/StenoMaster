@@ -312,6 +312,7 @@ class StenoMasterHandler(http.server.SimpleHTTPRequestHandler):
                 filename.startswith('audio_rk2_class_') or
                 filename.startswith('audio_ank1_class_') or
                 filename.startswith('audio_ank2_class_') or
+                filename.startswith('audio_100wpm_') or
                 filename.startswith('audio_rk_class_')
             )
             if is_official_catalog_audio:
@@ -390,6 +391,32 @@ class StenoMasterHandler(http.server.SimpleHTTPRequestHandler):
                 self.send_header('Content-Type', 'text/html; charset=utf-8')
                 self.send_header('Cache-Control', 'no-cache')
                 with open(practice_file, 'rb') as f:
+                    content = f.read()
+                self.send_header('Content-Length', str(len(content)))
+                self.end_headers()
+                self.wfile.write(content)
+                return
+
+        # Serve SEO Landing Pages (clean URLs without .html)
+        seo_landing_map = {
+            '/hindi-steno-practice': 'hindi-steno-practice.html',
+            '/hindi-steno-practice/': 'hindi-steno-practice.html',
+            '/hindi-steno-dictation': 'hindi-steno-dictation.html',
+            '/hindi-steno-dictation/': 'hindi-steno-dictation.html',
+            '/80-wpm-hindi-steno-test': '80-wpm-hindi-steno-test.html',
+            '/80-wpm-hindi-steno-test/': '80-wpm-hindi-steno-test.html',
+            '/90-wpm-hindi-steno-test': '90-wpm-hindi-steno-test.html',
+            '/90-wpm-hindi-steno-test/': '90-wpm-hindi-steno-test.html',
+            '/100-wpm-hindi-steno-test': '100-wpm-hindi-steno-test.html',
+            '/100-wpm-hindi-steno-test/': '100-wpm-hindi-steno-test.html',
+        }
+        if path in seo_landing_map:
+            seo_file = os.path.join(STATIC_DIR, seo_landing_map[path])
+            if os.path.exists(seo_file):
+                self.send_response(200)
+                self.send_header('Content-Type', 'text/html; charset=utf-8')
+                self.send_header('Cache-Control', 'no-cache')
+                with open(seo_file, 'rb') as f:
                     content = f.read()
                 self.send_header('Content-Length', str(len(content)))
                 self.end_headers()
