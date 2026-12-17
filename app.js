@@ -7143,7 +7143,7 @@ ${link}`;
         const isAnand1 = (cIdInt === 130);
         const isAnand2 = (cIdInt === 131);
         const isRamdhari = (cIdInt === 126 || cIdInt === 129);
-        const isKailash = (cIdInt === 132 || String(cat.slug || '').includes('kailash'));
+        const isKailash = (cIdInt === 132 || String(catMeta.slug || '').includes('kailash'));
         let wordsTag = isKailash ? (isEn ? '800 words • 24 Volumes' : '800 शब्द • 24 वॉल्यूम') : (isAnand1 ? '800 शब्द प्रति डिक्टेशन' : (isAnand2 ? '800-1000 शब्द प्रति डिक्टेशन' : (isRamdhari ? '400 शब्द प्रति डिक्टेशन' : '400 शब्द प्रति डिक्टेशन')));
         let speedTag = isKailash ? (isEn ? '80-100 WPM (English Shorthand)' : '80-100 WPM (इंग्लिश आशुलिपि)') : ((isAnand1 || isAnand2) ? '90 WPM (मानक ऑडियो)' : '80-100 WPM • ऑडियो सहित');
         subEl.textContent = isEn 
