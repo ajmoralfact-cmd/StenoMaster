@@ -6941,9 +6941,9 @@ ${link}`;
     if (!categoryId) return;
     const cId = parseInt(categoryId, 10);
     // Always purge cached detail for Kailash Chandra so the fresh 24 volumes directory displays
-    if (cIdInt === 132 || (cIdInt >= 133 && cIdInt <= 156)) {
-      try { sessionStorage.removeItem('stenomaster_cat_detail_' + cIdInt); } catch(e){}
-      if (this._categoryDetailCache) this._categoryDetailCache.delete(cIdInt);
+    if (cId === 132 || (cId >= 133 && cId <= 156)) {
+      try { sessionStorage.removeItem('stenomaster_cat_detail_' + cId); } catch(e){}
+      if (this._categoryDetailCache) this._categoryDetailCache.delete(cId);
     }
     if (!this._categoryDetailCache) this._categoryDetailCache = new Map();
     if (this._categoryDetailCache.has(cId)) return;
