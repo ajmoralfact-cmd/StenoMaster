@@ -554,6 +554,31 @@ class StenoMasterHandler(http.server.SimpleHTTPRequestHandler):
             self._send_json(200, data, cache_control=cache_ctrl)
             return
 
+        if path == '/api/tools/typing-passages':
+            # Public read-only endpoint: strictly curated FREE demo passages only (never premium)
+            all_passages = db.get_passages(
+                user_id=None,
+                include_official_text=True,
+                summary=False
+            )
+            curated_free_ids = {1, 2, 147, 148, 297, 298, 860, 861, 331, 332, 353, 375}
+            samples = []
+            for p in all_passages:
+                pid = int(p.get('id') or 0)
+                if pid in curated_free_ids and bool(p.get('is_free_tier')):
+                    text = (p.get('official_text') or '').strip()
+                    if text:
+                        samples.append({
+                            'id': pid,
+                            'title': p.get('title') or '',
+                            'category_name': p.get('category_name') or '',
+                            'language': (p.get('language') or 'hindi').lower(),
+                            'word_count': len(text.split()),
+                            'text': text
+                        })
+            self._send_json(200, {'passages': samples}, cache_control='public, max-age=300')
+            return
+
         if path == '/api/passages':
             lang = params.get('language', [None])[0]
             diff = params.get('difficulty', [None])[0]

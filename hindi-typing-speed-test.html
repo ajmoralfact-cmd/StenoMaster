@@ -3,23 +3,23 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Hindi Typing Speed Test Online (Free) – Mangal &amp; Kruti Dev WPM Test | Steno Master</title>
-  <meta name="description" content="मुफ़्त ऑनलाइन हिंदी टाइपिंग स्पीड टेस्ट (Mangal Unicode व Kruti Dev 010)। 1, 2, 5, 10 और 15 मिनट टाइमर, बैकस्पेस लॉक, लाइव WPM स्पीडोमीटर व SSC / UPSSSC / CPCT सटीकता रिपोर्ट के साथ अभ्यास करें।">
+  <title>Hindi &amp; English Typing Speed Test Online (Free) – Mangal, Kruti Dev &amp; WPM | Steno Master</title>
+  <meta name="description" content="मुफ़्त ऑनलाइन हिंदी (Mangal Unicode व Kruti Dev 010) एवं अंग्रेज़ी (English QWERTY) टाइपिंग स्पीड टेस्ट। रामधारी गुप्ता, आनंद पत्रिका व कैलाश चंद्र के वास्तविक गद्यांशों, बैकस्पेस लॉक व लाइव WPM के साथ अभ्यास करें।">
   <meta name="application-name" content="Steno Master">
   <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
   <link rel="canonical" href="https://stenomaster.co.in/hindi-typing-speed-test">
 
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Steno Master">
-  <meta property="og:title" content="Hindi Typing Speed Test Online (Free) – Mangal &amp; Kruti Dev | Steno Master">
-  <meta property="og:description" content="मुफ़्त ऑनलाइन हिंदी टाइपिंग स्पीड टेस्ट: लाइव WPM, सटीकता %, बैकस्पेस लॉक और शब्द-दर-शब्द त्रुटि रिपोर्ट (Mangal और Kruti Dev 010)।">
+  <meta property="og:title" content="Hindi &amp; English Typing Speed Test Online (Free) – Mangal, Kruti Dev | Steno Master">
+  <meta property="og:description" content="मुफ़्त ऑनलाइन हिंदी व अंग्रेज़ी टाइपिंग स्पीड टेस्ट: रामधारी गुप्ता, कैलाश चंद्र और SSC पैटर्न गद्यांश, लाइव WPM, सटीकता % व बैकस्पेस लॉक।">
   <meta property="og:url" content="https://stenomaster.co.in/hindi-typing-speed-test">
   <meta property="og:image" content="https://stenomaster.co.in/assets/og-banner.png">
   <meta property="og:locale" content="hi_IN">
 
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Hindi Typing Speed Test Online (Free) – Mangal &amp; Kruti Dev | Steno Master">
-  <meta name="twitter:description" content="ऑनलाइन हिंदी टाइपिंग स्पीड टेस्ट — लाइव Net WPM, Gross WPM, Accuracy और बैकस्पेस काउंट के साथ तुरंत जाँचें।">
+  <meta name="twitter:title" content="Hindi &amp; English Typing Speed Test Online (Free) – Steno Master">
+  <meta name="twitter:description" content="ऑनलाइन हिंदी (Mangal / Kruti Dev) व English टाइपिंग स्पीड टेस्ट — लाइव Net WPM, Gross WPM, Accuracy और शब्द-दर-शब्द तुलना।">
   <meta name="twitter:image" content="https://stenomaster.co.in/assets/og-banner.png">
 
   <link rel="icon" type="image/png" href="/assets/logo.png">
@@ -41,13 +41,44 @@
       font-display: swap;
     }
 
+    .ht-lang-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .ht-tab-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .ht-lang-btn {
+      padding: 8px 16px;
+      border-radius: 10px;
+      border: 1.5px solid var(--seo-border);
+      background: var(--seo-bg);
+      color: var(--seo-text);
+      font-size: 0.9rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .ht-lang-btn.active {
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      color: #ffffff;
+      border-color: #1d4ed8;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.24);
+    }
+
     .ht-controls-bar {
       display: flex;
       flex-wrap: wrap;
       gap: 10px;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
       padding-bottom: 12px;
       border-bottom: 1px solid var(--seo-border);
     }
@@ -73,6 +104,7 @@
       font-size: 0.85rem;
       font-weight: 700;
       cursor: pointer;
+      max-width: 100%;
     }
     .ht-pill-btn {
       padding: 7px 12px;
@@ -95,11 +127,36 @@
       color: #ffffff;
       border-color: #b91c1c;
     }
+    .ht-source-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 8px 12px;
+      margin-bottom: 12px;
+      border-radius: 10px;
+      background: rgba(37, 99, 235, 0.08);
+      border: 1px solid rgba(37, 99, 235, 0.24);
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+    .ht-source-banner.open {
+      display: flex;
+    }
+    .ht-source-banner a {
+      color: #1d4ed8;
+      text-decoration: none;
+      font-weight: 800;
+    }
+    [data-theme="dark"] .ht-source-banner a {
+      color: #93c5fd;
+    }
 
     /* Live Telemetry Strip */
     .ht-stats-strip {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
       gap: 10px;
       margin-bottom: 14px;
     }
@@ -136,14 +193,18 @@
       border: 1.5px solid var(--seo-border);
       border-radius: 12px;
       padding: 14px 16px;
-      max-height: 195px;
+      max-height: 205px;
       overflow-y: auto;
       font-family: 'Mangal', 'Noto Sans Devanagari', sans-serif;
-      font-size: 1.12rem;
-      line-height: 1.9;
+      font-size: 1.1rem;
+      line-height: 1.88;
       color: var(--seo-text);
       margin-bottom: 12px;
       user-select: none;
+    }
+    .ht-passage-box.font-english {
+      font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
+      line-height: 1.78;
     }
     .ht-word {
       display: inline-block;
@@ -178,7 +239,7 @@
       border: 2px solid var(--seo-border);
       background: var(--seo-card);
       color: var(--seo-text);
-      font-size: 1.15rem;
+      font-size: 1.14rem;
       line-height: 1.75;
       resize: vertical;
       outline: none;
@@ -194,6 +255,10 @@
     .ht-input-area.font-krutidev {
       font-family: 'Kruti Dev 010', monospace;
       font-size: 1.38rem;
+    }
+    .ht-input-area.font-english {
+      font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
+      font-size: 1.08rem;
     }
 
     .ht-action-row {
@@ -219,7 +284,7 @@
       border: 1.5px solid var(--seo-border);
       background: var(--seo-card);
       color: var(--seo-text);
-      font-family: 'Mangal', 'Noto Sans Devanagari', sans-serif;
+      font-family: inherit;
       font-size: 0.98rem;
       margin-bottom: 8px;
     }
@@ -264,6 +329,10 @@
       max-height: 220px;
       overflow-y: auto;
     }
+    .ht-diff-box.font-english {
+      font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+      line-height: 1.75;
+    }
     .diff-ok { color: #059669; margin-right: 4px; }
     .diff-err {
       background: rgba(239, 68, 68, 0.14);
@@ -290,12 +359,12 @@
       {
         "@type": "WebApplication",
         "@id": "https://stenomaster.co.in/hindi-typing-speed-test#app",
-        "name": "Hindi Typing Speed Test Online – Steno Master",
+        "name": "Hindi & English Typing Speed Test Online – Steno Master",
         "url": "https://stenomaster.co.in/hindi-typing-speed-test",
         "applicationCategory": "EducationalApplication",
         "operatingSystem": "Web Browser",
-        "inLanguage": "hi",
-        "description": "मुफ़्त ऑनलाइन हिंदी टाइपिंग स्पीड टेस्ट (Mangal Unicode व Kruti Dev 010) — लाइव WPM, नेट गति, सटीकता % और बैकस्पेस लॉक मोड के साथ SSC व CPCT परीक्षा अभ्यास।",
+        "inLanguage": ["hi", "en"],
+        "description": "मुफ़्त ऑनलाइन हिंदी (Mangal Unicode व Kruti Dev 010) एवं अंग्रेज़ी (English) टाइपिंग स्पीड टेस्ट — रामधारी गुप्ता, आनंद पत्रिका व कैलाश चंद्र के गद्यांश, बैकस्पेस लॉक और लाइव WPM रिपोर्ट के साथ।",
         "offers": {
           "@type": "Offer",
           "price": "0",
@@ -326,7 +395,7 @@
           {
             "@type": "ListItem",
             "position": 3,
-            "name": "Hindi Typing Speed Test Online",
+            "name": "Hindi & English Typing Speed Test Online",
             "url": "https://stenomaster.co.in/hindi-typing-speed-test"
           }
         ]
@@ -337,26 +406,26 @@
         "mainEntity": [
           {
             "@type": "Question",
-            "name": "सरकारी परीक्षाओं (SSC, UPSSSC, CPCT, High Court) के लिए कितनी हिंदी टाइपिंग स्पीड चाहिए?",
+            "name": "सरकारी परीक्षाओं (SSC, UPSSSC, CPCT, High Court) के लिए कितनी हिंदी और अंग्रेज़ी टाइपिंग स्पीड चाहिए?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "UPSSSC कनिष्ठ सहायक व आशुलिपिक के लिए न्यूनतम 25 WPM, SSC / CRPF / CPCT के लिए 30 WPM तथा इलाहाबाद और अन्य हाई कोर्ट परीक्षाओं के लिए 30–35 WPM नेट हिंदी टाइपिंग स्पीड आवश्यक होती है।"
+              "text": "UPSSSC कनिष्ठ सहायक व आशुलिपिक के लिए न्यूनतम 25 WPM हिंदी, SSC / CPCT के लिए 30 WPM हिंदी या 35 WPM English तथा हाई कोर्ट परीक्षाओं के लिए 30–40 WPM नेट गति आवश्यक होती है।"
             }
           },
           {
             "@type": "Question",
-            "name": "इस ऑनलाइन हिंदी टाइपिंग टेस्ट में Gross WPM और Net WPM कैसे निकाली जाती है?",
+            "name": "क्या यहाँ रामधारी गुप्ता और कैलाश चंद्र के गद्यांश पर सीधे टाइपिंग अभ्यास किया जा सकता है?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Gross WPM की गणना (कुल कीस्ट्रोक्स ÷ 5) ÷ समय (मिनट) के मानक नियम से होती है, जबकि Net WPM की गणना सही टाइप किए गए शब्दों में से गलत शब्दों को घटाकर प्रति मिनट सटीक गति से की जाती है।"
+              "text": "जी हाँ, इस टूल में वेबसाइट के वास्तविक फ्री डेमो गद्यांश (रामधारी गुप्ता खंड 1 व 2, आनंद पत्रिका तथा English में कैलाश चंद्र) सीधे लोड होते हैं ताकि आप उन्हीं परीक्षा-स्तरीय शब्दों पर अपनी टाइपिंग स्पीड जाँच सकें।"
             }
           },
           {
             "@type": "Question",
-            "name": "क्या यहाँ Mangal Unicode और Kruti Dev 010 दोनों में टाइपिंग टेस्ट दे सकते हैं?",
+            "name": "क्या इसमें Mangal Unicode, Kruti Dev 010 और English तीनों मोड उपलब्ध हैं?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "जी हाँ, ऊपर दिए विकल्प से आप Mangal (Unicode) या Kruti Dev 010 फ़ॉन्ट चुन सकते हैं, 1 से 15 मिनट का टाइमर सेट कर सकते हैं और Backspace Lock के साथ बिल्कुल परीक्षा हॉल जैसा अभ्यास कर सकते हैं।"
+              "text": "जी हाँ, ऊपर दिए भाषा टैब से आप हिंदी (Mangal Unicode या Kruti Dev 010) और English (QWERTY) में से कोई भी मोड चुनकर 1 से 15 मिनट तक लाइव टाइपिंग टेस्ट दे सकते हैं।"
             }
           }
         ]
@@ -369,14 +438,14 @@
   <header class="seo-navbar">
     <div class="seo-navbar-inner">
       <a href="/" class="seo-nav-brand">
-        <picture style="display:contents;"><source srcset="/assets/logo.webp" type="image/webp"><img src="/assets/logo.png" alt="Steno Master – Hindi Typing Speed Test Logo" width="36" height="36" decoding="async"></picture>
+        <picture style="display:contents;"><source srcset="/assets/logo.webp" type="image/webp"><img src="/assets/logo.png" alt="Steno Master – Hindi & English Typing Speed Test Logo" width="36" height="36" decoding="async"></picture>
         <span>Steno Master</span>
       </a>
       <nav class="seo-nav-links" aria-label="स्टेनोग्राफी एवं टाइपिंग नेविगेशन">
-        <a href="/hindi-typing-speed-test" class="active">Hindi Typing Test</a>
+        <a href="/hindi-typing-speed-test" class="active">Typing Speed Test</a>
         <a href="/krutidev-to-mangal-converter">Kruti Dev Converter</a>
         <a href="/hindi-steno-practice">स्टेनो प्रैक्टिस</a>
-        <a href="/80-wpm-hindi-steno-test">80 WPM</a>
+        <a href="/english-steno-practice">English Steno</a>
         <a href="/blog">ब्लॉग</a>
       </nav>
       <div class="seo-nav-cta-wrap">
@@ -392,32 +461,39 @@
       <span>›</span>
       <a href="/hindi-steno-practice">हिंदी स्टेनो प्रैक्टिस</a>
       <span>›</span>
-      <span>Hindi Typing Speed Test Online</span>
+      <span>Hindi &amp; English Typing Speed Test Online</span>
     </nav>
 
     <section class="seo-landing-hero">
-      <span class="seo-hero-badge">⌨️ मुफ़्त ऑनलाइन हिंदी टाइपिंग स्पीड टेस्ट • Mangal &amp; Kruti Dev 010 • बिना लॉगिन</span>
-      <h1>Hindi Typing Speed Test Online (Free WPM &amp; Accuracy Test)</h1>
+      <span class="seo-hero-badge">⌨️ मुफ़्त ऑनलाइन टाइपिंग स्पीड टेस्ट • हिंदी (Mangal &amp; Kruti Dev) + English • बिना लॉगिन</span>
+      <h1>Hindi &amp; English Typing Speed Test Online (Free WPM &amp; Accuracy Test)</h1>
       <p class="hero-lead">
-        SSC, UPSSSC, CPCT और High Court परीक्षाओं के पैटर्न पर <strong>Mangal (Unicode)</strong> और <strong>Kruti Dev 010</strong> में अपनी लाइव हिंदी टाइपिंग स्पीड (Net WPM, Gross WPM, Accuracy % और Backspace काउंट) तुरंत जांचें।
+        SSC, UPSSSC, CPCT और High Court परीक्षाओं के पैटर्न पर <strong>हिंदी (Mangal Unicode / Kruti Dev 010)</strong> व <strong>English</strong> में अपनी टाइपिंग स्पीड जाँचें — अब वेबसाइट के वास्तविक <strong>रामधारी गुप्ता, आनंद पत्रिका और कैलाश चंद्र</strong> गद्यांशों के साथ!
       </p>
     </section>
 
     <section class="seo-section-block" id="typingTestWorkspace">
+      <div class="ht-lang-tabs">
+        <div class="ht-tab-group" role="tablist" aria-label="टाइपिंग भाषा चुनें">
+          <button type="button" id="htTabHindi" class="ht-lang-btn active" onclick="setTestLanguage('hindi')">🇮🇳 हिंदी टाइपिंग टेस्ट (Mangal / Kruti Dev)</button>
+          <button type="button" id="htTabEnglish" class="ht-lang-btn" onclick="setTestLanguage('english')">🇬🇧 English Typing Test</button>
+        </div>
+        <span class="ht-notice" id="htSitePassagesBadge">⏳ वेबसाइट के वास्तविक गद्यांश लोड हो रहे हैं...</span>
+      </div>
+
       <div class="ht-controls-bar">
         <div class="ht-control-group">
           <span class="ht-label">गद्यांश:</span>
-          <select id="htPassageSelect" class="ht-select" aria-label="हिंदी टाइपिंग गद्यांश चुनें">
-            <option value="ssc">1. SSC / प्रशासनिक गद्यांश (~210 शब्द)</option>
-            <option value="parliament">2. संसदीय / बजट चर्चा (~215 शब्द)</option>
-            <option value="digital">3. डिजिटल भारत व शिक्षा (~205 शब्द)</option>
-            <option value="custom">4. कस्टम टेक्स्ट (अपना गद्यांश पेस्ट करें)</option>
-          </select>
-          <span class="ht-label">फ़ॉन्ट:</span>
-          <select id="htModeSelect" class="ht-select" aria-label="हिंदी टाइपिंग फ़ॉन्ट चुनें">
-            <option value="mangal">Mangal / Unicode Hindi</option>
-            <option value="krutidev">Kruti Dev 010</option>
-          </select>
+          <select id="htPassageSelect" class="ht-select" aria-label="टाइपिंग अभ्यास गद्यांश चुनें"></select>
+
+          <div id="htModeWrap" class="ht-control-group">
+            <span class="ht-label">फ़ॉन्ट:</span>
+            <select id="htModeSelect" class="ht-select" aria-label="हिंदी टाइपिंग फ़ॉन्ट चुनें">
+              <option value="mangal">Mangal / Unicode Hindi</option>
+              <option value="krutidev">Kruti Dev 010</option>
+            </select>
+          </div>
+          <span id="htEnglishBadge" class="ht-pill-btn active" style="display:none; cursor:default;">English QWERTY</span>
         </div>
 
         <div class="ht-control-group">
@@ -435,8 +511,13 @@
         </div>
       </div>
 
+      <div id="htSourceBanner" class="ht-source-banner">
+        <span id="htSourceInfoText">📘 वेबसाइट का वास्तविक गद्यांश</span>
+        <a id="htSourceAudioLink" href="/practice?id=1">🎧 इसी गद्यांश का ऑडियो डिक्टेशन टेस्ट दें →</a>
+      </div>
+
       <div id="htCustomBox" class="ht-custom-box">
-        <textarea id="htCustomInput" class="ht-custom-textarea" placeholder="यहाँ अपना यूनिकोड हिंदी अनुच्छेद पेस्ट करें और 'लागू करें' दबाएं..."></textarea>
+        <textarea id="htCustomInput" class="ht-custom-textarea" placeholder="यहाँ अपना गद्यांश (हिंदी या English) पेस्ट करें और 'लागू करें' दबाएं..."></textarea>
         <button type="button" class="ht-pill-btn active" onclick="applyCustomPassage()">✅ कस्टम गद्यांश लागू करें</button>
       </div>
 
@@ -468,15 +549,15 @@
         </div>
       </div>
 
-      <!-- Reference Hindi Passage -->
+      <!-- Reference Passage -->
       <div id="htPassageBox" class="ht-passage-box" lang="hi" aria-label="अभ्यास संदर्भ गद्यांश"></div>
 
       <!-- Typing Input Box -->
       <textarea id="htTypingInput" class="ht-input-area font-mangal" lang="hi" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off"
-                placeholder="पहला अक्षर लिखते ही टाइमर स्वतः शुरू हो जाएगा... ऊपर दिए गद्यांश को देखकर हिंदी में टाइप करना शुरू करें।"></textarea>
+                placeholder="पहला अक्षर लिखते ही टाइमर स्वतः शुरू हो जाएगा... ऊपर दिए गद्यांश को देखकर टाइप करना शुरू करें।"></textarea>
 
       <div class="ht-action-row">
-        <span class="ht-notice" id="htStatusNotice">💡 तैयार: ऊपर से फ़ॉन्ट (Mangal या Kruti Dev 010) चुनें और टाइपिंग शुरू करें।</span>
+        <span class="ht-notice" id="htStatusNotice">💡 तैयार: ऊपर से गद्यांश और फ़ॉन्ट चुनें और टाइपिंग शुरू करें।</span>
         <div class="ht-control-group">
           <button type="button" class="ht-pill-btn" onclick="resetTypingTest()">🔄 रीसेट / नया टेस्ट</button>
           <button type="button" id="htSubmitBtn" class="seo-btn-primary" onclick="submitTypingTest(false)">📊 स्कोरकार्ड देखें (Submit)</button>
@@ -487,7 +568,7 @@
       <div id="htResultPanel" class="ht-result-panel">
         <div class="ht-result-header">
           <div>
-            <h2 style="margin:0; font-size:1.18rem;">📊 आपका हिंदी टाइपिंग टेस्ट परिणाम</h2>
+            <h2 style="margin:0; font-size:1.18rem;">📊 आपका टाइपिंग टेस्ट परिणाम</h2>
             <div class="ht-notice" id="htResultSummaryText">टेस्ट पूरा हुआ।</div>
           </div>
           <span class="ht-verdict-badge" id="htVerdictBadge">मूल्यांकन</span>
@@ -524,14 +605,14 @@
         <div id="htDiffBox" class="ht-diff-box" lang="hi"></div>
 
         <div class="seo-hero-actions" style="margin-top:14px;">
-          <a href="/practice?id=1" class="seo-btn-primary">🎧 अब लाइव ऑडियो डिक्टेशन टेस्ट दें (80 WPM) →</a>
+          <a id="resPracticeCta" href="/practice?id=1" class="seo-btn-primary">🎧 इसी विषय का ऑडियो डिक्टेशन टेस्ट दें →</a>
           <a href="/krutidev-to-mangal-converter" class="seo-btn-secondary">🔄 Kruti Dev ⇄ Mangal कन्वर्टर</a>
         </div>
       </div>
     </section>
 
     <section class="seo-section-block">
-      <h2>🎯 प्रमुख सरकारी परीक्षाओं के लिए आवश्यक हिंदी टाइपिंग गति</h2>
+      <h2>🎯 सरकारी परीक्षाओं के लिए आवश्यक हिंदी व English टाइपिंग गति</h2>
       <p>केवल टाइपिंग स्पीड ही नहीं, बल्कि कम गलतियों के साथ <strong>Net WPM</strong> परीक्षा पास करने की कुंजी होती है:</p>
       <div class="seo-table-wrap">
         <table class="seo-table">
@@ -539,29 +620,29 @@
             <tr>
               <th>परीक्षा / विभाग</th>
               <th>न्यूनतम हिंदी गति</th>
-              <th>प्रचलित फ़ॉन्ट व नियम</th>
+              <th>न्यूनतम English गति व नियम</th>
             </tr>
           </thead>
           <tbody>
             <tr>
               <td><strong>UPSSSC आशुलिपिक / कनिष्ठ सहायक</strong></td>
               <td>25 WPM (Net)</td>
-              <td>Kruti Dev 010 या Mangal Inscript / Remington (अधिकतम 5% त्रुटि छूट)</td>
+              <td>30 WPM English • Kruti Dev 010 या Mangal (अधिकतम 5% त्रुटि छूट)</td>
             </tr>
             <tr>
-              <td><strong>SSC Stenographer Grade C &amp; D (हिंदी)</strong></td>
+              <td><strong>SSC Stenographer Grade C &amp; D</strong></td>
               <td>30–35 WPM व्यवहारिक गति</td>
-              <td>800/1000 शब्दों को तय 55/65 मिनट में मंगल/कृति देव में ट्रांसक्राइब करना</td>
+              <td>35–40 WPM English (800/1000 शब्द 50–65 मिनट में ट्रांसक्रिप्शन)</td>
             </tr>
             <tr>
-              <td><strong>CPCT (म.प्र.) हिंदी टाइपिंग</strong></td>
-              <td>20 WPM (न्यूनतम क्वालिफाइंग)</td>
-              <td>Mangal Remington GAIL / Inscript (30+ WPM उच्च स्कोर हेतु उपयोगी)</td>
+              <td><strong>CPCT (म.प्र.) व राज्य टाइपिंग</strong></td>
+              <td>20 WPM हिंदी क्वालिफाइंग</td>
+              <td>30 WPM English क्वालिफाइंग • Remington GAIL / Inscript</td>
             </tr>
             <tr>
               <td><strong>इलाहाबाद व राज्य हाई कोर्ट</strong></td>
-              <td>30–35 WPM</td>
-              <td>Kruti Dev / Mangal, सटीक विराम चिह्न व बैकस्पेस अनुशासन अनिवार्य</td>
+              <td>30–35 WPM हिंदी</td>
+              <td>35–40 WPM English • सटीक विराम चिह्न व बैकस्पेस अनुशासन अनिवार्य</td>
             </tr>
           </tbody>
         </table>
@@ -569,33 +650,34 @@
     </section>
 
     <section class="seo-section-block">
-      <h2>📚 टाइपिंग के साथ स्टेनोग्राफी अभ्यास भी जारी रखें</h2>
+      <h2>📚 टाइपिंग के साथ वास्तविक ऑडियो डिक्टेशन का भी अभ्यास करें</h2>
       <div class="seo-hero-actions">
-        <a href="/practice?id=1" class="seo-btn-primary">▶ फ्री हिंदी स्टेनो डेमो (बिना लॉगिन)</a>
-        <a href="/ramdhari-gupta-khand-1-dictation" class="seo-btn-secondary">📘 रामधारी खंड 1 (100 अभ्यास)</a>
-        <a href="/blog/hindi-steno-typing-speed-kaise-badhaye" class="seo-btn-secondary">📖 टाइपिंग स्पीड गाइड पढ़ें</a>
+        <a href="/practice?id=1" class="seo-btn-primary">▶ रामधारी खंड 1 फ्री डेमो</a>
+        <a href="/ramdhari-gupta-khand-2-dictation" class="seo-btn-secondary">📙 रामधारी खंड 2 (150 अभ्यास)</a>
+        <a href="/kailash-chandra-shorthand-dictation" class="seo-btn-secondary">📘 Kailash Chandra (English)</a>
+        <a href="/blog/hindi-steno-typing-speed-kaise-badhaye" class="seo-btn-secondary">📖 टाइपिंग स्पीड गाइड</a>
       </div>
     </section>
 
     <section class="seo-section-block">
       <h2>❓ अक्सर पूछे जाने वाले प्रश्न (FAQ)</h2>
       <ul class="seo-checklist">
-        <li><strong>इस टेस्ट में बैकस्पेस लॉक करने से क्या फायदा है?</strong> कई राज्य और कोर्ट परीक्षाओं में Backspace काम नहीं करता या उसके उपयोग से गति गिरती है। Backspace लॉक मोड से उंगलियों की सटीकता तेज़ी से सुधरती है।</li>
+        <li><strong>क्या यहाँ रामधारी गुप्ता और कैलाश चंद्र के गद्यांश से टाइपिंग टेस्ट दे सकते हैं?</strong> जी हाँ, ऊपर गद्यांश सूची में वेबसाइट के फ्री डेमो टेस्ट (रामधारी गुप्ता खंड 1 व 2, आनंद पत्रिका, 100 WPM स्पेशल और कैलाश चंद्र) सीधे जुड़ जाते हैं।</li>
+        <li><strong>English Typing मोड में कौन से नियम लागू होते हैं?</strong> English मोड चुनने पर फ़ॉन्ट व इनपुट पूरी तरह English QWERTY में बदल जाता है और 35–40+ WPM के SSC / High Court मानकों पर मूल्यांकन होता है।</li>
         <li><strong>Kruti Dev 010 मोड में शब्दों की जांच कैसे होती है?</strong> हमारा इंजन Kruti Dev में टाइप किए गए टेक्स्ट को स्वतः Unicode में बदलकर मूल हिंदी गद्यांश से मिलाता है ताकि आपको सटीक Net WPM व त्रुटि रिपोर्ट मिले।</li>
-        <li><strong>क्या डिक्टेशन सुनकर टाइप करने का अभ्यास भी इसी वेबसाइट पर है?</strong> जी हाँ, आप <a href="/hindi-steno-dictation">हिंदी स्टेनो डिक्टेशन</a> और <a href="/80-wpm-hindi-steno-test">80 WPM मॉक टेस्ट</a> में ऑडियो सुनकर लाइव स्पीडोमीटर के साथ अभ्यास कर सकते हैं।</li>
       </ul>
     </section>
   </main>
 
   <footer class="seo-footer">
     <div class="seo-footer-inner">
-      <div><strong>Steno Master</strong> — मुफ़्त ऑनलाइन हिंदी टाइपिंग स्पीड टेस्ट एवं स्टेनो डिक्टेशन प्लेटफ़ॉर्म।</div>
+      <div><strong>Steno Master</strong> — मुफ़्त ऑनलाइन हिंदी (Mangal / Kruti Dev) एवं English टाइपिंग स्पीड टेस्ट।</div>
       <div class="seo-footer-links">
         <a href="/">होमपेज</a>
-        <a href="/hindi-typing-speed-test">Hindi Typing Test</a>
+        <a href="/hindi-typing-speed-test">Typing Speed Test</a>
         <a href="/krutidev-to-mangal-converter">Kruti Dev Converter</a>
         <a href="/hindi-steno-practice">स्टेनो प्रैक्टिस</a>
-        <a href="/80-wpm-hindi-steno-test">80 WPM टेस्ट</a>
+        <a href="/english-steno-practice">English Steno</a>
         <a href="/blog">ब्लॉग</a>
       </div>
     </div>
@@ -604,11 +686,39 @@
   <script defer src="/js/seo_landing.min.js?v=1.2"></script>
   <script>
     (function () {
-      var PASSAGES = {
-        ssc: "भारत एक विशाल और विविधताओं से भरा लोकतांत्रिक देश है जहाँ संविधान सभी नागरिकों को समान अधिकार और कर्तव्य प्रदान करता है। किसी भी राष्ट्र की वास्तविक प्रगति उसकी शिक्षा प्रणाली, प्रशासनिक ईमानदारी और युवाओं की कार्यकुशलता पर निर्भर करती है। सरकारी कार्यालयों में हिंदी भाषा के प्रभावी और त्वरित उपयोग को बढ़ावा देने के लिए कुशल टंककों और आशुलिपिकों की भूमिका अत्यंत महत्वपूर्ण होती है। नियमित अभ्यास, एकाग्रता और सही वर्तनी का ज्ञान किसी भी अभ्यर्थी को प्रतियोगी परीक्षाओं में सफलता दिला सकता है। समय का सही प्रबंधन करना और प्रत्येक वाक्य में विराम चिह्नों तथा मात्राओं की शुद्धता बनाए रखना एक श्रेष्ठ टंकक की पहचान है। डिजिटल युग में आधुनिक तकनीकों के साथ हिंदी टंकण की दक्षता न केवल रोजगार के नए अवसर खोलती है बल्कि जनसामान्य तक सरकारी योजनाओं की जानकारी सरलता से पहुँचाने में भी सहायक होती है। अतः विद्यार्थियों को प्रतिदिन निर्धारित समय पर शुद्धता और गति दोनों के संतुलन के साथ टंकण का अभ्यास अवश्य करना चाहिए।",
-        parliament: "अध्यक्ष महोदय, मैं आज सदन के समक्ष प्रस्तुत इस महत्वपूर्ण वित्तीय और विकासात्मक प्रस्ताव पर अपने विचार रखने के लिए खड़ा हुआ हूँ। पिछले कई वर्षों में हमारे देश ने बुनियादी ढांचे, सड़क निर्माण, रेलवे आधुनिकीकरण और ग्रामीण विद्युतीकरण के क्षेत्र में उल्लेखनीय प्रगति की है। लेकिन इसके साथ ही हमें यह भी देखना होगा कि किसानों की आय बढ़ाने, छोटे उद्योगों को सस्ता ऋण उपलब्ध कराने और बेरोजगार नौजवानों के लिए स्थायी रोजगार सृजित करने हेतु और अधिक ठोस कदम उठाने की आवश्यकता है। जब तक गांव, गरीब और मजदूर वर्ग को विकास की मुख्यधारा से नहीं जोड़ा जाएगा तब तक देश का सर्वांगीण विकास अधूरा रहेगा। शिक्षा और स्वास्थ्य सेवाओं की गुणवत्ता में सुधार करना सरकार की सर्वोच्च प्राथमिकता होनी चाहिए ताकि प्रत्येक परिवार को बिना किसी आर्थिक बोझ के बेहतर उपचार और उच्च शिक्षा प्राप्त हो सके। हम सभी सदस्यों को दलगत राजनीति से ऊपर उठकर जनहित के इन प्रमुख मुद्दों पर रचनात्मक सुझाव देने चाहिए जिससे राष्ट्र निर्माण की प्रक्रिया अधिक पारदर्शी और गतिशील बन सके।",
-        digital: "आधुनिक सूचना क्रांति ने शिक्षा, प्रशासन और व्यापार के पारंपरिक तरीकों को पूरी तरह बदल दिया है। आज एक विद्यार्थी दूरदराज के ग्रामीण क्षेत्र में बैठकर भी ऑनलाइन माध्यमों से उच्च स्तरीय अध्ययन सामग्री, ऑडियो डिक्टेशन और लाइव मूल्यांकन सुविधा का लाभ उठा सकता है। डिजिटल इंडिया अभियान के अंतर्गत सरकारी सेवाओं को पारदर्शी बनाने और नागरिक सुविधाओं को मोबाइल तक पहुँचाने के लिए निरंतर प्रयास किए जा रहे हैं। हालांकि तकनीकी प्रगति के साथ साइबर सुरक्षा, डेटा गोपनीयता और डिजिटल साक्षरता के प्रति जागरूकता फैलाना भी उतना ही जरूरी है। यदि युवा वर्ग तकनीक का उपयोग केवल मनोरंजन के बजाय कौशल विकास, हिंदी टंकण, स्टेनोग्राफी और प्रतियोगी परीक्षाओं की तैयारी के लिए करे तो वह आत्मनिर्भर बनकर समाज में सकारात्मक बदलाव ला सकता है। सफलता का कोई शॉर्टकट नहीं होता बल्कि प्रतिदिन किया गया अनुशासित परिश्रम ही किसी भी लक्ष्य को संभव बनाता है।"
+      var BUILTIN_PASSAGES = {
+        hindi: [
+          {
+            key: "ssc",
+            label: "1. SSC / प्रशासनिक गद्यांश (~205 शब्द)",
+            text: "भारत एक विशाल और विविधताओं से भरा लोकतांत्रिक देश है जहाँ संविधान सभी नागरिकों को समान अधिकार और कर्तव्य प्रदान करता है। किसी भी राष्ट्र की वास्तविक प्रगति उसकी शिक्षा प्रणाली, प्रशासनिक ईमानदारी और युवाओं की कार्यकुशलता पर निर्भर करती है। सरकारी कार्यालयों में हिंदी भाषा के प्रभावी और त्वरित उपयोग को बढ़ावा देने के लिए कुशल टंककों और आशुलिपिकों की भूमिका अत्यंत महत्वपूर्ण होती है। नियमित अभ्यास, एकाग्रता और सही वर्तनी का ज्ञान किसी भी अभ्यर्थी को प्रतियोगी परीक्षाओं में सफलता दिला सकता है। समय का सही प्रबंधन करना और प्रत्येक वाक्य में विराम चिह्नों तथा मात्राओं की शुद्धता बनाए रखना एक श्रेष्ठ टंकक की पहचान है। डिजिटल युग में आधुनिक तकनीकों के साथ हिंदी टंकण की दक्षता न केवल रोजगार के नए अवसर खोलती है बल्कि जनसामान्य तक सरकारी योजनाओं की जानकारी सरलता से पहुँचाने में भी सहायक होती है। अतः विद्यार्थियों को प्रतिदिन निर्धारित समय पर शुद्धता और गति दोनों के संतुलन के साथ टंकण का अभ्यास अवश्य करना चाहिए।"
+          },
+          {
+            key: "parliament",
+            label: "2. संसदीय / बजट चर्चा (~200 शब्द)",
+            text: "अध्यक्ष महोदय, मैं आज सदन के समक्ष प्रस्तुत इस महत्वपूर्ण वित्तीय और विकासात्मक प्रस्ताव पर अपने विचार रखने के लिए खड़ा हुआ हूँ। पिछले कई वर्षों में हमारे देश ने बुनियादी ढांचे, सड़क निर्माण, रेलवे आधुनिकीकरण और ग्रामीण विद्युतीकरण के क्षेत्र में उल्लेखनीय प्रगति की है। लेकिन इसके साथ ही हमें यह भी देखना होगा कि किसानों की आय बढ़ाने, छोटे उद्योगों को सस्ता ऋण उपलब्ध कराने और बेरोजगार नौजवानों के लिए स्थायी रोजगार सृजित करने हेतु और अधिक ठोस कदम उठाने की आवश्यकता है। जब तक गांव, गरीब और मजदूर वर्ग को विकास की मुख्यधारा से नहीं जोड़ा जाएगा तब तक देश का सर्वांगीण विकास अधूरा रहेगा। शिक्षा और स्वास्थ्य सेवाओं की गुणवत्ता में सुधार करना सरकार की सर्वोच्च प्राथमिकता होनी चाहिए ताकि प्रत्येक परिवार को बिना किसी आर्थिक बोझ के बेहतर उपचार और उच्च शिक्षा प्राप्त हो सके। हम सभी सदस्यों को दलगत राजनीति से ऊपर उठकर जनहित के इन प्रमुख मुद्दों पर रचनात्मक सुझाव देने चाहिए जिससे राष्ट्र निर्माण की प्रक्रिया अधिक पारदर्शी और गतिशील बन सके।"
+          },
+          {
+            key: "digital",
+            label: "3. डिजिटल भारत व शिक्षा (~195 शब्द)",
+            text: "आधुनिक सूचना क्रांति ने शिक्षा, प्रशासन और व्यापार के पारंपरिक तरीकों को पूरी तरह बदल दिया है। आज एक विद्यार्थी दूरदराज के ग्रामीण क्षेत्र में बैठकर भी ऑनलाइन माध्यमों से उच्च स्तरीय अध्ययन सामग्री, ऑडियो डिक्टेशन और लाइव मूल्यांकन सुविधा का लाभ उठा सकता है। डिजिटल इंडिया अभियान के अंतर्गत सरकारी सेवाओं को पारदर्शी बनाने और नागरिक सुविधाओं को मोबाइल तक पहुँचाने के लिए निरंतर प्रयास किए जा रहे हैं। हालांकि तकनीकी प्रगति के साथ साइबर सुरक्षा, डेटा गोपनीयता और डिजिटल साक्षरता के प्रति जागरूकता फैलाना भी उतना ही जरूरी है। यदि युवा वर्ग तकनीक का उपयोग केवल मनोरंजन के बजाय कौशल विकास, हिंदी टंकण, स्टेनोग्राफी और प्रतियोगी परीक्षाओं की तैयारी के लिए करे तो वह आत्मनिर्भर बनकर समाज में सकारात्मक बदलाव ला सकता है। सफलता का कोई शॉर्टकट नहीं होता बल्कि प्रतिदिन किया गया अनुशासित परिश्रम ही किसी भी लक्ष्य को संभव बनाता है।"
+          }
+        ],
+        english: [
+          {
+            key: "en_ssc",
+            label: "1. SSC Stenographer & Administrative Passage (~160 words)",
+            text: "Effective public administration depends on accurate documentation, timely communication, and disciplined execution of policy decisions across every department. In modern government offices, skilled stenographers and typists play a crucial role in preparing official notes, parliamentary replies, and legal records without factual or grammatical errors. Developing reliable typing speed in English requires consistent daily practice focused on rhythm, posture, and zero-look finger placement on the home row rather than rushing through difficult words. When candidates rely excessively on the backspace key, their overall flow breaks down and accuracy drops under examination pressure. Therefore, aspirants preparing for SSC Grade C, SSC Grade D, and High Court skill tests should practice structured passages every morning with strict time limits and careful proofreading so that high net speed becomes a natural habit."
+          },
+          {
+            key: "en_legal",
+            label: "2. Parliamentary & Judicial Affairs (~155 words)",
+            text: "Mr. Speaker, Sir, I rise to support the motion regarding the strengthening of public infrastructure and digital governance across both rural and urban districts. Over the past decade, rapid expansion in transport connectivity, renewable energy capacity, and electronic service delivery has transformed how citizens interact with public institutions. At the same time, Honourable Members have rightly emphasized that equitable access to quality education, affordable healthcare, and transparent judicial processes must remain at the heart of national development. If small enterprises and young entrepreneurs receive timely credit and technical training, regional employment will grow steadily and strengthen economic self-reliance throughout the country."
+          }
+        ]
       };
+
+      var SITE_PASSAGES = { hindi: [], english: [] };
 
       var KD_PAIRS = [
         ['"kksZa', 'र्षों'], ['FkksZa', 'र्थों'], ['/kksZa', 'र्धों'], ["'kksZa", 'र्शों'],
@@ -653,6 +763,8 @@
         return res.replace(/\u25CC/g, '');
       }
 
+      var currentLang = 'hindi';
+      var activeSitePassage = null;
       var currentWords = [];
       var durationSec = 300;
       var remainingSec = 300;
@@ -665,15 +777,24 @@
       var backspaceCount = 0;
       var fontSizeStep = 0;
 
+      var tabHindi = document.getElementById('htTabHindi');
+      var tabEnglish = document.getElementById('htTabEnglish');
       var passageSel = document.getElementById('htPassageSelect');
+      var modeWrap = document.getElementById('htModeWrap');
       var modeSel = document.getElementById('htModeSelect');
+      var englishBadge = document.getElementById('htEnglishBadge');
       var durSel = document.getElementById('htDurationSelect');
       var customBox = document.getElementById('htCustomBox');
       var customInput = document.getElementById('htCustomInput');
       var passageBox = document.getElementById('htPassageBox');
       var typingInput = document.getElementById('htTypingInput');
       var resultPanel = document.getElementById('htResultPanel');
+      var diffBox = document.getElementById('htDiffBox');
       var noticeEl = document.getElementById('htStatusNotice');
+      var sourceBanner = document.getElementById('htSourceBanner');
+      var sourceInfoText = document.getElementById('htSourceInfoText');
+      var sourceAudioLink = document.getElementById('htSourceAudioLink');
+      var resPracticeCta = document.getElementById('resPracticeCta');
 
       function formatTime(sec) {
         var m = Math.floor(sec / 60);
@@ -687,11 +808,85 @@
 
       function getTypedWords(rawText) {
         var str = rawText || '';
-        if (modeSel.value === 'krutidev') {
+        if (currentLang === 'hindi' && modeSel.value === 'krutidev') {
           str = krutiToUnicode(str);
         }
         return tokenize(str);
       }
+
+      function populatePassageDropdown(selectedKey) {
+        var builtins = BUILTIN_PASSAGES[currentLang] || [];
+        var siteItems = SITE_PASSAGES[currentLang] || [];
+        passageSel.innerHTML = '';
+
+        if (siteItems.length > 0) {
+          var grpSite = document.createElement('optgroup');
+          grpSite.label = currentLang === 'hindi'
+            ? '📚 वेबसाइट के वास्तविक अभ्यास (रामधारी / आनंद / स्पेशल)'
+            : '📘 Real Website Passages (Kailash Chandra)';
+          for (var i = 0; i < siteItems.length; i++) {
+            var sp = siteItems[i];
+            var optS = document.createElement('option');
+            optS.value = 'site_' + sp.id;
+            var shortTitle = sp.title.length > 42 ? sp.title.slice(0, 42) + '...' : sp.title;
+            optS.textContent = sp.category_name + ' — ' + shortTitle + ' (' + sp.word_count + ' शब्द)';
+            grpSite.appendChild(optS);
+          }
+          passageSel.appendChild(grpSite);
+        }
+
+        var grpBuilt = document.createElement('optgroup');
+        grpBuilt.label = currentLang === 'hindi' ? '📝 मानक हिंदी अभ्यास सेट' : '📝 Standard English Practice Sets';
+        for (var j = 0; j < builtins.length; j++) {
+          var bp = builtins[j];
+          var optB = document.createElement('option');
+          optB.value = bp.key;
+          optB.textContent = bp.label;
+          grpBuilt.appendChild(optB);
+        }
+
+        var optCust = document.createElement('option');
+        optCust.value = 'custom';
+        optCust.textContent = currentLang === 'hindi' ? '✏️ कस्टम टेक्स्ट (अपना गद्यांश पेस्ट करें)' : '✏️ Custom Text (Paste Your Own English Passage)';
+        grpBuilt.appendChild(optCust);
+        passageSel.appendChild(grpBuilt);
+
+        if (selectedKey && passageSel.querySelector('option[value="' + selectedKey + '"]')) {
+          passageSel.value = selectedKey;
+        }
+      }
+
+      function applyLanguageStyling() {
+        var isEn = currentLang === 'english';
+        tabHindi.classList.toggle('active', !isEn);
+        tabEnglish.classList.toggle('active', isEn);
+        modeWrap.style.display = isEn ? 'none' : 'flex';
+        englishBadge.style.display = isEn ? 'inline-block' : 'none';
+
+        passageBox.setAttribute('lang', isEn ? 'en' : 'hi');
+        typingInput.setAttribute('lang', isEn ? 'en' : 'hi');
+        diffBox.setAttribute('lang', isEn ? 'en' : 'hi');
+
+        passageBox.classList.toggle('font-english', isEn);
+        diffBox.classList.toggle('font-english', isEn);
+
+        typingInput.classList.remove('font-mangal', 'font-krutidev', 'font-english');
+        if (isEn) {
+          typingInput.classList.add('font-english');
+          typingInput.placeholder = 'Start typing the English passage above... Timer begins on first keystroke.';
+        } else {
+          typingInput.classList.add(modeSel.value === 'krutidev' ? 'font-krutidev' : 'font-mangal');
+          typingInput.placeholder = 'पहला अक्षर लिखते ही टाइमर स्वतः शुरू हो जाएगा... ऊपर दिए गद्यांश को देखकर हिंदी में टाइप करना शुरू करें।';
+        }
+        adjustHtFont(0);
+      }
+
+      window.setTestLanguage = function (lang, preferredKey) {
+        currentLang = (lang === 'english') ? 'english' : 'hindi';
+        applyLanguageStyling();
+        populatePassageDropdown(preferredKey);
+        loadSelectedPassage();
+      };
 
       function renderPassageWords() {
         passageBox.innerHTML = '';
@@ -710,9 +905,50 @@
       function loadSelectedPassage() {
         var key = passageSel.value;
         customBox.classList.toggle('open', key === 'custom');
-        var raw = (key === 'custom')
-          ? (customInput.value.trim() || PASSAGES.ssc)
-          : (PASSAGES[key] || PASSAGES.ssc);
+        activeSitePassage = null;
+        var raw = '';
+
+        if (key === 'custom') {
+          var defText = (BUILTIN_PASSAGES[currentLang] && BUILTIN_PASSAGES[currentLang][0].text) || '';
+          raw = customInput.value.trim() || defText;
+        } else if (key.indexOf('site_') === 0) {
+          var pid = parseInt(key.slice(5), 10);
+          var list = SITE_PASSAGES[currentLang] || [];
+          for (var i = 0; i < list.length; i++) {
+            if (list[i].id === pid) {
+              activeSitePassage = list[i];
+              raw = list[i].text;
+              break;
+            }
+          }
+        }
+
+        if (!raw) {
+          var bList = BUILTIN_PASSAGES[currentLang] || [];
+          for (var j = 0; j < bList.length; j++) {
+            if (bList[j].key === key) {
+              raw = bList[j].text;
+              break;
+            }
+          }
+          if (!raw && bList.length) raw = bList[0].text;
+        }
+
+        if (activeSitePassage) {
+          sourceBanner.classList.add('open');
+          sourceInfoText.textContent = '📚 वेबसाइट गद्यांश: ' + activeSitePassage.category_name + ' • ' + activeSitePassage.title;
+          sourceAudioLink.href = '/practice?id=' + activeSitePassage.id;
+          resPracticeCta.href = '/practice?id=' + activeSitePassage.id;
+          resPracticeCta.textContent = '🎧 इसी गद्यांश का ऑडियो डिक्टेशन टेस्ट दें →';
+        } else {
+          sourceBanner.classList.remove('open');
+          var fallbackId = currentLang === 'english' ? 332 : 1;
+          resPracticeCta.href = '/practice?id=' + fallbackId;
+          resPracticeCta.textContent = currentLang === 'english'
+            ? '🎧 Kailash Chandra Audio Dictation Test (/practice?id=332) →'
+            : '🎧 रामधारी हिंदी ऑडियो डिक्टेशन टेस्ट (/practice?id=1) →';
+        }
+
         currentWords = tokenize(raw);
         renderPassageWords();
         resetTypingTest();
@@ -720,11 +956,11 @@
 
       window.applyCustomPassage = function () {
         if (!customInput.value.trim()) {
-          noticeEl.textContent = '⚠️ कृपया पहले कस्टम बॉक्स में कुछ हिंदी शब्द पेस्ट करें।';
+          noticeEl.textContent = '⚠️ कृपया पहले कस्टम बॉक्स में कुछ शब्द पेस्ट करें।';
           return;
         }
         loadSelectedPassage();
-        noticeEl.textContent = '✅ आपका कस्टम हिंदी गद्यांश लोड हो गया है — टाइपिंग शुरू करें!';
+        noticeEl.textContent = '✅ आपका कस्टम गद्यांश लोड हो गया है — टाइपिंग शुरू करें!';
       };
 
       window.toggleHtBackspace = function () {
@@ -736,8 +972,8 @@
 
       window.adjustHtFont = function (delta) {
         fontSizeStep = Math.max(-2, Math.min(4, fontSizeStep + delta));
-        var pPx = 18 + fontSizeStep * 2;
-        var iPx = (modeSel.value === 'krutidev' ? 22 : 18.5) + fontSizeStep * 2;
+        var pPx = (currentLang === 'english' ? 17 : 18) + fontSizeStep * 2;
+        var iPx = (currentLang === 'hindi' && modeSel.value === 'krutidev' ? 22 : 18) + fontSizeStep * 2;
         passageBox.style.fontSize = pPx + 'px';
         typingInput.style.fontSize = iPx + 'px';
       };
@@ -763,7 +999,6 @@
             }
           } else if (i === completedCount) {
             el.classList.add('active');
-            // Smooth keep-in-view inside passage container
             var topOff = el.offsetTop - passageBox.offsetTop;
             if (topOff < passageBox.scrollTop || topOff > passageBox.scrollTop + passageBox.clientHeight - 44) {
               passageBox.scrollTop = Math.max(0, topOff - 36);
@@ -771,7 +1006,6 @@
           }
         }
 
-        // Also count final word if user is currently on last word without trailing space
         var mins = Math.max(elapsedSec, 1) / 60;
         var charsTyped = typingInput.value.length;
         var grossWpm = elapsedSec > 0 ? Math.round((charsTyped / 5) / mins) : 0;
@@ -833,9 +1067,8 @@
         isFinished = true;
         typingInput.disabled = true;
 
-        var finalUnicode = rawText;
-        if (modeSel.value === 'krutidev' && rawText.trim()) {
-          // Prefer exact backend Python normalizer when available, else JS fallback
+        var finalText = rawText;
+        if (currentLang === 'hindi' && modeSel.value === 'krutidev' && rawText.trim()) {
           try {
             var res = await fetch('/api/tools/convert-font', {
               method: 'POST',
@@ -844,17 +1077,16 @@
             });
             var data = await res.json();
             if (res.ok && data.success && data.result) {
-              finalUnicode = data.result;
+              finalText = data.result;
             } else {
-              finalUnicode = krutiToUnicode(rawText);
+              finalText = krutiToUnicode(rawText);
             }
           } catch (e) {
-            finalUnicode = krutiToUnicode(rawText);
+            finalText = krutiToUnicode(rawText);
           }
         }
 
-        var typedWords = tokenize(finalUnicode);
-        var compareCount = Math.max(typedWords.length, 1);
+        var typedWords = tokenize(finalText);
         var effSec = Math.max(elapsedSec, 5);
         var mins = effSec / 60;
 
@@ -879,6 +1111,7 @@
           wrong += (typedWords.length - currentWords.length);
         }
 
+        var effectiveKeystrokes = Math.max(totalKeystrokes, rawText.length);
         var grossWpm = Math.round((rawText.length / 5) / mins);
         var netWpm = Math.max(0, Math.round((correct - wrong) / mins));
         var accuracy = typedWords.length > 0 ? Math.round((correct / typedWords.length) * 100) : 0;
@@ -888,26 +1121,38 @@
         document.getElementById('resAccuracy').textContent = accuracy + '%';
         document.getElementById('resCorrect').textContent = String(correct);
         document.getElementById('resWrong').textContent = String(wrong);
-        document.getElementById('resKeystrokes').textContent = String(totalKeystrokes);
+        document.getElementById('resKeystrokes').textContent = String(effectiveKeystrokes);
         document.getElementById('resBackspaces').textContent = String(backspaceCount);
 
         var verdict = 'प्रैक्टिस जारी रखें 💪';
         var verdictBg = '#d97706';
-        if (netWpm >= 35 && accuracy >= 95) {
-          verdict = '🏆 High Court / SSC Grade C लेवल (उत्कृष्ट!)';
-          verdictBg = '#059669';
-        } else if (netWpm >= 25 && accuracy >= 90) {
-          verdict = '✅ UPSSSC / CPCT क्वालिफाइंग लेवल';
-          verdictBg = '#2563eb';
+        if (currentLang === 'english') {
+          if (netWpm >= 40 && accuracy >= 95) {
+            verdict = '🏆 High Court / SSC Grade C English (Excellent!)';
+            verdictBg = '#059669';
+          } else if (netWpm >= 30 && accuracy >= 90) {
+            verdict = '✅ SSC / CPCT Qualifying Level';
+            verdictBg = '#2563eb';
+          }
+        } else {
+          if (netWpm >= 35 && accuracy >= 95) {
+            verdict = '🏆 High Court / SSC Grade C लेवल (उत्कृष्ट!)';
+            verdictBg = '#059669';
+          } else if (netWpm >= 25 && accuracy >= 90) {
+            verdict = '✅ UPSSSC / CPCT क्वालिफाइंग लेवल';
+            verdictBg = '#2563eb';
+          }
         }
         var badge = document.getElementById('htVerdictBadge');
         badge.textContent = verdict;
         badge.style.background = verdictBg;
 
+        var modeLabel = currentLang === 'english'
+          ? 'English QWERTY'
+          : (modeSel.value === 'krutidev' ? 'Kruti Dev 010' : 'Mangal Unicode');
         document.getElementById('htResultSummaryText').textContent =
           (autoExpired ? '⏱️ निर्धारित समय समाप्त हुआ। ' : '✅ टेस्ट सबमिट किया गया। ') +
-          'फ़ॉन्ट: ' + (modeSel.value === 'krutidev' ? 'Kruti Dev 010' : 'Mangal Unicode') +
-          ' • समय: ' + effSec + ' सेकंड';
+          'मोड: ' + modeLabel + ' • समय: ' + effSec + ' सेकंड';
 
         document.getElementById('htDiffBox').innerHTML = diffHtml.join(' ');
         resultPanel.classList.add('open');
@@ -948,16 +1193,49 @@
       });
 
       modeSel.addEventListener('change', function () {
-        typingInput.classList.remove('font-mangal', 'font-krutidev');
-        typingInput.classList.add(modeSel.value === 'krutidev' ? 'font-krutidev' : 'font-mangal');
-        adjustHtFont(0);
+        applyLanguageStyling();
         updateTelemetry();
       });
 
       passageSel.addEventListener('change', loadSelectedPassage);
       durSel.addEventListener('change', resetTypingTest);
 
+      async function hydrateSitePassages() {
+        var badgeEl = document.getElementById('htSitePassagesBadge');
+        try {
+          var res = await fetch('/api/tools/typing-passages');
+          var data = await res.json();
+          var items = (data && data.passages) || [];
+          SITE_PASSAGES = { hindi: [], english: [] };
+          for (var i = 0; i < items.length; i++) {
+            var it = items[i];
+            if (it.language === 'english') SITE_PASSAGES.english.push(it);
+            else SITE_PASSAGES.hindi.push(it);
+          }
+          if (badgeEl) {
+            badgeEl.textContent = '✅ ' + items.length + ' वेबसाइट गद्यांश उपलब्ध (रामधारी, आनंद, कैलाश चंद्र)';
+          }
+          var wasModified = isRunning || typingInput.value.trim().length > 0;
+          if (!wasModified) {
+            var prefKey = currentLang === 'hindi' && SITE_PASSAGES.hindi.length
+              ? 'site_' + SITE_PASSAGES.hindi[0].id
+              : (currentLang === 'english' && SITE_PASSAGES.english.length ? 'site_' + SITE_PASSAGES.english[0].id : null);
+            populatePassageDropdown(prefKey);
+            loadSelectedPassage();
+          } else {
+            populatePassageDropdown(passageSel.value);
+          }
+        } catch (err) {
+          if (badgeEl) badgeEl.textContent = '📝 मानक परीक्षा गद्यांश तैयार हैं';
+        }
+      }
+
+      var urlLang = new URLSearchParams(window.location.search).get('lang');
+      currentLang = (urlLang === 'en' || urlLang === 'english') ? 'english' : 'hindi';
+      applyLanguageStyling();
+      populatePassageDropdown();
       loadSelectedPassage();
+      hydrateSitePassages();
     })();
   </script>
 </body>
