@@ -59,6 +59,18 @@
       "destination": "/100-wpm-hindi-steno-test.html"
     },
     {
+      "source": "/english-steno-practice",
+      "destination": "/english-steno-practice.html"
+    },
+    {
+      "source": "/kailash-chandra-shorthand-dictation",
+      "destination": "/kailash-chandra-shorthand-dictation.html"
+    },
+    {
+      "source": "/english-steno-80-100-wpm-test",
+      "destination": "/english-steno-80-100-wpm-test.html"
+    },
+    {
       "source": "/blog",
       "destination": "/blog.html"
     },

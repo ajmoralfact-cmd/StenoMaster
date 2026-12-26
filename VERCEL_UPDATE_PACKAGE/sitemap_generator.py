@@ -25,6 +25,9 @@ PRIORITY_MAP = {
     "/80-wpm-hindi-steno-test": ("weekly", "0.95"),
     "/90-wpm-hindi-steno-test": ("weekly", "0.95"),
     "/100-wpm-hindi-steno-test": ("weekly", "0.95"),
+    "/english-steno-practice": ("weekly", "0.95"),
+    "/kailash-chandra-shorthand-dictation": ("weekly", "0.95"),
+    "/english-steno-80-100-wpm-test": ("weekly", "0.95"),
     "/plans": ("weekly", "0.85"),
     "/blog": ("weekly", "0.90"),
 }
@@ -36,8 +39,11 @@ ORDER_INDEX = {
     "/80-wpm-hindi-steno-test": 3,
     "/90-wpm-hindi-steno-test": 4,
     "/100-wpm-hindi-steno-test": 5,
-    "/plans": 6,
-    "/blog": 7,
+    "/english-steno-practice": 6,
+    "/kailash-chandra-shorthand-dictation": 7,
+    "/english-steno-80-100-wpm-test": 8,
+    "/plans": 9,
+    "/blog": 10,
 }
 
 
