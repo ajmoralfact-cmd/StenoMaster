@@ -440,6 +440,8 @@ class StenoMasterHandler(http.server.SimpleHTTPRequestHandler):
             '/ramdhari-gupta-khand-2-dictation/': 'ramdhari-gupta-khand-2-dictation.html',
             '/krutidev-to-mangal-converter': 'krutidev-to-mangal-converter.html',
             '/krutidev-to-mangal-converter/': 'krutidev-to-mangal-converter.html',
+            '/hindi-typing-speed-test': 'hindi-typing-speed-test.html',
+            '/hindi-typing-speed-test/': 'hindi-typing-speed-test.html',
             '/plans': 'plans.html',
             '/plans/': 'plans.html',
             '/blog': 'blog.html',
