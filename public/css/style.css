@@ -1595,6 +1595,212 @@ body {
   color: var(--text-main);
 }
 
+/* ============================================================
+   WATCH-STYLE LIVE TYPING SPEEDOMETER & RESULT GAUGE
+   ============================================================ */
+.live-speedometer-watch {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 12px 4px 8px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+  border: 1.5px solid rgba(56, 189, 248, 0.35);
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  color: #f8fafc;
+  flex-shrink: 0;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.live-speedometer-watch.zone-warmup {
+  border-color: rgba(56, 189, 248, 0.55);
+}
+.live-speedometer-watch.zone-steady {
+  border-color: rgba(16, 185, 129, 0.65);
+  box-shadow: 0 4px 16px rgba(16, 185, 129, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+.live-speedometer-watch.zone-fast {
+  border-color: rgba(245, 158, 11, 0.75);
+  box-shadow: 0 4px 18px rgba(245, 158, 11, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+.live-speedometer-watch.zone-pro {
+  border-color: rgba(168, 85, 247, 0.85);
+  box-shadow: 0 4px 20px rgba(168, 85, 247, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+.watch-dial-wrap {
+  width: 54px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.watch-dial-svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.4));
+}
+
+.watch-bezel-ring {
+  fill: rgba(2, 6, 23, 0.55);
+  stroke: rgba(148, 163, 184, 0.22);
+  stroke-width: 1;
+}
+
+.watch-track {
+  stroke: rgba(148, 163, 184, 0.25);
+}
+
+.watch-arc {
+  transition: stroke-dashoffset 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.watch-ticks line {
+  stroke: rgba(226, 232, 240, 0.55);
+  stroke-width: 1.2;
+}
+
+.watch-needle {
+  transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.watch-needle-blade {
+  fill: #f43f5e;
+  filter: drop-shadow(0 0 3px rgba(244, 63, 94, 0.75));
+}
+
+.watch-needle-hub {
+  fill: #f8fafc;
+  stroke: #f43f5e;
+  stroke-width: 1.4;
+}
+
+.watch-digital-col {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.05;
+  gap: 3px;
+}
+
+.watch-digital-top {
+  display: flex;
+  align-items: baseline;
+  gap: 3px;
+}
+
+.watch-digital-top strong {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 1.15rem;
+  font-weight: 900;
+  color: #ffffff;
+  font-variant-numeric: tabular-nums;
+  min-width: 24px;
+  text-align: left;
+  letter-spacing: -0.02em;
+}
+
+.watch-unit {
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: #38bdf8;
+}
+
+.watch-digital-bottom {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.watch-lang-pill {
+  font-size: 0.58rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: rgba(245, 158, 11, 0.18);
+  color: #fbbf24;
+  border: 1px solid rgba(251, 191, 36, 0.35);
+}
+
+.watch-lang-pill.is-english {
+  background: rgba(14, 165, 233, 0.2);
+  color: #38bdf8;
+  border-color: rgba(56, 189, 248, 0.4);
+}
+
+.watch-tier-text {
+  font-size: 0.62rem;
+  font-weight: 700;
+  color: #cbd5e1;
+}
+
+/* Result Page Mini Speedometer + Language Pill */
+.sm-speed-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.sm-speed-lang-tag {
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(245, 158, 11, 0.14);
+  color: #b45309;
+  border: 1px solid rgba(245, 158, 11, 0.3);
+}
+
+.sm-speed-lang-tag.is-english {
+  background: rgba(2, 132, 199, 0.12);
+  color: #0369a1;
+  border-color: rgba(2, 132, 199, 0.3);
+}
+
+[data-theme="dark"] .sm-speed-lang-tag {
+  color: #fbbf24;
+  background: rgba(245, 158, 11, 0.2);
+}
+
+[data-theme="dark"] .sm-speed-lang-tag.is-english {
+  color: #38bdf8;
+  background: rgba(56, 189, 248, 0.18);
+}
+
+.sm-speed-card-body {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.sm-result-gauge {
+  width: 64px;
+  height: 46px;
+  flex-shrink: 0;
+}
+
+.sm-hero-speed-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  color: #ffffff;
+  font-size: 0.8rem;
+  font-weight: 700;
+  backdrop-filter: blur(4px);
+}
+
 .typing-textarea {
   width: 100%;
   min-height: 180px;
@@ -12325,6 +12531,7 @@ body:has(#view-community.active) .main-wrapper {
 .editor-live-stats {
   display: flex !important;
   align-items: center !important;
+  flex-wrap: wrap !important;
   gap: 10px !important;
 }
 
@@ -15109,14 +15316,32 @@ eft: 12px;
 
   #view-practice[data-mobile-step="typing"] .editor-live-stats {
     display: flex !important;
+    flex-wrap: wrap !important;
     justify-content: space-between !important;
+    align-items: center !important;
     background: #0f172a !important;
     color: #fff !important;
-    border-radius: 8px !important;
-    padding: 6px 12px !important;
+    border-radius: 10px !important;
+    padding: 6px 10px !important;
     font-size: 0.78rem !important;
     font-weight: 700 !important;
     margin: 4px 0 !important;
+    gap: 6px !important;
+  }
+
+  #view-practice[data-mobile-step="typing"] .live-speedometer-watch {
+    padding: 3px 9px 3px 6px !important;
+    border-radius: 10px !important;
+    gap: 6px !important;
+  }
+
+  #view-practice[data-mobile-step="typing"] .watch-dial-wrap {
+    width: 44px !important;
+    height: 32px !important;
+  }
+
+  #view-practice[data-mobile-step="typing"] .watch-digital-top strong {
+    font-size: 0.98rem !important;
   }
 
   #view-practice[data-mobile-step="typing"] .stat-pill {

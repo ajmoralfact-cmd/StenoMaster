@@ -3339,7 +3339,13 @@ class StenoApp {
       charCount: document.getElementById('liveCharCount'),
       timer: document.getElementById('liveTimerText'),
       modeSelector: document.getElementById('typingModeSelect'),
-      draftStatus: document.getElementById('draftStatusText')
+      draftStatus: document.getElementById('draftStatusText'),
+      wpmValue: document.getElementById('liveWpmValue'),
+      wpmNeedle: document.getElementById('liveSpeedNeedle'),
+      wpmArc: document.getElementById('liveSpeedArc'),
+      wpmLang: document.getElementById('liveWpmLangTag'),
+      wpmTier: document.getElementById('liveWpmTier'),
+      speedometer: document.getElementById('liveSpeedometerWidget')
     });
 
     // Mount Audio callbacks
@@ -4930,7 +4936,7 @@ class StenoApp {
     if (window.stenoComparisonView) return window.stenoComparisonView;
     try {
       if (!window.stenoDictionary) await this.loadScript('/js/steno_dictionary.js?v=1.0');
-      await this.loadScript('/js/comparison_view.js?v=21.6');
+      await this.loadScript('/js/comparison_view.js?v=21.7');
     } catch (e) {
       console.warn('Failed to dynamic load comparison_view.js:', e);
     }
@@ -4976,6 +4982,9 @@ class StenoApp {
     if (!report || !container) return;
     const m = report.metrics || {};
     const ec = report.error_counts || {};
+    const isEnLang = String(report.language || '').toLowerCase() === 'english' ||
+      String(report.typing_mode || '').toLowerCase() === 'english';
+    const langPrefix = isEnLang ? 'English' : 'Hindi';
     container.innerHTML = `
       <div style="background:var(--bg-card, #fff); border:1.5px solid var(--border, #e2e8f0); border-radius:16px; padding:24px; box-shadow:0 4px 20px rgba(0,0,0,0.05); margin:20px auto; max-width:800px;">
         <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border, #e2e8f0); padding-bottom:16px; margin-bottom:20px; flex-wrap:wrap; gap:12px;">
@@ -4987,11 +4996,11 @@ class StenoApp {
         </div>
         <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(140px, 1fr)); gap:12px; margin-bottom:24px;">
           <div style="background:rgba(2,132,199,0.08); border:1.5px solid #0284c7; border-radius:12px; padding:14px; text-align:center;">
-            <div style="font-size:0.78rem; font-weight:700; color:#0284c7;">Net Speed (नेट गति)</div>
+            <div style="font-size:0.78rem; font-weight:700; color:#0284c7;">${langPrefix} Net Speed</div>
             <div style="font-size:1.8rem; font-weight:900; color:#0284c7;">${m.net_wpm || 0} <span style="font-size:0.85rem;">WPM</span></div>
           </div>
           <div style="background:var(--bg-subtle, #f8fafc); border:1px solid var(--border, #e2e8f0); border-radius:12px; padding:14px; text-align:center;">
-            <div style="font-size:0.78rem; font-weight:700; color:var(--text-muted, #64748b);">Gross Speed (सकल गति)</div>
+            <div style="font-size:0.78rem; font-weight:700; color:var(--text-muted, #64748b);">${langPrefix} Gross Speed</div>
             <div style="font-size:1.8rem; font-weight:900; color:var(--text-main, #0f172a);">${m.gross_wpm || 0} <span style="font-size:0.85rem;">WPM</span></div>
           </div>
           <div style="background:rgba(16,185,129,0.08); border:1.5px solid #10b981; border-radius:12px; padding:14px; text-align:center;">

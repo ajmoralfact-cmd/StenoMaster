@@ -148,6 +148,12 @@ class StenoTypingEngine {
     this.timerEl = null;
     this.modeSelectorEl = null;
     this.draftStatusEl = null;
+    this.wpmValueEl = null;
+    this.wpmNeedleEl = null;
+    this.wpmArcEl = null;
+    this.wpmLangEl = null;
+    this.wpmTierEl = null;
+    this.speedometerEl = null;
 
     this.initLeaveWarning();
   }
@@ -159,6 +165,12 @@ class StenoTypingEngine {
     this.timerEl = elements.timer;
     this.modeSelectorEl = elements.modeSelector;
     this.draftStatusEl = elements.draftStatus;
+    this.wpmValueEl = elements.wpmValue || document.getElementById('liveWpmValue');
+    this.wpmNeedleEl = elements.wpmNeedle || document.getElementById('liveSpeedNeedle');
+    this.wpmArcEl = elements.wpmArc || document.getElementById('liveSpeedArc');
+    this.wpmLangEl = elements.wpmLang || document.getElementById('liveWpmLangTag');
+    this.wpmTierEl = elements.wpmTier || document.getElementById('liveWpmTier');
+    this.speedometerEl = elements.speedometer || document.getElementById('liveSpeedometerWidget');
 
     if (this.modeSelectorEl) {
       this.modeSelectorEl.value = this.typingMode;
@@ -282,6 +294,7 @@ class StenoTypingEngine {
     this.isTimerRunning = false;
     this.updateTimerDisplay();
     this.updateTypingTimerUI();
+    this.updateSpeedometer(0);
 
     const timerPill = this.timerEl ? this.timerEl.closest('.stat-pill') : null;
     if (timerPill) {
@@ -327,6 +340,7 @@ class StenoTypingEngine {
       this.timerInterval = setInterval(() => {
         this.elapsedSeconds = Math.floor((Date.now() - this.startTime) / 1000);
         this.updateTimerDisplay();
+        this.updateSpeedometer();
 
         // Sample Pace History every 15 seconds for WPM vs Time Consistency Graph
         if (this.elapsedSeconds > 0 && this.elapsedSeconds % 15 === 0) {
@@ -883,6 +897,84 @@ class StenoTypingEngine {
     }
   }
 
+  computeLiveWpm() {
+    if (!this.textarea) return 0;
+    const rawText = this.textarea.value || '';
+    const trimmed = rawText.trim();
+    if (!trimmed) return 0;
+    if (this.elapsedSeconds <= 0 && !this.isTimerRunning) return 0;
+    // Smooth ramp in first 3 seconds so watch needle does not spike unnaturally on keystroke #1
+    const effectiveSecs = Math.max(3, this.elapsedSeconds || 1);
+    const chars = rawText.length;
+    const wpm = Math.round((chars / 5.0) / (effectiveSecs / 60.0));
+    return Math.max(0, Math.min(250, wpm));
+  }
+
+  getActiveTypingLanguageLabel() {
+    const p = this.currentPassage;
+    const isPassageEnglish = p && (
+      String(p.language || '').toLowerCase() === 'english' ||
+      String(p.language || '').toLowerCase() === 'en' ||
+      (Number(p.category_id || 0) >= 132 && Number(p.category_id || 0) <= 156)
+    );
+    return (this.typingMode === 'english' || isPassageEnglish) ? 'ENGLISH' : 'HINDI';
+  }
+
+  updateSpeedometer(overrideWpm = null) {
+    const wpmValueEl = this.wpmValueEl || document.getElementById('liveWpmValue');
+    const wpmNeedleEl = this.wpmNeedleEl || document.getElementById('liveSpeedNeedle');
+    const wpmArcEl = this.wpmArcEl || document.getElementById('liveSpeedArc');
+    const wpmLangEl = this.wpmLangEl || document.getElementById('liveWpmLangTag');
+    const wpmTierEl = this.wpmTierEl || document.getElementById('liveWpmTier');
+    const speedWrap = this.speedometerEl || document.getElementById('liveSpeedometerWidget');
+
+    const wpm = overrideWpm !== null ? overrideWpm : this.computeLiveWpm();
+    const langLabel = this.getActiveTypingLanguageLabel();
+
+    if (wpmValueEl) wpmValueEl.textContent = wpm;
+    if (wpmLangEl) {
+      wpmLangEl.textContent = langLabel;
+      wpmLangEl.classList.toggle('is-english', langLabel === 'ENGLISH');
+    }
+
+    // Watch dial spans -120deg (0 WPM) to +120deg (120 WPM) -> 240deg sweep
+    const ratio = Math.max(0, Math.min(1, wpm / 120));
+    const angle = -120 + (ratio * 240);
+    if (wpmNeedleEl) {
+      wpmNeedleEl.style.transform = `rotate(${angle.toFixed(1)}deg)`;
+    }
+
+    // Arc path length for R=32, 240deg is 134.04
+    const arcLen = 134.04;
+    if (wpmArcEl) {
+      wpmArcEl.style.strokeDasharray = `${arcLen}`;
+      wpmArcEl.style.strokeDashoffset = `${(arcLen * (1 - ratio)).toFixed(2)}`;
+    }
+
+    let tier = 'Ready';
+    let zone = 'zone-idle';
+    if (wpm >= 100) {
+      tier = 'Pro 100+';
+      zone = 'zone-pro';
+    } else if (wpm >= 80) {
+      tier = 'SSC Fast';
+      zone = 'zone-fast';
+    } else if (wpm >= 50) {
+      tier = 'Steady';
+      zone = 'zone-steady';
+    } else if (wpm > 0) {
+      tier = 'Warmup';
+      zone = 'zone-warmup';
+    }
+
+    if (wpmTierEl) wpmTierEl.textContent = tier;
+    if (speedWrap) {
+      speedWrap.classList.remove('zone-idle', 'zone-warmup', 'zone-steady', 'zone-fast', 'zone-pro');
+      speedWrap.classList.add(zone);
+      speedWrap.setAttribute('title', `${langLabel === 'ENGLISH' ? 'English' : 'Hindi'} Live Typing Speed: ${wpm} WPM`);
+    }
+  }
+
   updateLiveStats() {
     if (!this.textarea) return;
     const rawText = this.textarea.value;
@@ -893,6 +985,7 @@ class StenoTypingEngine {
 
     if (this.charCountEl) this.charCountEl.textContent = chars;
     if (this.wordCountEl) this.wordCountEl.textContent = words;
+    this.updateSpeedometer();
   }
 
   setTypingTimer(mins) {
@@ -983,6 +1076,11 @@ class StenoTypingEngine {
   clearDraft(passageId) {
     localStorage.removeItem(`stenomaster_draft_${passageId || this.currentPassageId}`);
     if (this.textarea) this.textarea.value = '';
+    this.elapsedSeconds = 0;
+    if (this.timerInterval) clearInterval(this.timerInterval);
+    this.timerInterval = null;
+    this.isTimerRunning = false;
+    this.updateTimerDisplay();
     this.updateLiveStats();
   }
 

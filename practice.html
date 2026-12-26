@@ -21,7 +21,7 @@
   <meta name="theme-color" content="#2563eb">
   <link rel="icon" type="image/png" sizes="256x256" href="/assets/logo.png">
 
-  <link rel="stylesheet" href="/css/style.css?v=32.2">
+  <link rel="stylesheet" href="/css/style.css?v=32.3">
 
   <!-- Shield Root Hindi Shorthand Content from Chrome / Browser Auto-Translation -->
   <script>
@@ -395,6 +395,45 @@
                 </div>
 
                 <div class="editor-live-stats">
+                  <div class="live-speedometer-watch zone-idle notranslate" id="liveSpeedometerWidget" translate="no" title="लाइव टाइपिंग गति (WPM)">
+                    <div class="watch-dial-wrap">
+                      <svg class="watch-dial-svg" viewBox="0 0 84 62" aria-hidden="true">
+                        <defs>
+                          <linearGradient id="speedArcGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+                            <stop offset="0%" stop-color="#38bdf8"/>
+                            <stop offset="50%" stop-color="#10b981"/>
+                            <stop offset="100%" stop-color="#f59e0b"/>
+                          </linearGradient>
+                        </defs>
+                        <circle cx="42" cy="36" r="35" class="watch-bezel-ring"/>
+                        <path class="watch-track" d="M 14.29 52 A 32 32 0 1 1 69.71 52" fill="none" stroke-width="5.5" stroke-linecap="round"/>
+                        <path class="watch-arc" id="liveSpeedArc" d="M 14.29 52 A 32 32 0 1 1 69.71 52" fill="none" stroke="url(#speedArcGrad)" stroke-width="5.5" stroke-linecap="round" stroke-dasharray="134.04" stroke-dashoffset="134.04"/>
+                        <g class="watch-ticks" stroke-linecap="round">
+                          <line x1="42" y1="6.5" x2="42" y2="10.5" transform="rotate(-120 42 36)"/>
+                          <line x1="42" y1="6.5" x2="42" y2="10" transform="rotate(-80 42 36)"/>
+                          <line x1="42" y1="6.5" x2="42" y2="10.5" transform="rotate(-40 42 36)"/>
+                          <line x1="42" y1="6.5" x2="42" y2="11" transform="rotate(0 42 36)"/>
+                          <line x1="42" y1="6.5" x2="42" y2="10.5" transform="rotate(40 42 36)"/>
+                          <line x1="42" y1="6.5" x2="42" y2="10" transform="rotate(80 42 36)"/>
+                          <line x1="42" y1="6.5" x2="42" y2="10.5" transform="rotate(120 42 36)"/>
+                        </g>
+                        <g class="watch-needle" id="liveSpeedNeedle" style="transform: rotate(-120deg); transform-origin: 42px 36px;">
+                          <polygon points="40.4,37 42,11.5 43.6,37" class="watch-needle-blade"/>
+                          <circle cx="42" cy="36" r="3.4" class="watch-needle-hub"/>
+                        </g>
+                      </svg>
+                    </div>
+                    <div class="watch-digital-col">
+                      <div class="watch-digital-top">
+                        <strong id="liveWpmValue">0</strong>
+                        <span class="watch-unit">WPM</span>
+                      </div>
+                      <div class="watch-digital-bottom">
+                        <span class="watch-lang-pill" id="liveWpmLangTag">HINDI</span>
+                        <span class="watch-tier-text" id="liveWpmTier">Ready</span>
+                      </div>
+                    </div>
+                  </div>
                   <div class="stat-pill"><span data-i18n="practice_words"><span data-i18n="practice_words">शब्द:</span></span> <strong id="liveWordCount">0</strong></div>
                   <div class="stat-pill"><span data-i18n="practice_chars"><span data-i18n="practice_chars">वर्ण:</span></span> <strong id="liveCharCount">0</strong></div>
                   <div class="stat-pill" style="color:var(--primary);"><span data-i18n="practice_time">समय:</span> <strong id="liveTimerText">00:00</strong></div>
@@ -641,8 +680,8 @@
   <script defer src="https://sdk.cashfree.com/js/v3/cashfree.js"></script>
   <script defer src="/js/audio_player.js?v=24.1"></script>
   <script defer src="/js/keyboard_map.js?v=8.1"></script>
-  <script defer src="/js/typing_engine.js?v=24.1"></script>
-  <script defer src="/js/app.js?v=33.6"></script>
+  <script defer src="/js/typing_engine.js?v=24.2"></script>
+  <script defer src="/js/app.js?v=33.7"></script>
 
   <!-- Practice Page Bootstrap -->
   <script>

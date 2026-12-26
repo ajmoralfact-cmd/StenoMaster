@@ -553,6 +553,16 @@ class StenoComparisonView {
     }
   }
 
+  isEnglishReport(report) {
+    if (!report) return false;
+    const lang = String(report.language || '').toLowerCase();
+    if (lang === 'english' || lang === 'en') return true;
+    if (lang === 'hindi' || lang === 'hi') return false;
+    if (String(report.typing_mode || '').toLowerCase() === 'english') return true;
+    const sample = String(report.official_text || report.student_text || '');
+    return !/[\u0900-\u097F]/.test(sample) && /[a-zA-Z]/.test(sample);
+  }
+
   /* ============================================================
      STENOSHALA-STYLE HERO CARD
      ============================================================ */
@@ -626,6 +636,11 @@ class StenoComparisonView {
           <div class="sm-hero-exam-badge">&#127919; ${examLabel}</div>
           <h2 class="sm-hero-title">${verdictText}</h2>
           <p class="sm-hero-subtitle">${verdictSub}</p>
+          <div class="sm-hero-speed-pill">
+            <span>&#9889; ${this.isEnglishReport(report) ? 'English Typing Speed' : 'Hindi Typing Speed'}:</span>
+            <strong>${m.net_wpm || 0} WPM</strong>
+            <span style="opacity:0.85;">(Gross: ${m.gross_wpm || 0} WPM)</span>
+          </div>
           <div class="sm-hero-actions">
             <button class="sm-btn-retry" onclick="stenoApp.retryPractice()">&#128260; पुनः अभ्यास करें</button>
             <button class="sm-btn-retry" onclick="stenoApp.goBack()">&#8592; वापस जाएं</button>
@@ -644,13 +659,35 @@ class StenoComparisonView {
     const es = report.exam_summary || {};
     const fullM = es.full_mistakes !== undefined ? es.full_mistakes : (ec.wrong || 0) + (ec.missing || 0) + (ec.extra || 0);
     const halfM = es.half_mistakes !== undefined ? es.half_mistakes : (ec.matra || 0) + (ec.spelling || 0) + (ec.punctuation || 0);
+    const isEn = this.isEnglishReport(report);
+    const netWpm = Number(m.net_wpm || 0);
+    const grossWpm = Number(m.gross_wpm || 0);
+    const ratio = Math.max(0, Math.min(1, netWpm / 120));
+    const angle = (-120 + (ratio * 240)).toFixed(1);
+    const dashOffset = (134.04 * (1 - ratio)).toFixed(2);
+    const gaugeColor = netWpm >= 100 ? '#8b5cf6' : (netWpm >= 80 ? '#f59e0b' : (netWpm >= 50 ? '#10b981' : '#0284c7'));
 
     return `
       <div class="sm-metrics-grid">
         <div class="sm-stat-card sm-card-accent-blue">
-          <div class="sm-stat-label">Net Speed (नेट गति)</div>
-          <div class="sm-stat-value">${m.net_wpm || 0}<span class="sm-stat-unit">WPM</span></div>
-          <div class="sm-stat-sub">Gross: ${m.gross_wpm || 0} WPM</div>
+          <div class="sm-speed-card-top">
+            <div class="sm-stat-label">${isEn ? 'English Net Speed' : 'Hindi Net Speed'}</div>
+            <span class="sm-speed-lang-tag ${isEn ? 'is-english' : ''}">${isEn ? 'ENGLISH' : 'HINDI'}</span>
+          </div>
+          <div class="sm-speed-card-body">
+            <div>
+              <div class="sm-stat-value">${netWpm}<span class="sm-stat-unit">WPM</span></div>
+              <div class="sm-stat-sub">Gross: ${grossWpm} WPM</div>
+            </div>
+            <svg class="sm-result-gauge" viewBox="0 0 84 62" aria-hidden="true">
+              <path d="M 14.29 52 A 32 32 0 1 1 69.71 52" fill="none" stroke="rgba(148,163,184,0.28)" stroke-width="6" stroke-linecap="round"/>
+              <path d="M 14.29 52 A 32 32 0 1 1 69.71 52" fill="none" stroke="${gaugeColor}" stroke-width="6" stroke-linecap="round" stroke-dasharray="134.04" stroke-dashoffset="${dashOffset}"/>
+              <g style="transform: rotate(${angle}deg); transform-origin: 42px 36px;">
+                <polygon points="40.4,37 42,12 43.6,37" fill="#ef4444"/>
+                <circle cx="42" cy="36" r="3.4" fill="var(--bg-surface, #fff)" stroke="#ef4444" stroke-width="1.5"/>
+              </g>
+            </svg>
+          </div>
         </div>
         <div class="sm-stat-card sm-card-accent-emerald">
           <div class="sm-stat-label">Accuracy (सटीकता)</div>
@@ -1106,7 +1143,7 @@ class StenoComparisonView {
 
     const wordCount = activeText ? activeText.split(/\s+/).filter(Boolean).length : 0;
     const charCount = activeText.length;
-    const isEnglishReport = String(report.language || '').toLowerCase() === 'english';
+    const isEnglishReport = this.isEnglishReport(report);
     const hasDual = !isEnglishReport && !!(mangalText && krutiText);
 
     return `

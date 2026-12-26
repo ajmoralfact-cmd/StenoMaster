@@ -2523,6 +2523,10 @@ def get_attempt_detail(attempt_id: int, user_id: Optional[int] = None) -> Option
             res["report"]["steno_notes_type"] = res.get("steno_notes_type")
         if "student_text" not in res["report"]:
             res["report"]["student_text"] = res.get("raw_input")
+        if "language" not in res["report"]:
+            res["report"]["language"] = res.get("language")
+        if "typing_mode" not in res["report"]:
+            res["report"]["typing_mode"] = res.get("typing_mode")
     return res
 
 
