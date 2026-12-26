@@ -1613,8 +1613,11 @@ class StenoMasterHandler(http.server.SimpleHTTPRequestHandler):
             user_id = user['user_id'] if user else None
             is_admin = bool(user and user.get('role') == 'admin')
 
-            # Handle Custom Self-Practice Mode
+            # Handle Custom Self-Practice Mode (Requires authenticated account)
             if is_custom:
+                if not user:
+                    self._send_auth_required()
+                    return
                 custom_text = (data.get('custom_official_text') or data.get('official_text') or '').strip()
                 if not custom_text:
                     self._send_json(400, {"error": "Custom master passage text is required"})
@@ -1763,6 +1766,7 @@ class StenoMasterHandler(http.server.SimpleHTTPRequestHandler):
                 attempt_id = None
 
             eval_result["attempt_id"] = attempt_id
+            eval_result["is_guest"] = (user is None)
             eval_result["passage_title"] = passage["title"]
             eval_result["language"] = eval_language
             eval_result["typing_mode"] = typing_mode

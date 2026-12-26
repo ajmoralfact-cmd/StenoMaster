@@ -21,7 +21,7 @@
   <meta name="theme-color" content="#2563eb">
   <link rel="icon" type="image/png" sizes="256x256" href="/assets/logo.png">
 
-  <link rel="stylesheet" href="/css/style.css?v=32.3">
+  <link rel="stylesheet" href="/css/style.css?v=32.4">
 
   <!-- Shield Root Hindi Shorthand Content from Chrome / Browser Auto-Translation -->
   <script>
@@ -87,16 +87,7 @@
   <link rel="preload" href="/assets/fonts/Mangal.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="preload" href="/assets/fonts/Kruti_Dev_010.ttf" as="font" type="font/ttf" crossorigin>
 
-  <!-- Auth Guard: redirect immediately if no token -->
-  <script>
-    (function() {
-      var token = localStorage.getItem('stenomaster_token');
-      if (!token) {
-        var returnId = new URLSearchParams(window.location.search).get('id');
-        window.location.replace(returnId ? ('/?practice=' + returnId) : '/');
-      }
-    })();
-  </script>
+  <!-- Guest Free Demo Enabled: Access for free vs locked classes is verified safely inside openPractice() -->
 
   <!-- Theme flash prevention -->
   <script>
@@ -176,14 +167,17 @@
           </div>
           <button class="lang-toggle-btn" id="langToggleBtn" onclick="stenoApp.toggleAppLanguage()" title="भाषा बदलें / Change Language" aria-label="Change Language">🌐 EN</button>
           <button class="theme-toggle-btn" id="themeToggleBtn" onclick="stenoApp.toggleTheme()" title="थीम बदलें" data-i18n-title="btn_theme">🌙</button>
-          <button class="user-profile-btn" onclick="window.location.href='/profile'" title="सेटिंग्स" data-i18n-title="nav_settings">
+          <button class="btn-primary btn-sm" id="headerGuestLoginBtn" onclick="var pid=new URLSearchParams(window.location.search).get('id'); window.location.href=pid ? ('/?auth=register&return_practice=' + pid) : '/?auth=register';" style="display:none; padding:6px 14px; font-size:0.82rem; font-weight:700; border-radius:10px; white-space:nowrap;">
+            🚀 फ्री साइनअप / लॉगिन
+          </button>
+          <button class="user-profile-btn" id="headerUserProfileBtn" onclick="window.location.href='/profile'" title="सेटिंग्स" data-i18n-title="nav_settings">
             <div class="user-avatar" id="headerUserAvatar">S</div>
             <div class="header-user-meta hide-mobile">
               <span class="header-user-name" id="headerUserName">Student</span>
               <span class="header-user-role role-student" id="headerUserRole">Student</span>
             </div>
           </button>
-          <button class="btn-secondary header-logout-btn" onclick="stenoApp.logout()" title="लॉगआउट करें">
+          <button class="btn-secondary header-logout-btn" id="headerLogoutBtn" onclick="stenoApp.logout()" title="लॉगआउट करें">
             <span>🚪</span> <span class="hide-mobile" data-i18n="header_logout">लॉगआउट</span>
           </button>
         </div>
@@ -681,7 +675,7 @@
   <script defer src="/js/audio_player.js?v=24.1"></script>
   <script defer src="/js/keyboard_map.js?v=8.1"></script>
   <script defer src="/js/typing_engine.js?v=24.2"></script>
-  <script defer src="/js/app.js?v=33.7"></script>
+  <script defer src="/js/app.js?v=33.8"></script>
 
   <!-- Practice Page Bootstrap -->
   <script>

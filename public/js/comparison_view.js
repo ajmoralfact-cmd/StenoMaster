@@ -774,6 +774,35 @@ class StenoComparisonView {
       tok.classList.toggle('sm-token-hide', !show);
     });
   }
+  renderGuestSaveBanner(report) {
+    const isLoggedIn = Boolean(window.stenoApp && window.stenoApp.user && window.stenoApp.token);
+    if (isLoggedIn && !report?.is_guest) return '';
+    if (isLoggedIn) return '';
+    const m = (report && report.metrics) || {};
+    const netWpm = Number(m.net_wpm || 0);
+    return `
+      <div class="sm-guest-save-card" id="guestSaveResultBanner">
+        <div class="sm-guest-save-left">
+          <div class="sm-guest-save-icon">&#127942;</div>
+          <div>
+            <h3 class="sm-guest-save-title">रैंक व हिस्ट्री सेव करने के लिए फ्री अकाउंट बनाएं</h3>
+            <p class="sm-guest-save-desc">
+              आपने अभी <strong>${netWpm} WPM</strong> की गति दर्ज की है। फ्री अकाउंट बनाते ही यह स्कोर, सर्टिफिकेट व त्रुटि इतिहास आपके प्रोफ़ाइल में स्वतः सेव हो जाएगा!
+            </p>
+          </div>
+        </div>
+        <div class="sm-guest-save-actions">
+          <button type="button" class="sm-guest-signup-btn" onclick="stenoApp.openGuestAuthFromResult('signup')">
+            &#128640; फ्री अकाउंट बनाएं (Save Rank &amp; History)
+          </button>
+          <button type="button" class="sm-guest-login-btn" onclick="stenoApp.openGuestAuthFromResult('login')">
+            &#128273; लॉगिन करें
+          </button>
+        </div>
+      </div>
+    `;
+  }
+
   renderResult(report, container) {
     this.currentReport = report;
     const m = report.metrics || {};
@@ -783,6 +812,9 @@ class StenoComparisonView {
     const html = `
       <!-- ========== STENOSHALA-STYLE HERO CARD ========== -->
       ${this.renderHeroCard(report)}
+
+      <!-- ========== GUEST SIGNUP CTA BANNER ========== -->
+      ${this.renderGuestSaveBanner(report)}
 
       <!-- ========== PREMIUM METRICS GRID ========== -->
       ${this.renderPremiumMetricsGrid(report)}

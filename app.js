@@ -872,9 +872,10 @@ class StenoApp {
         this.loadPassages().catch(() => {})
       ]);
 
-      // Check if URL specifically requested login (e.g. redirected from practice studio or purchase)
+      // Check if URL specifically requested login or signup (e.g. redirected from practice studio, result CTA, or purchase)
       const urlParams = new URLSearchParams(window.location.search);
-      if (urlParams.get('auth') === 'login') {
+      const authParam = (urlParams.get('auth') || '').toLowerCase();
+      if (authParam === 'login' || authParam === 'register' || authParam === 'signup') {
         const retPractice = urlParams.get('return_practice');
         if (retPractice) {
           sessionStorage.setItem('pending_practice_id', retPractice);
@@ -884,13 +885,27 @@ class StenoApp {
           sessionStorage.setItem('pending_purchase_return', retTo);
         }
         const reason = urlParams.get('reason') || '';
-        let msg = 'डिक्टेशन एवं टाइपिंग अभ्यास शुरू करने के लिए कृपया लॉगिन करें।';
-        if (reason === 'purchase') {
-          msg = 'सदस्यता प्लान या कोर्स खरीदने के लिए कृपया पहले लॉगिन करें।';
-        } else if (reason === 'category') {
-          msg = 'डिक्टेशन कैटेगरी अनलॉक करने के लिए कृपया पहले लॉगिन करें।';
+        const saveDemo = urlParams.get('save_demo') === '1';
+        let msg = null;
+        if (!saveDemo && authParam === 'login') {
+          msg = 'डिक्टेशन एवं टाइपिंग अभ्यास शुरू करने के लिए कृपया लॉगिन करें।';
+          if (reason === 'purchase') {
+            msg = 'सदस्यता प्लान या कोर्स खरीदने के लिए कृपया पहले लॉगिन करें।';
+          } else if (reason === 'category') {
+            msg = 'डिक्टेशन कैटेगरी अनलॉक करने के लिए कृपया पहले लॉगिन करें।';
+          }
         }
         this.showAuthGateway('student', msg);
+        if (authParam === 'register' || authParam === 'signup') {
+          this.switchStudentAuthMode('signup');
+        }
+        if (saveDemo) {
+          const subTitle = document.getElementById('authModalSubTitle');
+          if (subTitle) {
+            subTitle.textContent = 'खाता बनते ही आपका डेमो टेस्ट स्कोर, रैंक व हिस्ट्री स्वतः सेव हो जाएगी!';
+          }
+          this.showToast('🏆 अपना डेमो टेस्ट स्कोर व रैंक सेव करने के लिए फ्री अकाउंट बनाएं!', 'info');
+        }
       }
     }
   }
@@ -2031,6 +2046,11 @@ class StenoApp {
         return;
       }
 
+      // Save any completed guest demo attempt into this user's account first
+      if (await this.savePendingGuestDemoAttempt()) {
+        return;
+      }
+
       // Check for pending purchase / plan / practice redirection
       if (this.postLoginRedirect()) {
         return;
@@ -2305,6 +2325,11 @@ class StenoApp {
       }
 
 
+      // Save any completed guest demo attempt into this user's account first
+      if (await this.savePendingGuestDemoAttempt()) {
+        return;
+      }
+
       // Check for pending purchase / plan / practice redirection
       if (this.postLoginRedirect()) {
         return;
@@ -2330,7 +2355,7 @@ class StenoApp {
       if (errBox) {
         errBox.style.display = 'flex';
         if (isDeletedAcc) {
-          errBox.innerHTML = `⚠️ <span>${this.escapeHtml(msg)}</span> <a href="javascript:void(0)" onclick="stenoApp.switchAuthGatewayTab('signup')" style="margin-left:8px; color:var(--primary); font-weight:800; text-decoration:underline;">नया Sign Up करें &rarr;</a>`;
+          errBox.innerHTML = `⚠️ <span>${this.escapeHtml(msg)}</span> <a href="javascript:void(0)" onclick="stenoApp.switchStudentAuthMode('signup')" style="margin-left:8px; color:var(--primary); font-weight:800; text-decoration:underline;">नया Sign Up करें &rarr;</a>`;
         } else {
           errBox.textContent = msg;
         }
@@ -2374,6 +2399,7 @@ class StenoApp {
         window.location.href = '/admin.html';
         return;
       }
+      if (await this.savePendingGuestDemoAttempt()) return;
       if (this.postLoginRedirect()) return;
       this.navigate('home');
     } catch (err) {
@@ -2493,8 +2519,11 @@ class StenoApp {
     document.body.removeChild(ta);
   }
 
-  proceedToPracticeAfterSignup() {
+  async proceedToPracticeAfterSignup() {
     this.closeModal('studentCredentialsModal');
+    if (await this.savePendingGuestDemoAttempt()) {
+      return;
+    }
     const pendingId = sessionStorage.getItem('pending_practice_id') || (new URLSearchParams(window.location.search)).get('return_practice');
     if (pendingId) {
       sessionStorage.removeItem('pending_practice_id');
@@ -3054,6 +3083,9 @@ class StenoApp {
       const isLogged = Boolean(this.token && this.user);
       const guestLoginBtn = document.getElementById('headerGuestLoginBtn');
       const userProfileBtn = document.getElementById('headerUserProfileBtn');
+      const logoutBtn = document.getElementById('headerLogoutBtn');
+      const planBadge = document.getElementById('headerPlanValidityBadge');
+      const streakBadge = document.getElementById('streakBadge');
       const userAvatar = document.getElementById('headerUserAvatar');
       const userName = document.getElementById('headerUserName');
       const userRole = document.getElementById('headerUserRole');
@@ -3070,6 +3102,15 @@ class StenoApp {
       }
       if (userProfileBtn) {
         userProfileBtn.style.display = isLogged ? 'flex' : 'none';
+      }
+      if (logoutBtn) {
+        logoutBtn.style.display = isLogged ? 'inline-flex' : 'none';
+      }
+      if (planBadge && (window.location.pathname.startsWith('/practice') || window.location.pathname.endsWith('practice.html'))) {
+        planBadge.style.display = isLogged ? 'inline-flex' : 'none';
+      }
+      if (streakBadge && (window.location.pathname.startsWith('/practice') || window.location.pathname.endsWith('practice.html'))) {
+        streakBadge.style.display = isLogged ? 'inline-flex' : 'none';
       }
       if (adminHeaderBtn) {
         adminHeaderBtn.style.display = (isLogged && this.user && this.user.role === 'admin') ? 'inline-flex' : 'none';
@@ -4478,6 +4519,9 @@ class StenoApp {
 
   isPassageFree(passage) {
     if (!passage) return false;
+    if (passage.is_free_tier === true || passage.is_premium === 0 || passage.is_premium === false) {
+      return true;
+    }
     return this.isTopTwoDemoPassage(passage);
   }
 
@@ -4606,13 +4650,6 @@ class StenoApp {
         }
       }
       const cardEl = document.querySelector(`.class-card[onclick*="openPractice(${passageId})"]`);
-
-      // Guest Gating: If not logged in, remember requested class and trigger sleek login modal
-      if (!this.user && !this.token) {
-        sessionStorage.setItem('pending_practice_id', String(pId));
-        this.showAuthGateway('student', 'डिक्टेशन एवं टाइपिंग अभ्यास शुरू करने के लिए कृपया लॉगिन करें।');
-        return;
-      }
       if (cardEl) {
         cardEl.style.transition = 'opacity 0.15s ease, transform 0.15s ease';
         cardEl.style.opacity = '0.75';
@@ -4620,6 +4657,7 @@ class StenoApp {
       }
 
       // 1. Instantaneous 0ms in-memory lookup from this.allPassages or cache
+      // (Free demo passages open cleanly even without login; paid passages require auth/Pro)
       const inMem = (this.allPassages || []).find(p => Number(p.id) === pId);
       let passage = this._passageDetailsCache ? this._passageDetailsCache.get(pId) : null;
       if (!passage && inMem) {
@@ -4936,7 +4974,7 @@ class StenoApp {
     if (window.stenoComparisonView) return window.stenoComparisonView;
     try {
       if (!window.stenoDictionary) await this.loadScript('/js/steno_dictionary.js?v=1.0');
-      await this.loadScript('/js/comparison_view.js?v=21.7');
+      await this.loadScript('/js/comparison_view.js?v=21.8');
     } catch (e) {
       console.warn('Failed to dynamic load comparison_view.js:', e);
     }
@@ -4985,6 +5023,19 @@ class StenoApp {
     const isEnLang = String(report.language || '').toLowerCase() === 'english' ||
       String(report.typing_mode || '').toLowerCase() === 'english';
     const langPrefix = isEnLang ? 'English' : 'Hindi';
+    const isGuestReport = Boolean(report.is_guest || !this.user || !this.token);
+    const guestCtaHtml = isGuestReport ? `
+      <div style="margin:0 0 18px 0; padding:16px 18px; border-radius:14px; background:linear-gradient(135deg,#eff6ff 0%,#fef3c7 100%); border:1.5px solid #93c5fd; display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;">
+        <div>
+          <strong style="display:block; font-size:0.98rem; color:#0f172a;">🏆 रैंक व हिस्ट्री सेव करने के लिए फ्री अकाउंट बनाएं</strong>
+          <span style="font-size:0.84rem; color:#475569;">अकाउंट बनते ही यह स्कोर आपके प्रोफ़ाइल में स्वतः सेव हो जाएगा।</span>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn-primary" onclick="stenoApp.openGuestAuthFromResult('signup')" style="padding:8px 16px; font-size:0.86rem; font-weight:800; border-radius:9px;">🚀 फ्री अकाउंट बनाएं</button>
+          <button type="button" class="btn-secondary" onclick="stenoApp.openGuestAuthFromResult('login')" style="padding:8px 14px; font-size:0.84rem; font-weight:700; border-radius:9px;">🔑 लॉगिन करें</button>
+        </div>
+      </div>
+    ` : '';
     container.innerHTML = `
       <div style="background:var(--bg-card, #fff); border:1.5px solid var(--border, #e2e8f0); border-radius:16px; padding:24px; box-shadow:0 4px 20px rgba(0,0,0,0.05); margin:20px auto; max-width:800px;">
         <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border, #e2e8f0); padding-bottom:16px; margin-bottom:20px; flex-wrap:wrap; gap:12px;">
@@ -4994,6 +5045,7 @@ class StenoApp {
           </div>
           <button class="btn-primary" onclick="stenoApp.retryPractice()" style="padding:8px 18px; font-size:0.9rem; font-weight:700; border-radius:10px;">🔄 पुनः अभ्यास</button>
         </div>
+        ${guestCtaHtml}
         <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(140px, 1fr)); gap:12px; margin-bottom:24px;">
           <div style="background:rgba(2,132,199,0.08); border:1.5px solid #0284c7; border-radius:12px; padding:14px; text-align:center;">
             <div style="font-size:0.78rem; font-weight:700; color:#0284c7;">${langPrefix} Net Speed</div>
@@ -5074,7 +5126,7 @@ class StenoApp {
       this.showToast('उत्तर का मूल्यांकन किया जा रहा है... ⚙️', 'info');
 
       const eng = window.stenoTypingEngine;
-      const evalReport = await this.apiCall('/api/practice/submit', 'POST', {
+      const submitPayload = {
         passage_id: this.currentPassage.id,
         is_custom: Boolean(this.currentPassage.is_custom),
         custom_official_text: this.currentPassage.is_custom ? (this.currentPassage.official_text || this.currentPassage.content) : null,
@@ -5088,7 +5140,22 @@ class StenoApp {
         total_keystrokes: (eng && eng.totalKeystrokes) || (text ? text.length : 0),
         backspace_count: (eng && eng.backspaceCount) || 0,
         pace_history: (eng && eng.paceHistory) || []
-      }, 30000);
+      };
+      const evalReport = await this.apiCall('/api/practice/submit', 'POST', submitPayload, 30000);
+
+      const isGuestSession = !this.user || !this.token;
+      if (evalReport) {
+        evalReport.is_guest = Boolean(evalReport.is_guest || isGuestSession);
+      }
+      if (isGuestSession && !this.currentPassage.is_custom) {
+        try {
+          sessionStorage.setItem('stenomaster_pending_guest_attempt', JSON.stringify(submitPayload));
+        } catch (stErr) {
+          console.warn('Could not stage guest attempt for post-signup save:', stErr);
+        }
+      } else {
+        try { sessionStorage.removeItem('stenomaster_pending_guest_attempt'); } catch (e) {}
+      }
 
       stenoTypingEngine.stopPractice();
       this.showToast('मूल्यांकन पूर्ण! 🎉', 'success');
@@ -5168,15 +5235,18 @@ class StenoApp {
       this.navigate('result');
       window.scrollTo({ top: 0, behavior: 'instant' });
       if (!this.user) {
-        this.showToast('स्कोर सुरक्षित रखने व इतिहास देखने हेतु लॉगिन करें।', 'info');
+        this.showToast('🏆 स्कोर व रैंक सेव करने के लिए फ्री अकाउंट बनाएं!', 'info');
       }
     } catch (err) {
       if (err.status === 403) {
         this.showToast(err.message || 'यह अभ्यास केवल प्रो सदस्यों के लिए उपलब्ध है।', 'warning');
         this.openModal('subscriptionModal');
       } else if (err.status === 401) {
-        this.showToast('सत्र समाप्त हो गया है, कृपया पुनः लॉगिन करें।', 'warning');
-        this.openModal('loginModal');
+        this.showToast('यह अभ्यास सेव/जमा करने के लिए कृपया लॉगिन करें।', 'warning');
+        if (this.currentPassage && this.currentPassage.id) {
+          sessionStorage.setItem('pending_practice_id', String(this.currentPassage.id));
+        }
+        this.showAuthGateway('student', 'यह अभ्यास जारी रखने के लिए कृपया लॉगिन करें।');
       } else {
         this.showToast('सबमिशन में त्रुटि: ' + err.message, 'error');
       }
@@ -5186,6 +5256,73 @@ class StenoApp {
         submitBtn.textContent = '🚀 उत्तर सबमिट करें (Submit Practice)';
       }
     }
+  }
+
+  openGuestAuthFromResult(mode = 'signup') {
+    const authMode = mode === 'login' ? 'login' : 'register';
+    if (window.location.pathname.startsWith('/practice') || window.location.pathname.endsWith('practice.html')) {
+      window.location.href = `/?auth=${authMode}&save_demo=1`;
+      return;
+    }
+    this.showAuthGateway('student', null);
+    if (mode === 'signup') {
+      this.switchStudentAuthMode('signup');
+    } else {
+      this.switchStudentAuthMode('login');
+    }
+    const subTitle = document.getElementById('authModalSubTitle');
+    if (subTitle) {
+      subTitle.textContent = 'खाता बनते ही आपका डेमो टेस्ट स्कोर, रैंक व हिस्ट्री स्वतः सेव हो जाएगी!';
+    }
+  }
+
+  async savePendingGuestDemoAttempt() {
+    if (!this.token || !this.user) return false;
+    let raw = null;
+    try {
+      raw = sessionStorage.getItem('stenomaster_pending_guest_attempt');
+    } catch (e) {
+      return false;
+    }
+    if (!raw) return false;
+
+    sessionStorage.removeItem('stenomaster_pending_guest_attempt');
+    try {
+      const payload = JSON.parse(raw);
+      if (!payload || !payload.passage_id || !payload.typed_text) return false;
+
+      const savedReport = await this.apiCall('/api/practice/submit', 'POST', payload, 30000);
+      if (savedReport && savedReport.metrics) {
+        savedReport.is_guest = false;
+        if (savedReport.updated_summary) {
+          this._applySummaryToDOM(savedReport.updated_summary);
+          localStorage.setItem('stenomaster_cached_summary', JSON.stringify(savedReport.updated_summary));
+        }
+        const netWpm = Math.round(Number(savedReport.metrics.net_wpm || 0) * 10) / 10;
+        this.showToast(`🎉 आपका डेमो टेस्ट स्कोर (${netWpm} WPM) आपके खाते में सहेज लिया गया है!`, 'success');
+
+        await this.ensureComparisonView();
+        const reportContainer = document.getElementById('resultReportContainer');
+        if (reportContainer) {
+          if (window.stenoComparisonView) {
+            stenoComparisonView.renderResult(savedReport, reportContainer);
+          } else {
+            this.renderFallbackResult(savedReport, reportContainer);
+          }
+          const resultEl = document.getElementById('view-result');
+          if (resultEl) {
+            resultEl.classList.add('active');
+            resultEl.style.setProperty('display', 'block', 'important');
+          }
+          this.navigate('result');
+          window.scrollTo({ top: 0, behavior: 'instant' });
+          return true;
+        }
+      }
+    } catch (e) {
+      console.warn('Auto-save guest attempt failed:', e);
+    }
+    return false;
   }
 
   retryPractice() {
