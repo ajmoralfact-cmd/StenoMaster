@@ -5,7 +5,7 @@
  * API calls and admin portal pages are NEVER intercepted — native browser networking handles them.
  */
 
-const CACHE_NAME = 'stenomaster-v17.3-shell';
+const CACHE_NAME = 'stenomaster-v18.0-assets';
 const ALWAYS_NETWORK = ['/api/', '/uploads/', '/admin', 'admin.html', 'admin.js'];
 
 self.addEventListener('install', (event) => {
@@ -48,15 +48,43 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  const isHtmlOrJsOrCss = url.match(/\.(html|js|css)(\?.*)?$/) || url.endsWith('/') || url.endsWith('.vercel.app');
-  if (isHtmlOrJsOrCss) {
+  let parsedUrl;
+  try {
+    parsedUrl = new URL(url);
+  } catch (e) {
+    return;
+  }
+
+  const isVersionedAsset =
+    /\.(js|css)(\?.*)?$/.test(parsedUrl.pathname + parsedUrl.search) &&
+    parsedUrl.searchParams.has('v');
+  const isImmutableMedia =
+    parsedUrl.pathname.startsWith('/assets/') ||
+    parsedUrl.pathname === '/manifest.json';
+
+  // Smart Cache-First for versioned (?v=...) JS/CSS bundles and /assets/
+  if (isVersionedAsset || isImmutableMedia) {
     event.respondWith(
-      fetch(req, { cache: 'no-store' }).catch(() => {
-        return caches.match(req).then((cached) => {
+      caches.open(CACHE_NAME).then((cache) => {
+        return cache.match(req).then((cached) => {
           if (cached) return cached;
-          return new Response('Offline — please reconnect and refresh.', {
-            status: 503,
-            headers: { 'Content-Type': 'text/plain' }
+          return fetch(req).then((res) => {
+            if (res && res.ok && res.type === 'basic') {
+              const resClone = res.clone();
+              // Prune older ?v= entries for the same pathname so cache stays small
+              cache.keys().then((keys) => {
+                keys.forEach((oldReq) => {
+                  try {
+                    const oldUrl = new URL(oldReq.url);
+                    if (oldUrl.pathname === parsedUrl.pathname && oldReq.url !== req.url) {
+                      cache.delete(oldReq);
+                    }
+                  } catch (err) {}
+                });
+              });
+              cache.put(req, resClone);
+            }
+            return res;
           });
         });
       })
@@ -64,8 +92,27 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Assets (images, fonts): network first, cache fallback
+  // Network-First for HTML routes and unversioned files so ?v=... tags stay fresh
   event.respondWith(
-    fetch(req).catch(() => caches.match(req))
+    fetch(req)
+      .then((res) => {
+        if (res && res.ok && res.type === 'basic' && req.mode === 'navigate') {
+          const copy = res.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
+        }
+        return res;
+      })
+      .catch(() => {
+        return caches.match(req).then((cached) => {
+          if (cached) return cached;
+          if (req.mode === 'navigate' || url.match(/\.(html)(\?.*)?$/)) {
+            return new Response('Offline — please reconnect and refresh.', {
+              status: 503,
+              headers: { 'Content-Type': 'text/plain' }
+            });
+          }
+          return Response.error();
+        });
+      })
   );
 });
