@@ -16039,6 +16039,11 @@ eft: 12px;
   }
 }
 
+#catDetailPassagesList.is-hidden-dir,
+#catDetailSubcategoriesWrap.is-hidden-dir {
+  display: none !important;
+}
+
 /* COMPACT VOLUME BOX - 3D TRANSPARENT GLASSMORPHISM */
 .vol-box {
   background: linear-gradient(135deg, rgba(255, 255, 255, 0.94) 0%, rgba(239, 246, 255, 0.88) 100%) !important;

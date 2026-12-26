@@ -7153,7 +7153,7 @@ ${link}`;
     }
 
     // 0ms Instant Passages Hydration from allPassages in memory + recent test results
-    if (!cached && catMeta) {
+    if (!cached && catMeta && cIdInt !== 132 && !String(catMeta.slug || '').startsWith('kailash-chandra')) {
       const userUnlocked = (this.user && (this.user.unlocked_category_ids || this.user.unlocked_categories)) || [];
       const hasFullAccess = Boolean(this.user && (this.user.role === 'admin' || this.user.subscription_status === 'active' || this.user.is_free_access));
       const isCatDirect = Array.isArray(userUnlocked) && userUnlocked.map(Number).includes(cIdInt);
@@ -7257,6 +7257,7 @@ ${link}`;
 
       if (subWrap) {
         if (subcats && subcats.length > 0) {
+          subWrap.classList.remove('is-hidden-dir');
           subWrap.style.display = 'block';
           this.subcategoriesCache = subcats;
           this.renderKcVolumesDirectory(subcats);
@@ -7270,19 +7271,32 @@ ${link}`;
             this.openKcVolume(cIdInt, vNum);
           }
         } else {
+          subWrap.classList.add('is-hidden-dir');
           subWrap.style.display = 'none';
           subWrap.innerHTML = '';
-          if (listEl) listEl.style.display = 'grid';
+          if (listEl) {
+            listEl.classList.remove('is-hidden-dir');
+            listEl.style.removeProperty('display');
+          }
           if (filterBar) filterBar.style.display = 'flex';
           this.renderCategoryPassagesList(this.currentCategoryPassages);
         }
       }
     };
 
+    const isKcDirectoryView = (cIdInt === 132 || String(catMeta?.slug || '').startsWith('kailash-chandra'));
+    if (isKcDirectoryView && listEl) {
+      listEl.classList.add('is-hidden-dir');
+      listEl.style.setProperty('display', 'none', 'important');
+      listEl.innerHTML = '';
+    }
+
     // 0ms Instant Hydration if already prefetched, visited, or reconstructed from memory
     if (cached) {
       applyDetailData(cached);
-    } else if (listEl) {
+    } else if (listEl && !isKcDirectoryView) {
+      listEl.classList.remove('is-hidden-dir');
+      listEl.style.removeProperty('display');
       listEl.innerHTML = `
         <div style="display:flex; flex-direction:column; gap:12px; margin-top:8px;">
           ${[1, 2, 3, 4].map(() => `
@@ -7434,8 +7448,15 @@ ${link}`;
     const nameEl = document.getElementById('catDetailName');
     const subEl = document.getElementById('catDetailSub');
 
-    if (subWrap) subWrap.style.display = 'block';
-    if (listEl) listEl.style.display = 'none';
+    if (subWrap) {
+      subWrap.classList.remove('is-hidden-dir');
+      subWrap.style.display = 'block';
+    }
+    if (listEl) {
+      listEl.classList.add('is-hidden-dir');
+      listEl.style.setProperty('display', 'none', 'important');
+      listEl.innerHTML = '';
+    }
     if (filterBar) filterBar.style.display = 'none';
     if (pdfWrap) pdfWrap.style.display = 'none';
 
@@ -7466,8 +7487,14 @@ ${link}`;
     const subEl = document.getElementById('catDetailSub');
     const backBtn = document.querySelector('#view-category-detail .back-btn');
 
-    if (subWrap) subWrap.style.display = 'none';
-    if (listEl) listEl.style.display = 'grid';
+    if (subWrap) {
+      subWrap.classList.add('is-hidden-dir');
+      subWrap.style.setProperty('display', 'none', 'important');
+    }
+    if (listEl) {
+      listEl.classList.remove('is-hidden-dir');
+      listEl.style.removeProperty('display');
+    }
     if (filterBar) filterBar.style.display = 'flex';
 
     const isEn = this.currentLang === 'en' || (this.currentCategoryData && this.currentCategoryData.language === 'english') || (this.currentCategory && String(this.currentCategory.slug || '').includes('kailash'));
