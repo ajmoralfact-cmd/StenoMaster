@@ -110,7 +110,8 @@ class StenoTypingEngine {
   constructor() {
     this.currentPassageId = null;
     this.currentPassage = null;
-    this.typingMode = localStorage.getItem('stenomaster_typing_mode') || 'mangal';
+    const savedTypingMode = localStorage.getItem('stenomaster_typing_mode') || 'mangal';
+    this.typingMode = savedTypingMode === 'english' ? 'mangal' : savedTypingMode;
     this.fontSizeLevel = localStorage.getItem('stenomaster_font_size') || 'md';
     this.backspaceLocked = localStorage.getItem('stenomaster_backspace_locked') === 'true';
 
@@ -163,7 +164,7 @@ class StenoTypingEngine {
       this.modeSelectorEl.value = this.typingMode;
       this.modeSelectorEl.addEventListener('change', (e) => {
         this.setTypingMode(e.target.value);
-        if (window.stenoApp) {
+        if (window.stenoApp && e.target.value !== 'english') {
           const sys = e.target.value === 'krutidev' ? 'kruti_dev_010' : 'mangal_unicode';
           localStorage.setItem('stenomaster_preferred_font', sys);
           if (typeof stenoApp.updateFontSwitcherUI === 'function') {
@@ -202,7 +203,8 @@ class StenoTypingEngine {
       // Anti-Cheat: Paste restriction during exam
       this.textarea.addEventListener('paste', (e) => {
         e.preventDefault();
-        this.showDraftNotice('🚫 परीक्षा नियम: कॉपी-पेस्ट करना वर्जित है');
+        const isEn = (window.stenoApp && window.stenoApp.currentLang === 'en') || document.documentElement.getAttribute('data-app-lang') === 'en';
+      this.showDraftNotice(isEn ? '🚫 Exam Rule: Copy-Paste is disabled' : '🚫 परीक्षा नियम: कॉपी-पेस्ट करना वर्जित है');
       });
     }
 
@@ -236,6 +238,11 @@ class StenoTypingEngine {
   startPractice(passage) {
     this.currentPassageId = passage.id;
     this.currentPassage = passage;
+    const isPassageEnglish = String(passage.language || '').toLowerCase() === 'english' ||
+      (Number(passage.category_id || 0) >= 132 && Number(passage.category_id || 0) <= 156);
+    if (isPassageEnglish) {
+      this.typingMode = 'english';
+    }
     this.hasSubmitted = false;
     this.isDirty = false;
     this.isPracticeActive = true;
@@ -369,7 +376,8 @@ class StenoTypingEngine {
   handleTimeUpAutoSubmit() {
     this.stopPractice();
     if (window.stenoApp) {
-      stenoApp.showToast('⏱️ निर्धारित समय समाप्त! उत्तर स्वतः सबमिट किया जा रहा है...', 'info');
+      const isEn = (window.stenoApp && window.stenoApp.currentLang === 'en') || document.documentElement.getAttribute('data-app-lang') === 'en';
+      stenoApp.showToast(isEn ? '⏱️ Time is up! Submitting your test automatically...' : '⏱️ निर्धारित समय समाप्त! उत्तर स्वतः सबमिट किया जा रहा है...', 'info');
       stenoApp.submitPractice(true);
     }
   }
@@ -450,13 +458,13 @@ class StenoTypingEngine {
     if (btn) {
       const isEn = (window.stenoApp && window.stenoApp.currentLang === 'en') || localStorage.getItem('stenomaster_app_lang') === 'en';
       if (this.examModeEnabled) {
-        btn.innerHTML = isEn ? '🔒 Exam Mode: ON' : '🔒 परीक्षा मोड: ON';
+        btn.innerHTML = isEn ? '🔒 Exam Mode: ON' : '🔒 परीक्षा मोड: चालू';
         btn.style.background = '#dc2626';
         btn.style.color = '#ffffff';
         btn.style.borderColor = '#b91c1c';
         btn.title = isEn ? 'Strict exam mode is active (fullscreen, anti-cheat & 1-minute beep)' : 'सख्त परीक्षा मोड सक्रिय है (फुल-स्क्रीन, टैब सुरक्षा व 1-मिनट बीप)';
       } else {
-        btn.innerHTML = isEn ? '🔓 Exam Mode: OFF' : '🔓 परीक्षा मोड: OFF';
+        btn.innerHTML = isEn ? '🔓 Exam Mode: OFF' : '🔓 परीक्षा मोड: बंद';
         btn.style.background = '#fef2f2';
         btn.style.color = '#b91c1c';
         btn.style.borderColor = '#fecaca';
@@ -559,14 +567,14 @@ class StenoTypingEngine {
       const isEn = (window.stenoApp && window.stenoApp.currentLang === 'en') || localStorage.getItem('stenomaster_app_lang') === 'en';
       if (this.otgMode) {
         btn.classList.add('active');
-        btn.innerHTML = '⌨️ OTG: ON';
+        btn.innerHTML = isEn ? '⌨️ OTG: ON' : '⌨️ OTG: चालू';
         btn.style.background = '#10b981';
         btn.style.color = '#ffffff';
         btn.style.borderColor = '#059669';
         btn.title = isEn ? 'OTG physical keyboard mode active (soft keyboard hidden)' : 'OTG फिजिकल कीबोर्ड मोड चालू है (सॉफ्ट कीबोर्ड छिपा है)';
       } else {
         btn.classList.remove('active');
-        btn.innerHTML = '⌨️ OTG: OFF';
+        btn.innerHTML = isEn ? '⌨️ OTG: OFF' : '⌨️ OTG: बंद';
         btn.style.background = '';
         btn.style.color = '';
         btn.style.borderColor = '';
@@ -613,9 +621,11 @@ class StenoTypingEngine {
     localStorage.setItem('stenomaster_mobile_player_compact', isCompact ? 'true' : 'false');
     const btn = document.getElementById('toggleMobilePlayerBtn');
     if (btn) {
+      const isEn = (window.stenoApp && window.stenoApp.currentLang === 'en') || document.documentElement.getAttribute('data-app-lang') === 'en';
+      const speedTxt = isEn ? 'Speed' : 'स्पीड';
       btn.innerHTML = isCompact 
-        ? `<span class="speed-toggle-icon">⚡</span><span class="speed-toggle-text">स्पीड</span><span class="speed-toggle-arrow">▾</span>` 
-        : `<span class="speed-toggle-icon">⚡</span><span class="speed-toggle-text">स्पीड</span><span class="speed-toggle-arrow">▴</span>`;
+        ? `<span class="speed-toggle-icon">⚡</span><span class="speed-toggle-text">${speedTxt}</span><span class="speed-toggle-arrow">▾</span>` 
+        : `<span class="speed-toggle-icon">⚡</span><span class="speed-toggle-text">${speedTxt}</span><span class="speed-toggle-arrow">▴</span>`;
       btn.classList.toggle('speed-open', !isCompact);
     }
   }
@@ -630,13 +640,17 @@ class StenoTypingEngine {
     if (shouldCompact) {
       card.classList.add('audio-player-compact');
       if (btn) {
-        btn.innerHTML = `<span class="speed-toggle-icon">⚡</span><span class="speed-toggle-text">स्पीड</span><span class="speed-toggle-arrow">▾</span>`;
+        const isEn = (window.stenoApp && window.stenoApp.currentLang === 'en') || document.documentElement.getAttribute('data-app-lang') === 'en';
+        const speedTxt = isEn ? 'Speed' : 'स्पीड';
+        btn.innerHTML = `<span class="speed-toggle-icon">⚡</span><span class="speed-toggle-text">${speedTxt}</span><span class="speed-toggle-arrow">▾</span>`;
         btn.classList.remove('speed-open');
       }
     } else {
       card.classList.remove('audio-player-compact');
       if (btn) {
-        btn.innerHTML = `<span class="speed-toggle-icon">⚡</span><span class="speed-toggle-text">स्पीड</span><span class="speed-toggle-arrow">▴</span>`;
+        const isEn = (window.stenoApp && window.stenoApp.currentLang === 'en') || document.documentElement.getAttribute('data-app-lang') === 'en';
+        const speedTxt = isEn ? 'Speed' : 'स्पीड';
+        btn.innerHTML = `<span class="speed-toggle-icon">⚡</span><span class="speed-toggle-text">${speedTxt}</span><span class="speed-toggle-arrow">▾</span>`;
         btn.classList.add('speed-open');
       }
     }
@@ -648,7 +662,7 @@ class StenoTypingEngine {
     practiceViews.forEach(v => v.setAttribute('data-mobile-step', 'typing'));
     if (this.currentPassage) {
       const titleEl = document.getElementById('miniPassageTitle');
-      if (titleEl) titleEl.textContent = this.currentPassage.title || 'डिक्टेशन री-प्ले';
+      if (titleEl) titleEl.textContent = this.currentPassage.title || ((window.stenoApp && window.stenoApp.currentLang === 'en') ? 'Dictation Replay' : 'डिक्टेशन री-प्ले');
     }
     const wpmBadge = document.getElementById('miniSpeedBadge');
     if (wpmBadge && window.stenoAudioPlayer) {
@@ -674,7 +688,7 @@ class StenoTypingEngine {
     practiceViews.forEach(v => v.setAttribute('data-mobile-step', 'typing'));
     if (this.currentPassage) {
       const titleEl = document.getElementById('miniPassageTitle');
-      if (titleEl) titleEl.textContent = this.currentPassage.title || 'डिक्टेशन री-प्ले';
+      if (titleEl) titleEl.textContent = this.currentPassage.title || ((window.stenoApp && window.stenoApp.currentLang === 'en') ? 'Dictation Replay' : 'डिक्टेशन री-प्ले');
     }
     const wpmBadge = document.getElementById('miniSpeedBadge');
     if (wpmBadge && window.stenoAudioPlayer) {
@@ -796,7 +810,9 @@ class StenoTypingEngine {
 
   setTypingMode(mode) {
     this.typingMode = mode;
-    localStorage.setItem('stenomaster_typing_mode', mode);
+    if (mode !== 'english') {
+      localStorage.setItem('stenomaster_typing_mode', mode);
+    }
     if (this.modeSelectorEl) {
       this.modeSelectorEl.value = mode;
     }
@@ -807,14 +823,21 @@ class StenoTypingEngine {
   applyTypingModeStyles() {
     if (!this.textarea) return;
 
-    this.textarea.classList.remove('font-krutidev', 'font-mangal', 'font-inscript', 'font-remington');
+    this.textarea.classList.remove('font-krutidev', 'font-mangal', 'font-inscript', 'font-remington', 'font-english');
 
-    if (this.typingMode === 'krutidev') {
+    const isEn = (window.stenoApp && window.stenoApp.currentLang === 'en') || document.documentElement.getAttribute('data-app-lang') === 'en';
+    if (this.typingMode === 'english') {
+      this.textarea.classList.add('font-english');
+      this.textarea.setAttribute('lang', 'en');
+      this.textarea.setAttribute('placeholder', 'Listen to the English dictation and start typing here...');
+    } else if (this.typingMode === 'krutidev') {
       this.textarea.classList.add('font-krutidev');
-      this.textarea.setAttribute('placeholder', 'कृति देव 010 में डिक्टेशन टाइप करना प्रारंभ करें...');
+      this.textarea.setAttribute('lang', 'hi');
+      this.textarea.setAttribute('placeholder', isEn ? 'Start typing dictation in Kruti Dev 010...' : 'कृति देव 010 में डिक्टेशन टाइप करना प्रारंभ करें...');
     } else {
       this.textarea.classList.add('font-mangal');
-      this.textarea.setAttribute('placeholder', 'डिक्टेशन सुनकर यहाँ टाइप करना प्रारंभ करें...');
+      this.textarea.setAttribute('lang', 'hi');
+      this.textarea.setAttribute('placeholder', isEn ? 'Listen to dictation and start typing here...' : 'डिक्टेशन सुनकर यहाँ टाइप करना प्रारंभ करें...');
     }
   }
 
@@ -845,17 +868,17 @@ class StenoTypingEngine {
   updateBackspaceUI() {
     const btn = document.getElementById('toggleBackspaceBtn');
     if (btn) {
+      const isEn = (window.stenoApp && window.stenoApp.currentLang === 'en') || document.documentElement.getAttribute('data-app-lang') === 'en';
       if (this.backspaceLocked) {
-        btn.innerHTML = '🔒 Backspace: OFF';
+        btn.innerHTML = isEn ? '🔒 Backspace: OFF' : '🔒 बैकस्पेस: बंद';
         btn.classList.add('btn-danger');
         btn.classList.remove('btn-secondary');
-        const isEn = document.documentElement.getAttribute('data-app-lang') === 'en';
-    btn.title = isEn ? 'Strict Exam Mode: Backspace Disabled' : 'सख्त परीक्षा मोड: बैकस्पेस की अक्षम है';
+        btn.title = isEn ? 'Strict Exam Mode: Backspace Disabled' : 'सख्त परीक्षा मोड: बैकस्पेस की अक्षम है';
       } else {
-        btn.innerHTML = '🔓 Backspace: ON';
+        btn.innerHTML = isEn ? '🔓 Backspace: ON' : '🔓 बैकस्पेस: चालू';
         btn.classList.remove('btn-danger');
         btn.classList.add('btn-secondary');
-        btn.title = 'अभ्यास मोड (Normal Mode): बैकस्पेस की सक्षम है';
+        btn.title = isEn ? 'Practice Mode: Backspace Enabled' : 'अभ्यास मोड: बैकस्पेस की सक्षम है';
       }
     }
   }
@@ -967,7 +990,8 @@ class StenoTypingEngine {
     if (this.draftStatusEl) {
       this.draftStatusEl.textContent = msg;
       setTimeout(() => {
-        if (this.draftStatusEl) this.draftStatusEl.textContent = 'सहेजा गया';
+        const isEn = (window.stenoApp && window.stenoApp.currentLang === 'en') || document.documentElement.getAttribute('data-app-lang') === 'en';
+        if (this.draftStatusEl) this.draftStatusEl.textContent = isEn ? 'Draft Saved' : 'सहेजा गया';
       }, 3000);
     }
   }

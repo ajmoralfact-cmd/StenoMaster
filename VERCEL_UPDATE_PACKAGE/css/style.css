@@ -1641,6 +1641,14 @@ body {
   line-height: 1.8;
 }
 
+.typing-textarea.font-english,
+.result-passage-text-content.font-english {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+  font-size: 1.12rem;
+  line-height: 1.75;
+  letter-spacing: normal;
+}
+
 /* Font Size Modifiers */
 .typing-textarea.fs-sm { font-size: 1.05rem !important; }
 .typing-textarea.fs-md { font-size: 1.25rem !important; }

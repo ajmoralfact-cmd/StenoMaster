@@ -1106,7 +1106,8 @@ class StenoComparisonView {
 
     const wordCount = activeText ? activeText.split(/\s+/).filter(Boolean).length : 0;
     const charCount = activeText.length;
-    const hasDual = !!(mangalText && krutiText);
+    const isEnglishReport = String(report.language || '').toLowerCase() === 'english';
+    const hasDual = !isEnglishReport && !!(mangalText && krutiText);
 
     return `
       <div class="result-master-passage-card notranslate" translate="no">
@@ -1157,7 +1158,7 @@ class StenoComparisonView {
             <div class="result-box-tag notranslate" translate="no" style="color:#0284c7; background:#e0f2fe;">
               ${document.documentElement.getAttribute('data-app-lang') === 'en' ? '✓ Official Reference Text' : '✓ आधिकारिक मूल पाठ'}
             </div>
-            <div class="result-passage-text-content font-mangal notranslate skiptranslate" id="masterOfficialTextDisplay" translate="no">
+            <div class="result-passage-text-content ${isEnglishReport ? 'font-english' : 'font-mangal'} notranslate skiptranslate" id="masterOfficialTextDisplay" translate="no">
               <hindi-root text="${this.escapeHtml(mangalText || krutiText)}"></hindi-root>
             </div>
           </div>
@@ -1168,7 +1169,7 @@ class StenoComparisonView {
               <div class="result-box-tag notranslate" translate="no" style="color:#7c3aed; background:#f3e8ff;">
                 ${document.documentElement.getAttribute('data-app-lang') === 'en' ? '⌨️ Your Raw Typed Text' : '⌨️ आपका टाइप किया हुआ पाठ'}
               </div>
-              <div class="result-passage-text-content font-mangal notranslate skiptranslate" id="studentRawTextDisplay" translate="no">
+              <div class="result-passage-text-content ${isEnglishReport ? 'font-english' : 'font-mangal'} notranslate skiptranslate" id="studentRawTextDisplay" translate="no">
                 <hindi-root text="${this.escapeHtml(studentText)}"></hindi-root>
               </div>
             </div>

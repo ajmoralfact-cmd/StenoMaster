@@ -1676,7 +1676,10 @@ class StenoMasterHandler(http.server.SimpleHTTPRequestHandler):
             passage_system = passage.get('typing_system') or 'dual'
 
             # Canonical Typing System & Reference Selection (Phase 8 & 10)
-            if passage_system == 'mangal_unicode':
+            if language == 'english' or passage_system == 'english' or selected_typing_system == 'english':
+                effective_typing_system = 'english'
+                eval_official_text = official_text
+            elif passage_system == 'mangal_unicode':
                 effective_typing_system = 'mangal_unicode'
                 eval_official_text = official_text
             elif passage_system == 'kruti_dev_010':

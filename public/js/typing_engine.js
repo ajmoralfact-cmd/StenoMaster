@@ -110,7 +110,8 @@ class StenoTypingEngine {
   constructor() {
     this.currentPassageId = null;
     this.currentPassage = null;
-    this.typingMode = localStorage.getItem('stenomaster_typing_mode') || 'mangal';
+    const savedTypingMode = localStorage.getItem('stenomaster_typing_mode') || 'mangal';
+    this.typingMode = savedTypingMode === 'english' ? 'mangal' : savedTypingMode;
     this.fontSizeLevel = localStorage.getItem('stenomaster_font_size') || 'md';
     this.backspaceLocked = localStorage.getItem('stenomaster_backspace_locked') === 'true';
 
@@ -163,7 +164,7 @@ class StenoTypingEngine {
       this.modeSelectorEl.value = this.typingMode;
       this.modeSelectorEl.addEventListener('change', (e) => {
         this.setTypingMode(e.target.value);
-        if (window.stenoApp) {
+        if (window.stenoApp && e.target.value !== 'english') {
           const sys = e.target.value === 'krutidev' ? 'kruti_dev_010' : 'mangal_unicode';
           localStorage.setItem('stenomaster_preferred_font', sys);
           if (typeof stenoApp.updateFontSwitcherUI === 'function') {
@@ -237,6 +238,11 @@ class StenoTypingEngine {
   startPractice(passage) {
     this.currentPassageId = passage.id;
     this.currentPassage = passage;
+    const isPassageEnglish = String(passage.language || '').toLowerCase() === 'english' ||
+      (Number(passage.category_id || 0) >= 132 && Number(passage.category_id || 0) <= 156);
+    if (isPassageEnglish) {
+      this.typingMode = 'english';
+    }
     this.hasSubmitted = false;
     this.isDirty = false;
     this.isPracticeActive = true;
@@ -804,7 +810,9 @@ class StenoTypingEngine {
 
   setTypingMode(mode) {
     this.typingMode = mode;
-    localStorage.setItem('stenomaster_typing_mode', mode);
+    if (mode !== 'english') {
+      localStorage.setItem('stenomaster_typing_mode', mode);
+    }
     if (this.modeSelectorEl) {
       this.modeSelectorEl.value = mode;
     }
@@ -815,14 +823,20 @@ class StenoTypingEngine {
   applyTypingModeStyles() {
     if (!this.textarea) return;
 
-    this.textarea.classList.remove('font-krutidev', 'font-mangal', 'font-inscript', 'font-remington');
+    this.textarea.classList.remove('font-krutidev', 'font-mangal', 'font-inscript', 'font-remington', 'font-english');
 
     const isEn = (window.stenoApp && window.stenoApp.currentLang === 'en') || document.documentElement.getAttribute('data-app-lang') === 'en';
-    if (this.typingMode === 'krutidev') {
+    if (this.typingMode === 'english') {
+      this.textarea.classList.add('font-english');
+      this.textarea.setAttribute('lang', 'en');
+      this.textarea.setAttribute('placeholder', 'Listen to the English dictation and start typing here...');
+    } else if (this.typingMode === 'krutidev') {
       this.textarea.classList.add('font-krutidev');
+      this.textarea.setAttribute('lang', 'hi');
       this.textarea.setAttribute('placeholder', isEn ? 'Start typing dictation in Kruti Dev 010...' : 'कृति देव 010 में डिक्टेशन टाइप करना प्रारंभ करें...');
     } else {
       this.textarea.classList.add('font-mangal');
+      this.textarea.setAttribute('lang', 'hi');
       this.textarea.setAttribute('placeholder', isEn ? 'Listen to dictation and start typing here...' : 'डिक्टेशन सुनकर यहाँ टाइप करना प्रारंभ करें...');
     }
   }

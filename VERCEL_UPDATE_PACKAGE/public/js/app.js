@@ -1398,6 +1398,33 @@ class StenoApp {
       if (debounceTimer) clearTimeout(debounceTimer);
       debounceTimer = setTimeout(() => {
         this.translateDOM(document.body, this.currentLang);
+
+    // Enforce Typing Mode selector & Hindi-only helper buttons based on passage language (after translateDOM)
+    const syncModeSelect = document.getElementById('typingModeSelect');
+    if (syncModeSelect) {
+      if (isPassageEnglish) {
+        syncModeSelect.innerHTML = '<option value="english">English</option>';
+        syncModeSelect.value = 'english';
+      } else {
+        const useEnLabels = this.currentLang === 'en';
+        syncModeSelect.innerHTML = [
+          `<option value="mangal">${useEnLabels ? 'Mangal / Unicode Hindi' : 'मंगल / यूनिकोड हिंदी'}</option>`,
+          `<option value="krutidev">${useEnLabels ? 'Kruti Dev 010' : 'कृति देव 010'}</option>`,
+          `<option value="inscript">${useEnLabels ? 'Inscript Hindi' : 'इन्स्क्रिप्ट हिंदी'}</option>`,
+          `<option value="remington">${useEnLabels ? 'Remington Hindi' : 'रेमिंगटन हिंदी'}</option>`
+        ].join('');
+        syncModeSelect.value = selectedSystem === 'kruti_dev_010' ? 'krutidev' : 'mangal';
+      }
+    }
+
+    // Hide Hindi-specific Alt Codes and Hindi Visual Keyboard tools on English dictations
+    document.querySelectorAll('button[onclick*="altCodesModal"]').forEach(btn => {
+      btn.style.display = isPassageEnglish ? 'none' : '';
+    });
+    const kbToggleBtn = document.getElementById('togglePracticeKeyboardBtn');
+    const kbDrawer = document.getElementById('practiceKeyboardDrawer');
+    if (kbToggleBtn) kbToggleBtn.style.display = isPassageEnglish ? 'none' : '';
+    if (isPassageEnglish && kbDrawer) kbDrawer.style.display = 'none';
       }, 50);
     });
     this._langObserver.observe(document.body, { childList: true, subtree: true });
@@ -4574,7 +4601,9 @@ class StenoApp {
     }
     if (customPassage) {
       this.currentPassage = customPassage;
-      const selectedSystem = forcedSystem || (this.currentPassage.typing_system || 'mangal_unicode');
+      const selectedSystem = this.isEnglishPassage(customPassage)
+        ? 'english'
+        : (forcedSystem || (this.currentPassage.typing_system || 'mangal_unicode'));
       this.startPracticeWithSystem(selectedSystem);
       return;
     }
@@ -4642,10 +4671,13 @@ class StenoApp {
       // 2. If available in memory (99.9% of times), launch practice room IN 0ms!
       if (passage) {
         this.currentPassage = passage;
-        const savedPref = forcedSystem || localStorage.getItem('stenomaster_preferred_font') || localStorage.getItem('stenomaster_typing_mode') || 'mangal_unicode';
-        const preferredSystem = (savedPref === 'kruti_dev_010' || savedPref === 'krutidev') ? 'kruti_dev_010' : 'mangal_unicode';
-        const sys = this.currentPassage.typing_system || 'dual';
-        const systemToStart = (sys === 'kruti_dev_010') ? 'kruti_dev_010' : (sys === 'mangal_unicode' ? 'mangal_unicode' : preferredSystem);
+        let systemToStart = 'english';
+        if (!this.isEnglishPassage(passage)) {
+          const savedPref = forcedSystem || localStorage.getItem('stenomaster_preferred_font') || localStorage.getItem('stenomaster_typing_mode') || 'mangal_unicode';
+          const preferredSystem = (savedPref === 'kruti_dev_010' || savedPref === 'krutidev') ? 'kruti_dev_010' : 'mangal_unicode';
+          const sys = this.currentPassage.typing_system || 'dual';
+          systemToStart = (sys === 'kruti_dev_010') ? 'kruti_dev_010' : (sys === 'mangal_unicode' ? 'mangal_unicode' : preferredSystem);
+        }
 
         this.startPracticeWithSystem(systemToStart);
 
@@ -4692,10 +4724,14 @@ class StenoApp {
         return;
       }
       this.currentPassage = passage;
-      const savedPref = forcedSystem || localStorage.getItem('stenomaster_preferred_font') || localStorage.getItem('stenomaster_typing_mode') || 'mangal_unicode';
-      const preferredSystem = (savedPref === 'kruti_dev_010' || savedPref === 'krutidev') ? 'kruti_dev_010' : 'mangal_unicode';
-      const sys = this.currentPassage.typing_system || 'dual';
-      this.startPracticeWithSystem(sys === 'kruti_dev_010' ? 'kruti_dev_010' : (sys === 'mangal_unicode' ? 'mangal_unicode' : preferredSystem));
+      let fallbackSystemToStart = 'english';
+      if (!this.isEnglishPassage(passage)) {
+        const savedPref = forcedSystem || localStorage.getItem('stenomaster_preferred_font') || localStorage.getItem('stenomaster_typing_mode') || 'mangal_unicode';
+        const preferredSystem = (savedPref === 'kruti_dev_010' || savedPref === 'krutidev') ? 'kruti_dev_010' : 'mangal_unicode';
+        const sys = this.currentPassage.typing_system || 'dual';
+        fallbackSystemToStart = sys === 'kruti_dev_010' ? 'kruti_dev_010' : (sys === 'mangal_unicode' ? 'mangal_unicode' : preferredSystem);
+      }
+      this.startPracticeWithSystem(fallbackSystemToStart);
     } catch (err) {
       const cardEl = document.querySelector(`.class-card[onclick*="openPractice(${passageId})"]`);
       if (cardEl) {
@@ -4713,6 +4749,14 @@ class StenoApp {
     }
   }
 
+  isEnglishPassage(passage) {
+    if (!passage) return false;
+    const lang = String(passage.language || '').toLowerCase().trim();
+    if (lang === 'english' || lang === 'en') return true;
+    const cid = Number(passage.category_id || 0);
+    return cid >= 132 && cid <= 156;
+  }
+
   confirmDualModeSelection(selectedSystem) {
     this.closeModal('dualModeSelectModal');
     this.setPreferredFont(selectedSystem);
@@ -4721,10 +4765,16 @@ class StenoApp {
 
   startPracticeWithSystem(selectedSystem) {
     if (!this.currentPassage) return;
+    const isPassageEnglish = this.isEnglishPassage(this.currentPassage);
+    if (isPassageEnglish) {
+      selectedSystem = 'english';
+    }
     this.selectedTypingSystem = selectedSystem;
 
-    // Apply typing mode styles to typing engine (Mangal vs Kruti Dev)
-    if (selectedSystem === 'kruti_dev_010') {
+    // Apply typing mode styles to typing engine (English vs Mangal vs Kruti Dev)
+    if (isPassageEnglish) {
+      stenoTypingEngine.setTypingMode('english');
+    } else if (selectedSystem === 'kruti_dev_010') {
       stenoTypingEngine.setTypingMode('krutidev');
     } else {
       stenoTypingEngine.setTypingMode('mangal');
@@ -4736,9 +4786,9 @@ class StenoApp {
       titleEl.innerHTML = '<hindi-root text="' + this.escapeHtml(this.currentPassage.title || 'आलेख अभ्यास') + '"></hindi-root>';
       titleEl.classList.add('notranslate', 'skiptranslate');
       titleEl.setAttribute('translate', 'no');
-      titleEl.setAttribute('lang', 'hi');
+      titleEl.setAttribute('lang', isPassageEnglish ? 'en' : 'hi');
     }
-    const isEn = this.currentLang === 'en';
+    const isEn = this.currentLang === 'en' || isPassageEnglish;
     const catEl = document.getElementById('practiceCategoryName');
     const foundCat = (this.categories || []).find(c => c.id === this.currentPassage.category_id);
     if (catEl) {
@@ -4755,9 +4805,15 @@ class StenoApp {
       catEl.setAttribute('translate', 'no');
       catEl.setAttribute('lang', isEn ? 'en' : 'hi');
     }
-    const modeBadgeText = selectedSystem === 'kruti_dev_010' ? 'KRUTI DEV 010' : 'MANGAL / UNICODE';
+    const modeBadgeText = isPassageEnglish
+      ? 'STANDARD'
+      : (selectedSystem === 'kruti_dev_010' ? 'KRUTI DEV 010' : 'MANGAL / UNICODE');
     const langBadge = document.getElementById('practiceLanguageBadge');
-    if (langBadge) langBadge.textContent = `${(this.currentPassage.language || 'hindi').toUpperCase()} (${modeBadgeText})`;
+    if (langBadge) {
+      langBadge.textContent = isPassageEnglish
+        ? 'ENGLISH'
+        : `${(this.currentPassage.language || 'hindi').toUpperCase()} (${modeBadgeText})`;
+    }
     const diffBadge = document.getElementById('practiceDifficultyBadge');
     if (diffBadge) diffBadge.textContent = (this.currentPassage.difficulty || 'medium').toUpperCase();
     const wpmBadge = document.getElementById('practiceTargetWpm');
@@ -4811,6 +4867,33 @@ class StenoApp {
       stenoAudioPlayer.updateWpmUI();
     }
     this.translateDOM(document.body, this.currentLang);
+
+    // Enforce Typing Mode selector & Hindi-only helper buttons based on passage language (after translateDOM)
+    const syncModeSelect = document.getElementById('typingModeSelect');
+    if (syncModeSelect) {
+      if (isPassageEnglish) {
+        syncModeSelect.innerHTML = '<option value="english">English</option>';
+        syncModeSelect.value = 'english';
+      } else {
+        const useEnLabels = this.currentLang === 'en';
+        syncModeSelect.innerHTML = [
+          `<option value="mangal">${useEnLabels ? 'Mangal / Unicode Hindi' : 'मंगल / यूनिकोड हिंदी'}</option>`,
+          `<option value="krutidev">${useEnLabels ? 'Kruti Dev 010' : 'कृति देव 010'}</option>`,
+          `<option value="inscript">${useEnLabels ? 'Inscript Hindi' : 'इन्स्क्रिप्ट हिंदी'}</option>`,
+          `<option value="remington">${useEnLabels ? 'Remington Hindi' : 'रेमिंगटन हिंदी'}</option>`
+        ].join('');
+        syncModeSelect.value = selectedSystem === 'kruti_dev_010' ? 'krutidev' : 'mangal';
+      }
+    }
+
+    // Hide Hindi-specific Alt Codes and Hindi Visual Keyboard tools on English dictations
+    document.querySelectorAll('button[onclick*="altCodesModal"]').forEach(btn => {
+      btn.style.display = isPassageEnglish ? 'none' : '';
+    });
+    const kbToggleBtn = document.getElementById('togglePracticeKeyboardBtn');
+    const kbDrawer = document.getElementById('practiceKeyboardDrawer');
+    if (kbToggleBtn) kbToggleBtn.style.display = isPassageEnglish ? 'none' : '';
+    if (isPassageEnglish && kbDrawer) kbDrawer.style.display = 'none';
 
     // Reference text for audio player if synthesizing speech (never mix: use chosen reference text)
     const audioRefText = selectedSystem === 'kruti_dev_010'
@@ -4871,7 +4954,7 @@ class StenoApp {
     if (window.stenoComparisonView) return window.stenoComparisonView;
     try {
       if (!window.stenoDictionary) await this.loadScript('/js/steno_dictionary.js?v=1.0');
-      await this.loadScript('/js/comparison_view.js?v=21.5');
+      await this.loadScript('/js/comparison_view.js?v=21.6');
     } catch (e) {
       console.warn('Failed to dynamic load comparison_view.js:', e);
     }
@@ -5011,8 +5094,8 @@ class StenoApp {
         is_custom: Boolean(this.currentPassage.is_custom),
         custom_official_text: this.currentPassage.is_custom ? (this.currentPassage.official_text || this.currentPassage.content) : null,
         typed_text: text,
-        typing_mode: typingMode,
-        selected_typing_system: this.selectedTypingSystem || (typingMode === 'krutidev' ? 'kruti_dev_010' : 'mangal_unicode'),
+        typing_mode: this.isEnglishPassage(this.currentPassage) ? 'english' : typingMode,
+        selected_typing_system: this.isEnglishPassage(this.currentPassage) ? 'english' : (this.selectedTypingSystem || (typingMode === 'krutidev' ? 'kruti_dev_010' : 'mangal_unicode')),
         exam_rule: this.currentExamRule || 'ssc_steno',
         punctuation_mode: this.currentPunctuationMode || 'half',
         time_taken_seconds: timeTaken,
@@ -6507,6 +6590,7 @@ ${link}`;
   }
 
   togglePracticeKeyboard() {
+    if (this.isEnglishPassage(this.currentPassage)) return;
     const drawer = document.getElementById('practiceKeyboardDrawer');
     const btn = document.getElementById('togglePracticeKeyboardBtn');
     if (!drawer) return;
