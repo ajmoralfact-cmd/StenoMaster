@@ -1398,33 +1398,9 @@ class StenoApp {
       if (debounceTimer) clearTimeout(debounceTimer);
       debounceTimer = setTimeout(() => {
         this.translateDOM(document.body, this.currentLang);
-
-    // Enforce Typing Mode selector & Hindi-only helper buttons based on passage language (after translateDOM)
-    const syncModeSelect = document.getElementById('typingModeSelect');
-    if (syncModeSelect) {
-      if (isPassageEnglish) {
-        syncModeSelect.innerHTML = '<option value="english">English</option>';
-        syncModeSelect.value = 'english';
-      } else {
-        const useEnLabels = this.currentLang === 'en';
-        syncModeSelect.innerHTML = [
-          `<option value="mangal">${useEnLabels ? 'Mangal / Unicode Hindi' : 'मंगल / यूनिकोड हिंदी'}</option>`,
-          `<option value="krutidev">${useEnLabels ? 'Kruti Dev 010' : 'कृति देव 010'}</option>`,
-          `<option value="inscript">${useEnLabels ? 'Inscript Hindi' : 'इन्स्क्रिप्ट हिंदी'}</option>`,
-          `<option value="remington">${useEnLabels ? 'Remington Hindi' : 'रेमिंगटन हिंदी'}</option>`
-        ].join('');
-        syncModeSelect.value = selectedSystem === 'kruti_dev_010' ? 'krutidev' : 'mangal';
-      }
-    }
-
-    // Hide Hindi-specific Alt Codes and Hindi Visual Keyboard tools on English dictations
-    document.querySelectorAll('button[onclick*="altCodesModal"]').forEach(btn => {
-      btn.style.display = isPassageEnglish ? 'none' : '';
-    });
-    const kbToggleBtn = document.getElementById('togglePracticeKeyboardBtn');
-    const kbDrawer = document.getElementById('practiceKeyboardDrawer');
-    if (kbToggleBtn) kbToggleBtn.style.display = isPassageEnglish ? 'none' : '';
-    if (isPassageEnglish && kbDrawer) kbDrawer.style.display = 'none';
+        if (this.activeView === 'practice' && this.currentPassage && typeof this.syncPracticeTypingModeUI === 'function') {
+          this.syncPracticeTypingModeUI();
+        }
       }, 50);
     });
     this._langObserver.observe(document.body, { childList: true, subtree: true });
@@ -4757,6 +4733,44 @@ class StenoApp {
     return cid >= 132 && cid <= 156;
   }
 
+  syncPracticeTypingModeUI() {
+    if (!this.currentPassage) return;
+    const isPassageEnglish = this.isEnglishPassage(this.currentPassage);
+    const syncModeSelect = document.getElementById('typingModeSelect');
+    if (syncModeSelect) {
+      if (isPassageEnglish) {
+        if (syncModeSelect.options.length !== 1 || syncModeSelect.value !== 'english') {
+          syncModeSelect.innerHTML = '<option value="english">English</option>';
+        }
+        syncModeSelect.value = 'english';
+      } else {
+        const useEnLabels = this.currentLang === 'en';
+        const curEngMode = (window.stenoTypingEngine && window.stenoTypingEngine.typingMode) || '';
+        const targetVal = ['mangal', 'krutidev', 'inscript', 'remington'].includes(curEngMode)
+          ? curEngMode
+          : (this.selectedTypingSystem === 'kruti_dev_010' ? 'krutidev' : 'mangal');
+        const desiredHtml = [
+          `<option value="mangal">${useEnLabels ? 'Mangal / Unicode Hindi' : 'मंगल / यूनिकोड हिंदी'}</option>`,
+          `<option value="krutidev">${useEnLabels ? 'Kruti Dev 010' : 'कृति देव 010'}</option>`,
+          `<option value="inscript">${useEnLabels ? 'Inscript Hindi' : 'इन्स्क्रिप्ट हिंदी'}</option>`,
+          `<option value="remington">${useEnLabels ? 'Remington Hindi' : 'रेमिंगटन हिंदी'}</option>`
+        ].join('');
+        if (syncModeSelect.options.length !== 4) {
+          syncModeSelect.innerHTML = desiredHtml;
+        }
+        syncModeSelect.value = targetVal;
+      }
+    }
+
+    document.querySelectorAll('button[onclick*="altCodesModal"]').forEach(btn => {
+      btn.style.display = isPassageEnglish ? 'none' : '';
+    });
+    const kbToggleBtn = document.getElementById('togglePracticeKeyboardBtn');
+    const kbDrawer = document.getElementById('practiceKeyboardDrawer');
+    if (kbToggleBtn) kbToggleBtn.style.display = isPassageEnglish ? 'none' : '';
+    if (isPassageEnglish && kbDrawer) kbDrawer.style.display = 'none';
+  }
+
   confirmDualModeSelection(selectedSystem) {
     this.closeModal('dualModeSelectModal');
     this.setPreferredFont(selectedSystem);
@@ -4851,49 +4865,11 @@ class StenoApp {
       }
     }
 
-    const modeSelect = document.getElementById('typingModeSelect');
-    if (modeSelect) {
-      const optMangal = modeSelect.querySelector('option[value="mangal"]');
-      if (optMangal) optMangal.textContent = isEnMode ? 'Mangal / Unicode Hindi' : 'मंगल / यूनिकोड हिंदी';
-      const optKruti = modeSelect.querySelector('option[value="krutidev"]');
-      if (optKruti) optKruti.textContent = isEnMode ? 'Kruti Dev 010' : 'कृति देव 010';
-      const optInscript = modeSelect.querySelector('option[value="inscript"]');
-      if (optInscript) optInscript.textContent = isEnMode ? 'Inscript Hindi' : 'इन्स्क्रिप्ट हिंदी';
-      const optRemington = modeSelect.querySelector('option[value="remington"]');
-      if (optRemington) optRemington.textContent = isEnMode ? 'Remington Hindi' : 'रेमिंगटन हिंदी';
-    }
-
     if (window.stenoAudioPlayer && typeof stenoAudioPlayer.updateWpmUI === 'function') {
       stenoAudioPlayer.updateWpmUI();
     }
     this.translateDOM(document.body, this.currentLang);
-
-    // Enforce Typing Mode selector & Hindi-only helper buttons based on passage language (after translateDOM)
-    const syncModeSelect = document.getElementById('typingModeSelect');
-    if (syncModeSelect) {
-      if (isPassageEnglish) {
-        syncModeSelect.innerHTML = '<option value="english">English</option>';
-        syncModeSelect.value = 'english';
-      } else {
-        const useEnLabels = this.currentLang === 'en';
-        syncModeSelect.innerHTML = [
-          `<option value="mangal">${useEnLabels ? 'Mangal / Unicode Hindi' : 'मंगल / यूनिकोड हिंदी'}</option>`,
-          `<option value="krutidev">${useEnLabels ? 'Kruti Dev 010' : 'कृति देव 010'}</option>`,
-          `<option value="inscript">${useEnLabels ? 'Inscript Hindi' : 'इन्स्क्रिप्ट हिंदी'}</option>`,
-          `<option value="remington">${useEnLabels ? 'Remington Hindi' : 'रेमिंगटन हिंदी'}</option>`
-        ].join('');
-        syncModeSelect.value = selectedSystem === 'kruti_dev_010' ? 'krutidev' : 'mangal';
-      }
-    }
-
-    // Hide Hindi-specific Alt Codes and Hindi Visual Keyboard tools on English dictations
-    document.querySelectorAll('button[onclick*="altCodesModal"]').forEach(btn => {
-      btn.style.display = isPassageEnglish ? 'none' : '';
-    });
-    const kbToggleBtn = document.getElementById('togglePracticeKeyboardBtn');
-    const kbDrawer = document.getElementById('practiceKeyboardDrawer');
-    if (kbToggleBtn) kbToggleBtn.style.display = isPassageEnglish ? 'none' : '';
-    if (isPassageEnglish && kbDrawer) kbDrawer.style.display = 'none';
+    this.syncPracticeTypingModeUI();
 
     // Reference text for audio player if synthesizing speech (never mix: use chosen reference text)
     const audioRefText = selectedSystem === 'kruti_dev_010'
