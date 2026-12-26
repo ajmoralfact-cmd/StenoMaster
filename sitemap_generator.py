@@ -28,6 +28,8 @@ PRIORITY_MAP = {
     "/english-steno-practice": ("weekly", "0.95"),
     "/kailash-chandra-shorthand-dictation": ("weekly", "0.95"),
     "/english-steno-80-100-wpm-test": ("weekly", "0.95"),
+    "/ramdhari-gupta-khand-1-dictation": ("weekly", "0.95"),
+    "/ramdhari-gupta-khand-2-dictation": ("weekly", "0.95"),
     "/plans": ("weekly", "0.85"),
     "/blog": ("weekly", "0.90"),
 }
@@ -39,11 +41,13 @@ ORDER_INDEX = {
     "/80-wpm-hindi-steno-test": 3,
     "/90-wpm-hindi-steno-test": 4,
     "/100-wpm-hindi-steno-test": 5,
-    "/english-steno-practice": 6,
-    "/kailash-chandra-shorthand-dictation": 7,
-    "/english-steno-80-100-wpm-test": 8,
-    "/plans": 9,
-    "/blog": 10,
+    "/ramdhari-gupta-khand-1-dictation": 6,
+    "/ramdhari-gupta-khand-2-dictation": 7,
+    "/english-steno-practice": 8,
+    "/kailash-chandra-shorthand-dictation": 9,
+    "/english-steno-80-100-wpm-test": 10,
+    "/plans": 11,
+    "/blog": 12,
 }
 
 

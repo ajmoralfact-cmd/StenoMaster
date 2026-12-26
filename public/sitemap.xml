@@ -3,7 +3,7 @@
         xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://stenomaster.co.in/</loc>
-    <lastmod>2026-12-26</lastmod>
+    <lastmod>2026-12-27</lastmod>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
     <image:image>
@@ -39,6 +39,18 @@
   <url>
     <loc>https://stenomaster.co.in/100-wpm-hindi-steno-test</loc>
     <lastmod>2026-12-05</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.95</priority>
+  </url>
+  <url>
+    <loc>https://stenomaster.co.in/ramdhari-gupta-khand-1-dictation</loc>
+    <lastmod>2026-12-27</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.95</priority>
+  </url>
+  <url>
+    <loc>https://stenomaster.co.in/ramdhari-gupta-khand-2-dictation</loc>
+    <lastmod>2026-12-27</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.95</priority>
   </url>
@@ -116,7 +128,7 @@
   </url>
   <url>
     <loc>https://stenomaster.co.in/blog/stenography-exam-ki-taiyari-kaise-kare</loc>
-    <lastmod>2026-12-05</lastmod>
+    <lastmod>2026-12-27</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.85</priority>
   </url>

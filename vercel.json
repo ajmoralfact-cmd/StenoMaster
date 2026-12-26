@@ -71,6 +71,14 @@
       "destination": "/english-steno-80-100-wpm-test.html"
     },
     {
+      "source": "/ramdhari-gupta-khand-1-dictation",
+      "destination": "/ramdhari-gupta-khand-1-dictation.html"
+    },
+    {
+      "source": "/ramdhari-gupta-khand-2-dictation",
+      "destination": "/ramdhari-gupta-khand-2-dictation.html"
+    },
+    {
       "source": "/blog",
       "destination": "/blog.html"
     },
