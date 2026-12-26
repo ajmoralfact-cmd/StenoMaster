@@ -455,62 +455,103 @@ def unicode_to_kruti_dev(text: str) -> str:
         return ""
 
     t = unicodedata.normalize('NFC', text)
+    # Strip invisible joiners/placeholders before conversion
+    t = t.replace('\u200B', '').replace('\u200C', '').replace('\u200D', '').replace('\uFEFF', '').replace('\u25CC', '')
+
+    # Map ASCII/Unicode punctuation FIRST so they don't collide with Kruti glyphs
+    # (e.g. literal '/' becomes '@' because '/' in Kruti Dev 010 is आधा ध)
     t = t.replace('।', 'A')
     t = t.replace('–', '&').replace('—', '&').replace('-', '&')
+    t = t.replace('.', '-')   # '-' renders dot/period in Kruti Dev 010 ('.' is ण्)
+    t = t.replace('/', '@')   # '@' renders '/' in Kruti Dev 010 ('/' is ध्)
+    t = t.replace('?', '\\')  # '\\' renders '?' in Kruti Dev 010 ('?' is घ्)
+    t = t.replace(',', ']')   # ']' renders ',' in Kruti Dev 010 (',' is ए)
+    t = t.replace('(', '¼').replace(')', '½')
+    t = t.replace('{', '¿').replace('}', 'À')
     t = t.replace('“', 'Þ').replace('”', 'ß')
     t = t.replace('‘', '^').replace('’', '*')
+
+    # Replace straight ASCII double & single quotes alternately so they don't render as श् / ष्
+    dq_open = True
+    sq_open = True
+    quote_fixed = []
+    for ch in t:
+        if ch == '"':
+            quote_fixed.append('Þ' if dq_open else 'ß')
+            dq_open = not dq_open
+        elif ch == "'":
+            quote_fixed.append('^' if sq_open else '*')
+            sq_open = not sq_open
+        else:
+            quote_fixed.append(ch)
+    t = ''.join(quote_fixed)
+
+    # Normalize precomposed Nukta consonants before i-matra / reph reordering
+    for pre, dec in [
+        ('\u0958', 'क\u093C'), ('\u0959', 'ख\u093C'), ('\u095A', 'ग\u093C'),
+        ('\u095B', 'ज\u093C'), ('\u095C', 'ड\u093C'), ('\u095D', 'ढ\u093C'),
+        ('\u095E', 'फ\u093C'), ('\u095F', 'य\u093C'),
+    ]:
+        t = t.replace(pre, dec)
 
     # Reorder Chhoti i matra (\u093F)
     def repl_i(m):
         return 'f' + m.group(1)
-    t = re.sub(r'((?:[\u0915-\u0939]\u094D)*[\u0915-\u0939])\u093F', repl_i, t)
+    t = re.sub(r'((?:[\u0915-\u0939]\u093C?\u094D)*[\u0915-\u0939]\u093C?)\u093F', repl_i, t)
 
-    # Reorder Reph (र्) before consonant/matra -> consonant/matra + Z
+    # Reorder Reph (र्) before consonant/matra/anusvara -> consonant/matra + Z
     def repl_reph(m):
         return m.group(1) + 'Z'
-    t = re.sub(r'\u0930\u094D((?:[\u0915-\u0939]\u094D)*[\u0915-\u0939](?:[\u093E\u0940\u0941\u0942\u0947\u0948\u094B\u094C])?)', repl_reph, t)
+    t = re.sub(
+        r'\u0930\u094D((?:[\u0915-\u0939]\u093C?\u094D)*[\u0915-\u0939]\u093C?(?:[\u093E\u0940\u0941\u0942\u0947\u0948\u094B\u094C])?(?:[\u0901\u0902])?)',
+        repl_reph,
+        t,
+    )
 
     # Nukta characters
     nukta_map = [
-        ('ड़', 'M+'), ('ढ़', '<+'), ('ज़', 't+'), ('फ़', 'Q+'),
-        ('क़', 'd+'), ('ख़', '[k+'), ('ग़', 'x+'), ('य़', ';+'),
-        ('\u0921\u093C', 'M+'), ('\u0922\u093C', '<+'), ('\u091C\u093C', 't+'),
-        ('\u092B\u093C', 'Q+'), ('\u0915\u093C', 'd+'), ('\u0916\u093C', '[k+'),
-        ('\u0917\u093C', 'x+'), ('\u092F\u093C', ';+'), ('\u093C', '+')
+        ('ड\u093C', 'M+'), ('ढ\u093C', '<+'), ('ज\u093C', 't+'),
+        ('फ\u093C', 'Q+'), ('क\u093C', 'd+'), ('ख\u093C', '[k+'),
+        ('ग\u093C', 'x+'), ('य\u093C', ';+'), ('\u093C', '+')
     ]
     for u, k in nukta_map:
         t = t.replace(u, k)
 
-    # Conjuncts / ligatures
+    # Conjuncts / ligatures (longest/specific first)
     ligs = [
-        ('श्र', 'J'), ('त्र', '='), ('ज्ञ', 'K'), ('क्ष', '{k'),
-        ('द्य', '|'), ('द्ध', ')'), ('द्व', 'n~o'), ('ट्ट', 'V~V'),
-        ('प्र', 'iz'), ('क्र', 'Ø'), ('ट्र', 'Vª'), ('ड्र', 'Mª'),
+        ('श्र', 'J'), ('त्र्', '='), ('त्र', '=k'), ('ज्ञ', 'K'), ('क्ष्', '{'), ('क्ष', '{k'),
+        ('द्य', '|'), ('द्ध', ')'), ('द्व', '}'), ('द्द', 'í'), ('त्त', 'Ùk'), ('न्न', 'é'),
+        ('ह्न', 'à'), ('ह्य', 'á'), ('हृ', 'â'), ('ह्म', 'ã'),
+        ('ट्ट', 'ê'), ('ट्ठ', 'ë'), ('ड्ड', 'ì'), ('ड्ढ', 'ï'), ('क्क', 'ô'),
+        ('प्र', 'iz'), ('क्र', 'Ø'), ('द्र', 'æ'), ('ट्र', 'Vª'), ('ड्र', 'Mª'), ('छ्र', 'Nª'), ('ढ्र', '<ª'),
         ('क्त', 'Dr'), ('रू', ':#'), ('रु', ':'),
         ('ओम', 'vksWe'), ('ॐ', 'vksWe'),
     ]
     for u, k in ligs:
         t = t.replace(u, k)
 
+    # Generic padden 'ra' (consonant + ् + र) -> full consonant + 'z' (e.g. ग्र->xz, ब्र->cz, फ्र->Qz, म्र->ez)
+    t = re.sub(r'([\u0915-\u0939])\u094D\u0930', r'\1z', t)
+
     # Vowels
     vowels = [
         ('ऑ', 'vkW'), ('ओ', 'vks'), ('औ', 'vkS'), ('आ', 'vk'), ('अ', 'v'),
         ('ई', 'bZ'), ('इ', 'b'), ('ऊ', 'Å'), ('उ', 'm'),
-        ('ऋ', '_'), ('ए', ','), ('ऐ', 'S')
+        ('ऋ', '_'), ('ऐ', ',s'), ('ए', ',')
     ]
     for u, k in vowels:
         t = t.replace(u, k)
 
-    # Half consonants (consonant + halant)
+    # Half consonants (consonant + halant) — matched to KD_SINGLE
     halfs = [
         ('क्', 'D'), ('ख्', '['), ('ग्', 'X'), ('घ्', '?'),
-        ('च्', 'P'), ('छ्', 'N~'), ('ज्', 'T'), ('झ्', '>_'),
+        ('च्', 'P'), ('छ्', 'N~'), ('ज्', 'T'), ('झ्', '÷'),
         ('ट्', 'V~'), ('ठ्', 'B~'), ('ड्', 'M~'), ('ढ्', '<~'),
         ('ण्', '.'), ('त्', 'R'), ('थ्', 'F'), ('द्', 'n~'),
-        ('ध्', '/'), ('न्', 'U'), ('प्', 'I'), ('फ्', 'Q~'),
-        ('ब्', 'C'), ('भ्', 'H'), ('म्', 'E'), ('य्', 'Y'),
-        ('ल्', 'L'), ('व्', 'O'), ('श्', "'"), ('ष्', '"'),
-        ('स्', 'L~'), ('ह्', 'g~')
+        ('ध्', '/'), ('न्', 'U'), ('प्', 'I'), ('फ्', '¶'),
+        ('ब्', 'C'), ('भ्', 'H'), ('म्', 'E'), ('य्', '¸'),
+        ('र्', 'Z'), ('ल्', 'Y'), ('व्', 'O'), ('श्', "'"),
+        ('ष्', '"'), ('स्', 'L'), ('ह्', 'º')
     ]
     for u, k in halfs:
         t = t.replace(u, k)
