@@ -442,6 +442,8 @@ class StenoMasterHandler(http.server.SimpleHTTPRequestHandler):
             '/krutidev-to-mangal-converter/': 'krutidev-to-mangal-converter.html',
             '/hindi-typing-speed-test': 'hindi-typing-speed-test.html',
             '/hindi-typing-speed-test/': 'hindi-typing-speed-test.html',
+            '/english-typing-speed-test': 'english-typing-speed-test.html',
+            '/english-typing-speed-test/': 'english-typing-speed-test.html',
             '/plans': 'plans.html',
             '/plans/': 'plans.html',
             '/blog': 'blog.html',

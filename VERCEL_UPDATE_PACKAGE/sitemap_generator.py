@@ -32,6 +32,7 @@ PRIORITY_MAP = {
     "/ramdhari-gupta-khand-2-dictation": ("weekly", "0.95"),
     "/krutidev-to-mangal-converter": ("weekly", "0.95"),
     "/hindi-typing-speed-test": ("weekly", "0.95"),
+    "/english-typing-speed-test": ("weekly", "0.95"),
     "/plans": ("weekly", "0.85"),
     "/blog": ("weekly", "0.90"),
 }
@@ -47,11 +48,12 @@ ORDER_INDEX = {
     "/ramdhari-gupta-khand-2-dictation": 7,
     "/krutidev-to-mangal-converter": 8,
     "/hindi-typing-speed-test": 9,
-    "/english-steno-practice": 10,
-    "/kailash-chandra-shorthand-dictation": 11,
-    "/english-steno-80-100-wpm-test": 12,
-    "/plans": 13,
-    "/blog": 14,
+    "/english-typing-speed-test": 10,
+    "/english-steno-practice": 11,
+    "/kailash-chandra-shorthand-dictation": 12,
+    "/english-steno-80-100-wpm-test": 13,
+    "/plans": 14,
+    "/blog": 15,
 }
 
 

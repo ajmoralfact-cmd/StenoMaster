@@ -87,6 +87,10 @@
       "destination": "/hindi-typing-speed-test.html"
     },
     {
+      "source": "/english-typing-speed-test",
+      "destination": "/english-typing-speed-test.html"
+    },
+    {
       "source": "/blog",
       "destination": "/blog.html"
     },
