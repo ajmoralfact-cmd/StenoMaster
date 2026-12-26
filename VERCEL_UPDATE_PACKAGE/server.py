@@ -438,6 +438,8 @@ class StenoMasterHandler(http.server.SimpleHTTPRequestHandler):
             '/ramdhari-gupta-khand-1-dictation/': 'ramdhari-gupta-khand-1-dictation.html',
             '/ramdhari-gupta-khand-2-dictation': 'ramdhari-gupta-khand-2-dictation.html',
             '/ramdhari-gupta-khand-2-dictation/': 'ramdhari-gupta-khand-2-dictation.html',
+            '/krutidev-to-mangal-converter': 'krutidev-to-mangal-converter.html',
+            '/krutidev-to-mangal-converter/': 'krutidev-to-mangal-converter.html',
             '/plans': 'plans.html',
             '/plans/': 'plans.html',
             '/blog': 'blog.html',
@@ -851,6 +853,23 @@ class StenoMasterHandler(http.server.SimpleHTTPRequestHandler):
                 return
 
         # ------------------ Admin Routes ------------------
+        # Public Utility Tool: Bidirectional Kruti Dev 010 <-> Mangal Unicode Font Converter
+        if path == '/api/tools/convert-font':
+            data = self._read_json_body()
+            text = data.get("text", "")
+            if not isinstance(text, str):
+                text = str(text or "")
+            if len(text) > 50000:
+                self._send_json(400, {"error": "एक बार में अधिकतम 50,000 वर्ण ही बदले जा सकते हैं।"})
+                return
+            direction = (data.get("direction") or "to_mangal").strip().lower()
+            if direction == 'to_kruti':
+                result = hindi_converter.unicode_to_kruti_dev(text)
+            else:
+                result = hindi_converter.kruti_dev_to_unicode(text)
+            self._send_json(200, {"success": True, "result": result, "direction": direction})
+            return
+
         if path.startswith('/api/admin/'):
             if not user:
                 self._send_auth_required()
@@ -1953,6 +1972,23 @@ class StenoMasterHandler(http.server.SimpleHTTPRequestHandler):
             return
 
         # 6. Admin Actions
+        # Public Utility Tool: Bidirectional Kruti Dev 010 <-> Mangal Unicode Font Converter
+        if path == '/api/tools/convert-font':
+            data = self._read_json_body()
+            text = data.get("text", "")
+            if not isinstance(text, str):
+                text = str(text or "")
+            if len(text) > 50000:
+                self._send_json(400, {"error": "एक बार में अधिकतम 50,000 वर्ण ही बदले जा सकते हैं।"})
+                return
+            direction = (data.get("direction") or "to_mangal").strip().lower()
+            if direction == 'to_kruti':
+                result = hindi_converter.unicode_to_kruti_dev(text)
+            else:
+                result = hindi_converter.kruti_dev_to_unicode(text)
+            self._send_json(200, {"success": True, "result": result, "direction": direction})
+            return
+
         if path.startswith('/api/admin/'):
             if not user:
                 self._send_auth_required()
