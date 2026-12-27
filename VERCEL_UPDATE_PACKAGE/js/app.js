@@ -7628,7 +7628,7 @@ ${link}`;
                 </div>
 
                 <div class="vol-feature-strip">
-                  <span>📄 ${isEn ? 'Steno PDF Outlines' : 'स्टेनो PDF आउटलाइन्स'}</span>
+                  <span>🎙️ ${isEn ? 'Audio + Shorthand Outlines' : 'ऑडियो + स्टेनो आउटलाइन्स'}</span>
                   <span style="color:#10b981; font-weight:800;">✓ Ready</span>
                 </div>
 
@@ -7696,8 +7696,8 @@ ${link}`;
     }
     if (subEl) {
       subEl.textContent = isEn 
-        ? 'Total 24 Volumes • 528 Dictations • 80 & 100 WPM • Complete Shorthand Outlines PDF'
-        : 'कुल 24 वॉल्यूम • 528 डिक्टेशन्स • 80 एवं 100 WPM • सम्पूर्ण स्टेनो आउटलाइन PDF सहित';
+        ? 'Total 24 Volumes • 528 Dictations • 80 & 100 WPM • English Shorthand Outlines'
+        : 'कुल 24 वॉल्यूम • 528 डिक्टेशन्स • 80 एवं 100 WPM • इंग्लिश स्टेनो आउटलाइन्स सहित';
     }
 
     const backBtn = document.querySelector('#view-category-detail .back-btn');
@@ -7747,27 +7747,8 @@ ${link}`;
     }
 
     if (pdfWrap) {
-      const vPad = String(volNum).padStart(2, '0');
-      const pdfUrl = `/uploads/kailash_chandra/outlines/Kailash_Chandra_Vol_${vPad}_Outlines.pdf`;
-      pdfWrap.style.display = 'block';
-      pdfWrap.innerHTML = `
-        <div style="background:linear-gradient(135deg, rgba(37,99,235,0.08), rgba(99,102,241,0.08)); border:1.5px solid rgba(37,99,235,0.25); border-radius:14px; padding:12px 18px; margin:4px 0 16px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-          <div style="display:flex; align-items:center; gap:12px;">
-            <span style="font-size:1.6rem;">📘</span>
-            <div>
-              <div style="font-weight:800; font-size:0.92rem; color:var(--text-main);">
-                ${isEn ? `Volume ${volNum} Complete Shorthand Outlines (PDF)` : `वॉल्यूम ${volNum} सम्पूर्ण स्टेनो आउटलाइन्स (PDF)`}
-              </div>
-              <div style="font-size:0.76rem; color:var(--text-muted);">
-                ${isEn ? 'All 22 passages handwritten Pitman shorthand outlines in one PDF' : 'सभी 22 पैसेज के हस्तलिखित स्टेनो आउटलाइन्स एक ही PDF में'}
-              </div>
-            </div>
-          </div>
-          <a href="${pdfUrl}" target="_blank" download="Kailash_Chandra_Vol_${vPad}_Outlines.pdf" style="display:inline-flex; align-items:center; gap:6px; padding:8px 18px; background:#2563eb; color:#fff !important; border-radius:8px; font-weight:700; font-size:0.84rem; text-decoration:none; box-shadow:0 2px 8px rgba(37,99,235,0.25);">
-            📥 ${isEn ? 'Download PDF' : 'PDF डाउनलोड करें'}
-          </a>
-        </div>
-      `;
+      pdfWrap.style.display = 'none';
+      pdfWrap.innerHTML = '';
     }
 
     const filtered = (this.currentCategoryPassages || []).filter(p => Number(p.category_id) === Number(subCatId));
@@ -7790,32 +7771,8 @@ ${link}`;
     const isEn = true; // Kailash Chandra is an English shorthand course, always pure English
     const pdfWrap = document.getElementById('volumePdfBannerWrap');
     if (pdfWrap) {
-      if (volNum) {
-        const vPad = String(volNum).padStart(2, '0');
-        const pdfUrl = `/uploads/kailash_chandra/outlines/Kailash_Chandra_Vol_${vPad}_Outlines.pdf`;
-        pdfWrap.style.display = 'block';
-        pdfWrap.innerHTML = `
-          <div style="background:linear-gradient(135deg, rgba(37,99,235,0.08), rgba(99,102,241,0.08)); border:1.5px solid rgba(37,99,235,0.25); border-radius:12px; padding:12px 16px; margin:4px 0 16px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-            <div style="display:flex; align-items:center; gap:10px;">
-              <span style="font-size:1.5rem;">📘</span>
-              <div>
-                <div style="font-weight:800; font-size:0.9rem; color:var(--text-main);">
-                  ${isEn ? `Volume ${volNum} Complete Shorthand Outlines (PDF)` : `वॉल्यूम ${volNum} सम्पूर्ण स्टेनो आउटलाइन्स (PDF)`}
-                </div>
-                <div style="font-size:0.76rem; color:var(--text-muted);">
-                  ${isEn ? 'All 22 passages handwritten Pitman shorthand outlines in one PDF' : 'सभी 22 पैसेज के हस्तलिखित स्टेनो आउटलाइन्स एक ही PDF में'}
-                </div>
-              </div>
-            </div>
-            <a href="${pdfUrl}" target="_blank" download="Kailash_Chandra_Vol_${vPad}_Outlines.pdf" style="display:inline-flex; align-items:center; gap:6px; padding:7px 16px; background:#2563eb; color:#fff; border-radius:8px; font-weight:700; font-size:0.82rem; text-decoration:none; box-shadow:0 2px 6px rgba(37,99,235,0.25); transition:transform 0.15s ease;">
-              📥 ${isEn ? 'Download PDF' : 'PDF डाउनलोड करें'}
-            </a>
-          </div>
-        `;
-      } else {
-        pdfWrap.style.display = 'none';
-        pdfWrap.innerHTML = '';
-      }
+      pdfWrap.style.display = 'none';
+      pdfWrap.innerHTML = '';
     }
     if (subCatId === 'all') {
       this.renderCategoryPassagesList(this.currentCategoryPassages);

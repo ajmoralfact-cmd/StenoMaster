@@ -335,8 +335,8 @@ class StenoMasterHandler(http.server.SimpleHTTPRequestHandler):
                 self.end_headers()
                 return
 
-            # 3b. High-speed global CDN redirect for Kailash Chandra Volume PDFs & Outlines
-            if filename.startswith('Kailash_Chandra_Vol_') or filename.startswith('outline_kc_'):
+            # 3b. High-speed global CDN redirect for individual Kailash Chandra Outlines
+            if filename.startswith('outline_kc_'):
                 cdn_url = f"https://github.com/ajmoralfact-cmd/StenoMaster/releases/download/kc-notes-v1/{filename}"
                 self.send_response(302)
                 self.send_header('Location', cdn_url)
