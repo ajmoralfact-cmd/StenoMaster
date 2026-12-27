@@ -520,13 +520,13 @@
       window.toggleKrutiPreviewMode = function () {
         showKrutiVisual = !showKrutiVisual;
         var btn = document.getElementById('btnKrutiFontToggle');
-        if (btn) btn.textContent = showKrutiVisual ? '👁️ Kruti Dev फ़ॉन्ट: चालू' : '👁️ Kruti Dev कोड व्यू';
+        if (btn) btn.textContent = showKrutiVisual ? '👁️ प्रीव्यू: Kruti Dev फ़ॉन्ट (कोड देखें)' : '👁️ व्यू: Kruti Dev ASCII कोड';
         applyBoxFonts();
       };
 
       window.insertSampleText = function () {
         if (direction === 'to_mangal') {
-          inBox.value = "lHkkifr egksn;] eSa j{kk ea=ky; dh ekaxksa dk leFkZu djrk gwaA";
+          inBox.value = "lHkkifr egksn;] eSa j{kk ea=kky; dh ekaxksa dk leFkZu djrk gwaA";
         } else {
           inBox.value = "सभापति महोदय, मैं रक्षा मंत्रालय की मांगों का समर्थन करता हूं।";
         }
@@ -576,6 +576,18 @@
         statusEl.textContent = '⬇️ .TXT फ़ाइल डाउनलोड हो गई!';
       };
 
+      function hasDevanagari(str) {
+        return /[\u0900-\u097F]/.test(str || '');
+      }
+
+      function hasLatinLetters(str) {
+        return /[A-Za-z]/.test(str || '');
+      }
+
+      window.switchDirectionAndConvert = function (nextDir) {
+        window.setConverterDirection(nextDir);
+      };
+
       window.runFontConversion = async function (immediate) {
         var text = inBox.value || '';
         updateCounts(inBox, 'inputCounts');
@@ -585,8 +597,24 @@
           statusEl.textContent = 'तैयार: टाइप या पेस्ट करते ही टेक्स्ट स्वतः बदल जाएगा।';
           return;
         }
+
+        // Smart script mismatch check: prevent confusion when Unicode is pasted into Kruti->Mangal or vice versa
+        var devPresent = hasDevanagari(text);
+        var latinPresent = hasLatinLetters(text);
+        if (direction === 'to_mangal' && devPresent && !latinPresent) {
+          outBox.value = text;
+          updateCounts(outBox, 'outputCounts');
+          statusEl.innerHTML = '⚠️ आपने पहले से <strong>Mangal (Unicode)</strong> टेक्स्ट डाला है — <button type="button" class="conv-mini-btn primary" onclick="switchDirectionAndConvert(\'to_kruti\')" style="margin-left:6px;">🔄 Mangal → Kruti Dev 010 में बदलें</button>';
+          return;
+        }
+        if (direction === 'to_kruti' && !devPresent && latinPresent) {
+          statusEl.innerHTML = '⚠️ यह <strong>Kruti Dev 010 (ASCII)</strong> टेक्स्ट लग रहा है — <button type="button" class="conv-mini-btn primary" onclick="switchDirectionAndConvert(\'to_mangal\')" style="margin-left:6px;">🔄 Kruti Dev → Mangal में बदलें</button>';
+        }
+
         var seq = ++activeSeq;
-        statusEl.textContent = '⏳ कन्वर्ट हो रहा है...';
+        if (!(direction === 'to_kruti' && !devPresent && latinPresent)) {
+          statusEl.textContent = '⏳ कन्वर्ट हो रहा है...';
+        }
         try {
           var res = await fetch('/api/tools/convert-font', {
             method: 'POST',
@@ -601,9 +629,12 @@
           }
           outBox.value = data.result || '';
           updateCounts(outBox, 'outputCounts');
-          statusEl.textContent = direction === 'to_mangal'
-            ? '✅ Kruti Dev 010 से Mangal (Unicode) में सफलतापूर्वक बदला गया!'
-            : '✅ Mangal (Unicode) से Kruti Dev 010 में सफलतापूर्वक बदला गया!';
+          if (direction === 'to_mangal') {
+            statusEl.textContent = '✅ Kruti Dev 010 से Mangal (Unicode) में सफलतापूर्वक बदला गया!';
+          } else if (devPresent) {
+            var codePreview = (data.result || '').slice(0, 46) + ((data.result || '').length > 46 ? '...' : '');
+            statusEl.textContent = '✅ Mangal → Kruti Dev 010 में बदला गया! (ASCII कोड: ' + codePreview + ' — Copy Output से यही कोड कॉपी होगा)';
+          }
         } catch (err) {
           if (seq !== activeSeq) return;
           statusEl.textContent = '❌ नेटवर्क त्रुटि — कृपया पुनः प्रयास करें।';

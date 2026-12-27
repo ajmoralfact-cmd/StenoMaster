@@ -18,16 +18,16 @@ from typing import List, Tuple
 # so that prefixes/suffixes (e.g. 'kS', 'ks', 'k') do not hijack 'vkS', 'vks', 'vk'.
 # -----------------------------------------------------------------------------
 KD_MULTI: List[Tuple[str, str]] = [
-    # 3-character vowel and matra sequences
+    # 3+ character vowel, reph, and special sequences (longest/most specific first)
+    ("vksWe", "ॐ"),
+    ("vkW", "ऑ"),
     ("vkS", "औ"),
     ("vks", "ओ"),
-    ("kas", "ों"),
-    ("kSa", "ौं"),
-    ("ksa", "ों"),
+    ("vk", "आ"),
     ('"kksZa', 'वर्षों'),
-    ('FkksZa', 'अर्थों'),
+    ('FkksZa', 'र्थों'),
     ('/kksZa', 'र्धों'),
-    ("'kksZa", 'स्पर्शों'),
+    ("'kksZa", 'र्शों'),
     ('"kkZ', 'र्षा'),
     ('FkkZ', 'र्था'),
     ('/kkZ', 'र्धा'),
@@ -71,30 +71,11 @@ KD_MULTI: List[Tuple[str, str]] = [
     ("<ªª", "ढ्र"),
     ("bZ", "ई"),
     ("b±", "ईं"),
-    ("pkS", "चै"),
+    ("pkS", "चौ"),
 
-    # 2-character vowel & matra sequences
-    ("vk", "आ"),
-    ("kS", "ौ"),
-    ("ks", "ो"),
-    ("as", "ें"),
-    ("aS", "ैं"),
-    ("ah", "ीं"),
-    ("aq", "ुं"),
-    ("aw", "ूं"),
-    ("ak", "ां"),
-    (",s", "ऐ"),
-    ("f=", "त्रि"),
-    ("=k", "त्र"),
-    ("iz", "प्र"),
-    ("ç", "प्र"),
-    ("Á", "प्र"),
-    ("Ø", "क्र"),
-    ("xz", "ग्र"),
-    ("Dr", "क्त"),
-    ("ä", "क्त"),
-    ("{k", "क्ष"),
-    ("{", "क्ष्"),
+    # Conjuncts & nukta prefixes ending in 'k' MUST run BEFORE 'kS' / 'ks' / 'kW'
+    ("[k+", "ख़"),
+    ("[+", "ख़्"),
     ("M+", "ड़"),
     ("<+", "ढ़"),
     ("t+", "ज़"),
@@ -102,8 +83,6 @@ KD_MULTI: List[Tuple[str, str]] = [
     ("Q+", "फ़"),
     ("¶+", "फ़्"),
     ("d+", "क़"),
-    ("[k+", "ख़"),
-    ("[+", "ख़्"),
     ("x+", "ग़"),
     (";+", "य़"),
     ("j+", "ऱ"),
@@ -119,6 +98,9 @@ KD_MULTI: List[Tuple[str, str]] = [
     ('\"k', "ष"),
     (".k", "ण"),
     ("[k", "ख"),
+    ("{k", "क्ष"),
+    ("{", "क्ष्"),
+    ("=k", "त्र"),
     ("Dk", "क"),
     ("Xk", "ग"),
     ("Rk", "त"),
@@ -135,6 +117,28 @@ KD_MULTI: List[Tuple[str, str]] = [
     ("aª", "्रं"),
     ("~j", "्र"),
     ("Ùk", "त्त"),
+    (",s", "ऐ"),
+    ("iz", "प्र"),
+    ("ç", "प्र"),
+    ("Á", "प्र"),
+    ("Ø", "क्र"),
+    ("xz", "ग्र"),
+    ("Dr", "क्त"),
+    ("ä", "क्त"),
+
+    # 2-character vowel & matra sequences (safe after full consonant 'Xk' pairs are resolved)
+    ("kSa", "ौं"),
+    ("ksa", "ों"),
+    ("kas", "ों"),
+    ("kS", "ौ"),
+    ("ks", "ो"),
+    ("kW", "ॉ"),
+    ("as", "ें"),
+    ("aS", "ैं"),
+    ("ah", "ीं"),
+    ("aq", "ुं"),
+    ("aw", "ूं"),
+    ("ak", "ां"),
 
     # Ligatures and special Kruti characters
     ("Ù", "त्त्"),
@@ -180,6 +184,7 @@ KD_SINGLE: List[Tuple[str, str]] = [
     ("y", "ल"),   # y = ल
     ("D", "क्"),
     ("d", "क"),
+    ("[", "ख्"),
     ("X", "ग्"),
     ("x", "ग"),
     ("?", "घ्"),
@@ -253,21 +258,17 @@ KD_SINGLE: List[Tuple[str, str]] = [
     (",", "ए"),
     ("_", "ऋ"),
     ("#", "रु"),
-    (":", "रू"),
+    (":", "रु"),
 
-    # Numbers
-    ("0", "०"), ("1", "१"), ("2", "२"), ("3", "३"), ("4", "४"),
-    ("5", "५"), ("6", "६"), ("7", "७"), ("8", "८"), ("9", "९"),
-
-    # Punctuation
+    # Punctuation (replace '-' -> '.' BEFORE '&' -> '-' so hyphen stays '-' and decimal/dot stays '.')
     ("A", "।"),
     ("]", ","),
     ("\\", "?"),
     ("@", "/"),
     ("^", "‘"),
     ("*", "’"),
+    ("-", "."),
     ("&", "-"),
-    ("-", "-"),
     ("", "-"),
     ("", "-"),
     ("­", "-"),
@@ -401,6 +402,9 @@ def kruti_dev_to_unicode(text: str) -> str:
     # it is a punctuation comma, NOT the vowel 'ए'.
     # In Kruti Dev, ']' is the mapping for comma. We convert trailing commas to ']' so they map to ','.
     modified = text
+    # Protect numeric/standalone percentage '%' so it does not turn into visarga 'ः'
+    PCT_PLACEHOLDER = "\uE001"
+    modified = re.sub(r'(?:(?<=\d)|(?<=^)|(?<=\s))%', PCT_PLACEHOLDER, modified)
 
     # Phase 1: Multi-character sequences (longest first)
     for kd, uni in KD_MULTI:
@@ -410,17 +414,15 @@ def kruti_dev_to_unicode(text: str) -> str:
     for kd, uni in KD_SINGLE:
         modified = modified.replace(kd, uni)
 
-    # Phase 3: Reorder chhoti 'i' matra (f)
-    # In Kruti Dev, 'f' is typed BEFORE the consonant or consonant conjunct
+    modified = modified.replace(PCT_PLACEHOLDER, "%")
+
+    # Phase 3: Reorder chhoti 'i' matra (f) including nukta consonants & multi-char conjuncts
     def fix_chhoti_i(match):
         chars = match.group(1)
         return chars + "ि"
 
-    # Match conjuncts with halant first (e.g. स् + थ + ि -> स्थि)
-    modified = re.sub(r'f([\u0915-\u0939]\u094D[\u0915-\u0939])', fix_chhoti_i, modified)
-    # Match single consonants
-    modified = re.sub(r'f([\u0915-\u0939])', fix_chhoti_i, modified)
-    # Fallback for any standalone 'f'
+    modified = re.sub(r'f([\u0915-\u0939]\u093C?(?:\u094D[\u0915-\u0939]\u093C?)+)', fix_chhoti_i, modified)
+    modified = re.sub(r'f([\u0915-\u0939]\u093C?)', fix_chhoti_i, modified)
     modified = modified.replace("f", "ि")
 
     # Phase 4: Reorder reph (Z)
@@ -525,7 +527,7 @@ def unicode_to_kruti_dev(text: str) -> str:
         ('ट्ट', 'ê'), ('ट्ठ', 'ë'), ('ड्ड', 'ì'), ('ड्ढ', 'ï'), ('क्क', 'ô'),
         ('प्र', 'iz'), ('क्र', 'Ø'), ('द्र', 'æ'), ('ट्र', 'Vª'), ('ड्र', 'Mª'), ('छ्र', 'Nª'), ('ढ्र', '<ª'),
         ('क्त', 'Dr'), ('रू', ':#'), ('रु', ':'),
-        ('ओम', 'vksWe'), ('ॐ', 'vksWe'),
+        ('ॐ', 'vksWe'),
     ]
     for u, k in ligs:
         t = t.replace(u, k)
@@ -573,7 +575,7 @@ def unicode_to_kruti_dev(text: str) -> str:
 
     # Matras
     matras = [
-        ('ॉ', 'W'), ('ो', 'ks'), ('ौ', 'kS'), ('ा', 'k'), ('ी', 'h'),
+        ('ॉ', 'kW'), ('ो', 'ks'), ('ौ', 'kS'), ('ा', 'k'), ('ी', 'h'),
         ('ु', 'q'), ('ू', 'w'), ('ृ', '`'), ('े', 's'),
         ('ै', 'S'), ('ं', 'a'), ('ँ', '¡'), ('ः', '%'), ('्', '~')
     ]
