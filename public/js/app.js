@@ -840,7 +840,9 @@ class StenoApp {
       this.restoreRouteOnLoad();
       this.initStatsCarousel(); this.initHeroPosterCarousel(); this.renderHorizontalCategories();
 
-      // Parallel background refresh without blocking page render
+      // Parallel background refresh without blocking initial render; defer full 822-passage list unless needed immediately
+      const initHash = (window.location.hash || '').toLowerCase();
+      const needsPassagesNow = initHash.includes('classes') || initHash.includes('bookmarks');
       Promise.all([
         this.fetchCurrentUser().catch((err) => {
           if (err && err.status === 401) {
@@ -848,8 +850,11 @@ class StenoApp {
           }
         }),
         this.loadCategories().catch(() => {}),
-        this.loadPassages().catch(() => {})
+        needsPassagesNow ? this.loadPassages().catch(() => {}) : Promise.resolve()
       ]);
+      if (!needsPassagesNow) {
+        this._scheduleDeferredPassagesLoad();
+      }
       return;
     }
 
@@ -866,11 +871,15 @@ class StenoApp {
       this.restoreRouteOnLoad();
       this.initStatsCarousel(); this.initHeroPosterCarousel(); this.renderHorizontalCategories();
 
-      // Parallel background load of categories & dictations for guest browsing
+      // Parallel background load of categories for guest browsing; defer full passages list off critical path
+      const guestNeedsPassagesNow = hash.toLowerCase().includes('classes') || hash.toLowerCase().includes('bookmarks');
       Promise.all([
         this.loadCategories().catch(() => {}),
-        this.loadPassages().catch(() => {})
+        guestNeedsPassagesNow ? this.loadPassages().catch(() => {}) : Promise.resolve()
       ]);
+      if (!guestNeedsPassagesNow) {
+        this._scheduleDeferredPassagesLoad();
+      }
 
       // Check if URL specifically requested login or signup (e.g. redirected from practice studio, result CTA, or purchase)
       const urlParams = new URLSearchParams(window.location.search);
@@ -2006,10 +2015,18 @@ class StenoApp {
       if (window.google && window.google.accounts) {
         tryRender();
       } else {
+        // Lazy-load Google Identity Services SDK only when Auth UI actually needs it
+        if (!document.querySelector('script[src*="accounts.google.com/gsi/client"]')) {
+          const gsiScript = document.createElement('script');
+          gsiScript.src = 'https://accounts.google.com/gsi/client';
+          gsiScript.async = true;
+          gsiScript.defer = true;
+          document.head.appendChild(gsiScript);
+        }
         let attempts = 0;
         const checkTimer = setInterval(() => {
           attempts++;
-          if ((window.google && window.google.accounts) || attempts > 15) {
+          if ((window.google && window.google.accounts) || attempts > 25) {
             clearInterval(checkTimer);
             if (window.google && window.google.accounts) tryRender();
           }
@@ -3745,6 +3762,9 @@ class StenoApp {
         this.renderHome();
         break;
       case 'classes':
+        if (!this._passagesLoadedFromServer) {
+          this.loadPassages().catch(() => {});
+        }
         this.renderClasses();
         this.updateFontSwitcherUI();
         break;
@@ -3814,7 +3834,6 @@ class StenoApp {
     if (this.categories && this.categories.length > 0) {
       this.renderCategoryPills();
       this.renderHorizontalCategories();
-      this.prewarmCategories();
     }
     try {
       const res = await this.apiCall('/api/categories');
@@ -3833,13 +3852,29 @@ class StenoApp {
   }
 
   prewarmCategories() {
-    if (!this.categories || !this.categories.length) return;
+    if (this._prewarmedCategoriesOnce || !this.categories || !this.categories.length) return;
+    this._prewarmedCategoriesOnce = true;
     if (this._prewarmTimeout) clearTimeout(this._prewarmTimeout);
     this._prewarmTimeout = setTimeout(() => {
-      this.categories.slice(0, 8).forEach(c => {
-        if (c && c.id) this.prefetchCategoryDetail(c.id);
-      });
-    }, 1000);
+      // Gently warm only top 2 root categories after main load settles (never burst 8 parallel calls on mobile)
+      const rootCats = this.categories.filter(c => c && c.id && !c.parent_id).slice(0, 2);
+      rootCats.forEach(c => this.prefetchCategoryDetail(c.id));
+    }, 3000);
+  }
+
+  _scheduleDeferredPassagesLoad() {
+    if (this._deferredPassagesScheduled || this._passagesLoadedFromServer) return;
+    this._deferredPassagesScheduled = true;
+    const run = () => {
+      if (!this._passagesLoadedFromServer) {
+        this.loadPassages().catch(() => {});
+      }
+    };
+    if (typeof window.requestIdleCallback === 'function') {
+      setTimeout(() => window.requestIdleCallback(run, { timeout: 2500 }), 1800);
+    } else {
+      setTimeout(run, 2200);
+    }
   }
 
   filterByExam(examKey, btnEl) {
@@ -3934,6 +3969,7 @@ class StenoApp {
       );
     }
     this.passages = list;
+    this._classesRenderLimit = 48;
     if (this.activeView === 'home') this.renderHomeCards();
     if (this.activeView === 'classes') this.renderClasses();
   }
@@ -3976,36 +4012,45 @@ class StenoApp {
   }
 
   async loadPassages(forceRefresh = false) {
+    if (this._passagesFetchPromise && !forceRefresh) {
+      return this._passagesFetchPromise;
+    }
     // 1. If passages exist in memory/cache, render immediately so user sees zero delay
     if (this.allPassages && this.allPassages.length > 0) {
       this.applyPassageFilters();
       this.updateFontSwitcherUI();
-    } else {
+    } else if (this.activeView === 'classes') {
       this.renderPassagesSkeleton();
     }
 
-    // 2. ALWAYS fetch fresh passages from server to stay 100% in sync with admin edits/deletes
-    try {
-      const res = await this.apiCall('/api/passages');
-      this.allPassages = res.passages || [];
-
-      // Populate bookmarks set
-      this.bookmarks.clear();
-      this.allPassages.forEach(p => {
-        if (p.is_bookmarked) this.bookmarks.add(p.id);
-      });
-
-      // Save fresh data to cache
+    // 2. Fetch fresh passages from server
+    this._passagesFetchPromise = (async () => {
       try {
-        localStorage.setItem('stenomaster_cached_passages', JSON.stringify(this.allPassages));
-      } catch (e) {}
+        const res = await this.apiCall('/api/passages');
+        this.allPassages = res.passages || [];
+        this._passagesLoadedFromServer = true;
 
-      // Re-render with 100% updated server data
-      this.applyPassageFilters();
-      this.updateFontSwitcherUI();
-    } catch (err) {
-      console.error('Failed to load passages:', err);
-    }
+        // Populate bookmarks set
+        this.bookmarks.clear();
+        this.allPassages.forEach(p => {
+          if (p.is_bookmarked) this.bookmarks.add(p.id);
+        });
+
+        // Save fresh data to cache
+        try {
+          localStorage.setItem('stenomaster_cached_passages', JSON.stringify(this.allPassages));
+        } catch (e) {}
+
+        // Re-render only active views (avoids creating 822 hidden DOM nodes on Homepage)
+        this.applyPassageFilters();
+        this.updateFontSwitcherUI();
+      } catch (err) {
+        console.error('Failed to load passages:', err);
+      } finally {
+        this._passagesFetchPromise = null;
+      }
+    })();
+    return this._passagesFetchPromise;
   }
 
   // -------------------------------------------------------------------------
@@ -4362,11 +4407,26 @@ class StenoApp {
     if (!grid) return;
 
     if (this.passages.length === 0) {
-      grid.innerHTML = '<div style="grid-column: 1/-1; text-align:center; padding: 40px; color:var(--text-muted);">कोई क्लास नहीं मिली। कृपया फ़िल्टर बदलें।</div>';
+      if (!this._passagesLoadedFromServer) {
+        this.renderPassagesSkeleton();
+      } else {
+        grid.innerHTML = '<div style="grid-column: 1/-1; text-align:center; padding: 40px; color:var(--text-muted);">कोई क्लास नहीं मिली। कृपया फ़िल्टर बदलें।</div>';
+      }
       return;
     }
 
-    grid.innerHTML = this.passages.map(p => this.createPassageCardHTML(p)).join('');
+    const limit = this._classesRenderLimit || 48;
+    const visible = this.passages.slice(0, limit);
+    const remaining = this.passages.length - visible.length;
+    let html = visible.map(p => this.createPassageCardHTML(p)).join('');
+    if (remaining > 0) {
+      html += '<div style="grid-column:1/-1; text-align:center; padding:18px 0;">' +
+        '<button type="button" class="btn-secondary" onclick="stenoApp._classesRenderLimit=(stenoApp._classesRenderLimit||48)+48; stenoApp.renderClasses();" style="padding:10px 24px; font-weight:800; border-radius:12px;">' +
+        'और कक्षाएं लोड करें (' + remaining + ' शेष) ↓' +
+        '</button>' +
+      '</div>';
+    }
+    grid.innerHTML = html;
   }
 
   // -------------------------------------------------------------------------

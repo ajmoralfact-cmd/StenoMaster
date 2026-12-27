@@ -21,16 +21,22 @@ _CATEGORIES_CACHE = {
 }
 _CATEGORY_DETAIL_CACHE = {}  # category_id -> {"timestamp": float, "cat_dict": dict, "raw_passages": list, "free_ids": set}
 _CATEGORY_DETAIL_CACHE_TTL = 60  # 60 seconds
+_PASSAGES_SUMMARY_CACHE = {"data": None, "free_ids": None, "timestamp": 0}
+_PASSAGES_SUMMARY_CACHE_TTL = 60  # 60 seconds
 _FREE_PASSAGE_IDS_CACHE = {"data": None, "timestamp": 0}
+_PG_CONN_LAST_USED = {}  # id(conn) -> monotonic/epoch timestamp of clean check/return
 
 _cached_categories = None
 _cached_categories_time = 0
 
 def invalidate_categories_cache():
-    global _CATEGORIES_CACHE, _CATEGORY_DETAIL_CACHE, _FREE_PASSAGE_IDS_CACHE, _cached_categories, _cached_categories_time
+    global _CATEGORIES_CACHE, _CATEGORY_DETAIL_CACHE, _PASSAGES_SUMMARY_CACHE, _FREE_PASSAGE_IDS_CACHE, _cached_categories, _cached_categories_time
     _CATEGORIES_CACHE["data"] = None
     _CATEGORIES_CACHE["timestamp"] = 0
     _CATEGORY_DETAIL_CACHE.clear()
+    _PASSAGES_SUMMARY_CACHE["data"] = None
+    _PASSAGES_SUMMARY_CACHE["free_ids"] = None
+    _PASSAGES_SUMMARY_CACHE["timestamp"] = 0
     _FREE_PASSAGE_IDS_CACHE["data"] = None
     _FREE_PASSAGE_IDS_CACHE["timestamp"] = 0
     _cached_categories = None
@@ -151,10 +157,12 @@ class PostgresConnWrapper:
         if self._from_pool and _pg_pool is not None:
             try:
                 self._conn.rollback()
+                _PG_CONN_LAST_USED[id(self._conn)] = time.time()
                 _pg_pool.putconn(self._conn)
                 return
             except Exception:
                 try:
+                    _PG_CONN_LAST_USED.pop(id(self._conn), None)
                     _pg_pool.putconn(self._conn, close=True)
                 except Exception:
                     pass
@@ -451,14 +459,17 @@ def get_db():
         for attempt in range(3):
             try:
                 conn = pool.getconn()
-                # Fast connection liveness check to discard stale/frozen sockets
+                # Fast connection liveness check: skip extra network SELECT 1 if used cleanly < 15s ago
                 is_dead = getattr(conn, 'closed', 1) != 0
                 if not is_dead:
-                    try:
-                        with conn.cursor() as cur:
-                            cur.execute("/* ping */ SELECT 1")
-                    except Exception:
-                        is_dead = True
+                    last_ok = _PG_CONN_LAST_USED.get(id(conn), 0)
+                    if (time.time() - last_ok) > 15:
+                        try:
+                            with conn.cursor() as cur:
+                                cur.execute("/* ping */ SELECT 1")
+                            _PG_CONN_LAST_USED[id(conn)] = time.time()
+                        except Exception:
+                            is_dead = True
                 
                 if is_dead:
                     try:
@@ -1961,6 +1972,150 @@ def get_passages(
     include_official_text: bool = False,
     summary: bool = False
 ) -> List[Dict[str, Any]]:
+    global _PASSAGES_SUMMARY_CACHE
+    now_ts = time.time()
+
+    # Fast cached path for summary=True (avoids transferring ~5MB of official_text and 4 correlated subqueries/row)
+    if summary and not include_official_text:
+        if (
+            _PASSAGES_SUMMARY_CACHE.get("data") is not None
+            and (now_ts - _PASSAGES_SUMMARY_CACHE.get("timestamp", 0)) < _PASSAGES_SUMMARY_CACHE_TTL
+        ):
+            base_rows = _PASSAGES_SUMMARY_CACHE["data"]
+            free_ids = _PASSAGES_SUMMARY_CACHE["free_ids"]
+        else:
+            conn = get_db()
+            base_query = """
+                SELECT p.id, p.title, p.category_id, c.parent_id as category_parent_id,
+                       p.language, p.difficulty, p.target_wpm, p.duration_seconds, p.audio_url,
+                       p.tags, p.status, p.is_premium, p.typing_system,
+                       CASE WHEN p.official_text IS NULL OR TRIM(p.official_text) = '' THEN 0
+                            ELSE LENGTH(TRIM(p.official_text)) - LENGTH(REPLACE(TRIM(p.official_text), ' ', '')) + 1
+                       END as raw_word_count,
+                       c.name as category_name, c.slug as category_slug
+                FROM passages p
+                JOIN categories c ON p.category_id = c.id
+                WHERE p.status = 'published'
+                ORDER BY p.id ASC
+            """
+            c = safe_execute_passage_query(conn, base_query, [])
+            fetched_rows = c.fetchall()
+            c.execute("SELECT id FROM passages WHERE status = 'published' ORDER BY id ASC LIMIT 2")
+            free_ids = {r["id"] for r in c.fetchall()}
+            conn.close()
+
+            base_rows = []
+            for r in fetched_rows:
+                item = dict(r)
+                cat_id = item.get('category_id')
+                target_wpm = item.get('target_wpm') or 80
+                dur_sec = item.get('duration_seconds') or 300
+                raw_cnt = int(item.get('raw_word_count') or 0) or max(1, int(round(target_wpm * dur_sec / 60)))
+                word_count = resolve_canonical_word_count(cat_id, item.get('title'), raw_cnt)
+                is_free_tier = (item['id'] in free_ids) or (not bool(item.get('is_premium')))
+                base_rows.append({
+                    'id': item['id'],
+                    'title': item['title'],
+                    'category_id': cat_id,
+                    'category_parent_id': item.get('category_parent_id'),
+                    'category_name': item.get('category_name') or '',
+                    'category_slug': item.get('category_slug') or '',
+                    'language': item['language'],
+                    'difficulty': item['difficulty'],
+                    'duration_seconds': dur_sec,
+                    'target_wpm': target_wpm,
+                    'word_count': word_count,
+                    'audio_url': item.get('audio_url') or '',
+                    'tags': item.get('tags') or '',
+                    'is_premium': bool(item.get('is_premium')),
+                    'typing_system': item.get('typing_system') or 'dual',
+                    'is_free_tier': is_free_tier,
+                })
+            _PASSAGES_SUMMARY_CACHE["data"] = base_rows
+            _PASSAGES_SUMMARY_CACHE["free_ids"] = free_ids
+            _PASSAGES_SUMMARY_CACHE["timestamp"] = now_ts
+
+        # Filter in memory (sub-millisecond)
+        filtered = base_rows
+        if language and language != 'all':
+            lang_l = language.lower()
+            filtered = [p for p in filtered if (p.get('language') or '').lower() == lang_l]
+        if difficulty and difficulty != 'all':
+            diff_l = difficulty.lower()
+            filtered = [p for p in filtered if (p.get('difficulty') or '').lower() == diff_l]
+        if category_id:
+            cid_i = int(category_id)
+            filtered = [p for p in filtered if p.get('category_id') == cid_i or p.get('category_parent_id') == cid_i]
+        if search:
+            s_l = search.lower()
+            filtered = [p for p in filtered if s_l in (p.get('title') or '').lower() or s_l in (p.get('tags') or '').lower()]
+
+        user_has_pro = False
+        unlocked_category_ids = set()
+        bookmarked_ids = set()
+        attempts_map = {}
+
+        if user_id:
+            conn_u = get_db()
+            cu = conn_u.cursor()
+            cu.execute("SELECT role, subscription_status, subscription_end, is_free_access FROM users WHERE id = ?", (user_id,))
+            u_row = cu.fetchone()
+            if u_row:
+                if u_row["role"] == "admin" or bool(u_row["is_free_access"]):
+                    user_has_pro = True
+                elif u_row["subscription_status"] == "active":
+                    if not u_row["subscription_end"] or not is_expired_datetime(u_row["subscription_end"]):
+                        user_has_pro = True
+            if not user_has_pro:
+                cu.execute("SELECT category_id, expires_at FROM user_unlocked_categories WHERE user_id = ?", (user_id,))
+                for ur in cu.fetchall():
+                    ur_dict = dict(ur)
+                    exp = ur_dict.get('expires_at')
+                    if not exp or not is_expired_datetime(exp):
+                        unlocked_category_ids.add(int(ur_dict['category_id']))
+            cu.execute("SELECT passage_id FROM bookmarks WHERE user_id = ?", (user_id,))
+            bookmarked_ids = {int(b["passage_id"]) for b in cu.fetchall() if b.get("passage_id") is not None}
+            cu.execute("""
+                SELECT passage_id, MAX(net_wpm) as best_wpm, MAX(accuracy) as best_accuracy
+                FROM practice_attempts
+                WHERE user_id = ?
+                GROUP BY passage_id
+            """, (user_id,))
+            for ar in cu.fetchall():
+                pid_k = ar.get("passage_id")
+                if pid_k is not None:
+                    attempts_map[int(pid_k)] = (ar.get("best_wpm"), ar.get("best_accuracy"))
+            conn_u.close()
+
+        result = []
+        for p in filtered:
+            pid_i = p['id']
+            is_cat_unlocked = user_has_pro or (p['category_id'] in unlocked_category_ids)
+            is_locked = not (is_cat_unlocked or p['is_free_tier'])
+            best_pair = attempts_map.get(pid_i, (None, None))
+            result.append({
+                'id': pid_i,
+                'title': p['title'],
+                'category_id': p['category_id'],
+                'category_name': p['category_name'],
+                'category_slug': p['category_slug'],
+                'language': p['language'],
+                'difficulty': p['difficulty'],
+                'duration_seconds': p['duration_seconds'],
+                'target_wpm': p['target_wpm'],
+                'word_count': p['word_count'],
+                'audio_url': p['audio_url'],
+                'tags': p['tags'],
+                'is_premium': p['is_premium'],
+                'typing_system': p['typing_system'],
+                'is_free_tier': p['is_free_tier'],
+                'is_locked': is_locked,
+                'is_bookmarked': pid_i in bookmarked_ids,
+                'best_wpm': best_pair[0],
+                'best_accuracy': best_pair[1]
+            })
+        return result
+
     conn = get_db()
     if summary:
         query = """

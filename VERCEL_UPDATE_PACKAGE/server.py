@@ -190,14 +190,20 @@ class StenoMasterHandler(http.server.SimpleHTTPRequestHandler):
         return token
 
     def _get_auth_user(self):
-        """Extracts Bearer token from header or query string and returns authenticated user."""
+        """Extracts Bearer token from header or query string and returns authenticated user (cached per request)."""
+        if getattr(self, '_auth_user_resolved', False):
+            return getattr(self, '_cached_auth_user', None)
+        self._auth_user_resolved = True
         token = self._get_auth_token()
         if not token:
+            self._cached_auth_user = None
             return None
         res = db.verify_session(token)
         if isinstance(res, dict) and res.get('_session_error') == 'concurrent_login':
             self._session_evicted_info = res
+            self._cached_auth_user = None
             return None
+        self._cached_auth_user = res
         return res
 
     def _send_auth_required(self):
@@ -265,8 +271,8 @@ class StenoMasterHandler(http.server.SimpleHTTPRequestHandler):
         parsed = urllib.parse.urlparse(self.path)
         path = parsed.path
         params = urllib.parse.parse_qs(parsed.query)
-        user = self._get_auth_user()
-        user_id = user['user_id'] if user else None
+        user = None
+        user_id = None
 
         # Serve uploaded audio files with Range support, local disk cache, and high-speed CDN redirect
         if path.startswith('/uploads/'):
@@ -492,7 +498,11 @@ class StenoMasterHandler(http.server.SimpleHTTPRequestHandler):
                 self.wfile.write(content)
                 return
 
-        # API Routes
+        # API Routes (resolve auth once per request after static routes)
+        if path.startswith('/api/') and path != '/api/auth/session-status':
+            user = self._get_auth_user()
+            user_id = user['user_id'] if user else None
+
         if path == '/api/auth/session-status':
             token = self._get_auth_token()
             if not token:
@@ -552,7 +562,10 @@ class StenoMasterHandler(http.server.SimpleHTTPRequestHandler):
                 self._send_json(400, {"error": "Category ID is required"})
                 return
             data = db.get_passages_by_category(cat_id, user_id)
-            cache_ctrl = 'no-cache, no-store, must-revalidate'
+            if not user_id:
+                cache_ctrl = 'public, max-age=60, s-maxage=300, stale-while-revalidate=600'
+            else:
+                cache_ctrl = 'private, no-cache, no-store, must-revalidate'
             self._send_json(200, data, cache_control=cache_ctrl)
             return
 
@@ -609,7 +622,10 @@ class StenoMasterHandler(http.server.SimpleHTTPRequestHandler):
                 summary=True  # Ultra-lightweight summary payload (10x faster homepage)
             )
             # Vercel Edge CDN Caching: private for logged-in users, public for guests
-            cache_ctrl = 'no-cache, no-store, must-revalidate'
+            if not user_id:
+                cache_ctrl = 'public, max-age=60, s-maxage=300, stale-while-revalidate=600'
+            else:
+                cache_ctrl = 'private, no-cache, no-store, must-revalidate'
             self._send_json(200, {"passages": passages}, cache_control=cache_ctrl)
             return
 
