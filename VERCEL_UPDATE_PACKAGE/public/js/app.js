@@ -7503,6 +7503,10 @@ ${link}`;
           subWrap.classList.add('is-hidden-dir');
           subWrap.style.display = 'none';
           subWrap.innerHTML = '';
+          if (pdfWrap) {
+            pdfWrap.style.display = 'none';
+            pdfWrap.innerHTML = '';
+          }
           if (listEl) {
             listEl.classList.remove('is-hidden-dir');
             listEl.style.removeProperty('display');
@@ -7628,7 +7632,7 @@ ${link}`;
                 </div>
 
                 <div class="vol-feature-strip">
-                  <span>🎙️ ${isEn ? 'Audio + Shorthand Outlines' : 'ऑडियो + स्टेनो आउटलाइन्स'}</span>
+                  <span>📄 ${isEn ? `Steno PDF Outlines (Vol ${vPad})` : `स्टेनो PDF आउटलाइन्स (Vol ${vPad})`}</span>
                   <span style="color:#10b981; font-weight:800;">✓ Ready</span>
                 </div>
 
@@ -7696,8 +7700,8 @@ ${link}`;
     }
     if (subEl) {
       subEl.textContent = isEn 
-        ? 'Total 24 Volumes • 528 Dictations • 80 & 100 WPM • English Shorthand Outlines'
-        : 'कुल 24 वॉल्यूम • 528 डिक्टेशन्स • 80 एवं 100 WPM • इंग्लिश स्टेनो आउटलाइन्स सहित';
+        ? 'Total 24 Volumes • 528 Dictations • 80 & 100 WPM • Shorthand Outlines PDFs Included'
+        : 'कुल 24 वॉल्यूम • 528 डिक्टेशन्स • 80 एवं 100 WPM • स्टेनो आउटलाइन्स PDF सहित';
     }
 
     const backBtn = document.querySelector('#view-category-detail .back-btn');
@@ -7705,6 +7709,45 @@ ${link}`;
       backBtn.onclick = () => this.goBack();
       backBtn.innerHTML = isEn ? '← Back' : '← वापस';
     }
+  }
+
+  renderKcVolumePdfBanner(pdfWrap, volNum, isEn) {
+    if (!pdfWrap) return;
+    const vNum = parseInt(volNum, 10);
+    if (!vNum || vNum < 1 || vNum > 24) {
+      pdfWrap.style.display = 'none';
+      pdfWrap.innerHTML = '';
+      return;
+    }
+    const vPad = String(vNum).padStart(2, '0');
+    const startTx = (vNum - 1) * 22 + 1;
+    const endTx = vNum * 22;
+    const pdfFile = `Kailash_Chandra_Vol_${vPad}_Outlines.pdf`;
+    const isLocal = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+    const pdfHref = isLocal
+      ? `/uploads/kailash_chandra/outlines/${pdfFile}`
+      : `https://github.com/ajmoralfact-cmd/StenoMaster/releases/download/kc-notes-v1/${pdfFile}`;
+
+    pdfWrap.style.display = 'block';
+    pdfWrap.innerHTML = `
+      <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; padding:14px 18px; border-radius:14px; background:linear-gradient(135deg, rgba(37,99,235,0.08), rgba(16,185,129,0.08)); border:1.5px solid rgba(37,99,235,0.22); box-shadow:0 4px 14px rgba(15,23,42,0.04);">
+        <div style="display:flex; align-items:center; gap:12px; min-width:220px;">
+          <div style="width:42px; height:42px; border-radius:11px; background:#2563eb; color:#fff; display:flex; align-items:center; justify-content:center; font-size:1.25rem; flex-shrink:0;">📘</div>
+          <div>
+            <div style="font-size:0.95rem; font-weight:800; color:var(--text-main);">
+              ${isEn ? `Volume ${vPad} Shorthand Outlines PDF` : `वॉल्यूम ${vPad} शॉर्टहैंड आउटलाइन्स PDF`}
+            </div>
+            <div style="font-size:0.78rem; color:var(--text-muted); margin-top:2px;">
+              ${isEn ? `Transcriptions ${startTx}–${endTx} (22 Classes) • Fast CDN Download` : `प्रतिलेखन ${startTx}–${endTx} (22 कक्षाएं) • हाई-स्पीड CDN डाउनलोड`}
+            </div>
+          </div>
+        </div>
+        <a href="${pdfHref}" target="_blank" rel="noopener" download="${pdfFile}" style="display:inline-flex; align-items:center; gap:8px; padding:9px 18px; border-radius:10px; background:linear-gradient(135deg, #2563eb, #1d4ed8); color:#fff; font-size:0.84rem; font-weight:800; text-decoration:none; box-shadow:0 4px 10px rgba(37,99,235,0.25); white-space:nowrap;">
+          <span>⬇</span>
+          <span>${isEn ? `Download Vol ${vPad} PDF` : `Vol ${vPad} PDF डाउनलोड करें`}</span>
+        </a>
+      </div>
+    `;
   }
 
   openKcVolume(subCatId, volNum) {
@@ -7737,8 +7780,8 @@ ${link}`;
     }
     if (subEl) {
       subEl.textContent = isEn 
-        ? `Transcriptions ${startTx} to ${endTx} • ${wpm} WPM • Original Audio`
-        : `प्रतिलेखन संख्या ${startTx} से ${endTx} • ${wpm} WPM • आधिकारिक ऑडियो`;
+        ? `Transcriptions ${startTx} to ${endTx} • ${wpm} WPM • Original Audio + Outlines PDF`
+        : `प्रतिलेखन संख्या ${startTx} से ${endTx} • ${wpm} WPM • ऑडियो एवं आउटलाइन्स PDF`;
     }
 
     if (backBtn) {
@@ -7746,10 +7789,7 @@ ${link}`;
       backBtn.innerHTML = isEn ? '← Back to 24 Volumes' : '← सभी 24 वॉल्यूम';
     }
 
-    if (pdfWrap) {
-      pdfWrap.style.display = 'none';
-      pdfWrap.innerHTML = '';
-    }
+    this.renderKcVolumePdfBanner(pdfWrap, volNum, isEn);
 
     const filtered = (this.currentCategoryPassages || []).filter(p => Number(p.category_id) === Number(subCatId));
     this.renderCategoryPassagesList(filtered.length > 0 ? filtered : this.currentCategoryPassages);
@@ -7770,13 +7810,11 @@ ${link}`;
     }
     const isEn = true; // Kailash Chandra is an English shorthand course, always pure English
     const pdfWrap = document.getElementById('volumePdfBannerWrap');
-    if (pdfWrap) {
-      pdfWrap.style.display = 'none';
-      pdfWrap.innerHTML = '';
-    }
     if (subCatId === 'all') {
+      this.renderKcVolumePdfBanner(pdfWrap, 0, isEn);
       this.renderCategoryPassagesList(this.currentCategoryPassages);
     } else {
+      this.renderKcVolumePdfBanner(pdfWrap, volNum, isEn);
       const filtered = (this.currentCategoryPassages || []).filter(p => Number(p.category_id) === Number(subCatId));
       this.renderCategoryPassagesList(filtered);
     }

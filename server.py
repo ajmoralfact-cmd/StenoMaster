@@ -294,20 +294,7 @@ class StenoMasterHandler(http.server.SimpleHTTPRequestHandler):
                 self._serve_audio_file(file_path)
                 return
 
-            # 2. Check persistent database (Supabase / SQLite) for uploaded & AI-generated files FIRST
-            file_rec = db.get_uploaded_file(filename)
-            if file_rec:
-                try:
-                    os.makedirs(os.path.dirname(file_path), exist_ok=True)
-                    with open(file_path, 'wb') as f:
-                        f.write(file_rec[1])
-                    self._serve_audio_file(file_path)
-                    return
-                except Exception:
-                    self._serve_in_memory_file(filename, file_rec[0], file_rec[1])
-                    return
-
-            # 3. High-speed global CDN redirect ONLY for official pre-recorded catalog class audios
+            # 2. High-speed global CDN redirects BEFORE Supabase DB lookup so catalog media/PDFs put ZERO load on Supabase
             is_official_catalog_audio = (
                 filename.startswith('audio_rk1_class_') or
                 filename.startswith('audio_rk2_class_') or
@@ -325,7 +312,7 @@ class StenoMasterHandler(http.server.SimpleHTTPRequestHandler):
                 self.end_headers()
                 return
 
-            # 3a. High-speed global CDN redirect for Kailash Chandra audio dictations
+            # 2a. High-speed global CDN redirect for Kailash Chandra audio dictations
             if filename.startswith('audio_kc_'):
                 cdn_url = f"https://github.com/ajmoralfact-cmd/StenoMaster/releases/download/kc-audio-v1/{filename}"
                 self.send_response(302)
@@ -335,17 +322,17 @@ class StenoMasterHandler(http.server.SimpleHTTPRequestHandler):
                 self.end_headers()
                 return
 
-            # 3b. High-speed global CDN redirect for individual Kailash Chandra Outlines
-            if filename.startswith('outline_kc_'):
+            # 2b. High-speed global CDN redirect for Kailash Chandra Outlines & 24 Split Volume PDFs (Zero Supabase load)
+            if filename.startswith('outline_kc_') or (filename.startswith('Kailash_Chandra_Vol_') and filename.endswith('.pdf')):
                 cdn_url = f"https://github.com/ajmoralfact-cmd/StenoMaster/releases/download/kc-notes-v1/{filename}"
                 self.send_response(302)
                 self.send_header('Location', cdn_url)
                 self.send_header('Access-Control-Allow-Origin', '*')
-                self.send_header('Cache-Control', 'public, max-age=604800, immutable')
+                self.send_header('Cache-Control', 'public, max-age=31536000, immutable')
                 self.end_headers()
                 return
 
-            # 3b. High-speed global CDN redirect for shorthand notes images
+            # 2c. High-speed global CDN redirect for Anand Patrika shorthand notes images
             rel_subpath = path[len('/uploads/'):].strip('/')
             clean_subpath = urllib.parse.unquote(rel_subpath)
             if 'anand_patrika_ank_01' in clean_subpath or clean_subpath.startswith('page_'):
@@ -369,6 +356,19 @@ class StenoMasterHandler(http.server.SimpleHTTPRequestHandler):
                 self.send_header('Cache-Control', 'public, max-age=604800, immutable')
                 self.end_headers()
                 return
+
+            # 3. Check persistent database (Supabase / SQLite) ONLY for dynamic/user/admin uploaded files
+            file_rec = db.get_uploaded_file(filename)
+            if file_rec:
+                try:
+                    os.makedirs(os.path.dirname(file_path), exist_ok=True)
+                    with open(file_path, 'wb') as f:
+                        f.write(file_rec[1])
+                    self._serve_audio_file(file_path)
+                    return
+                except Exception:
+                    self._serve_in_memory_file(filename, file_rec[0], file_rec[1])
+                    return
 
             self.send_error(404, "File not found")
             return
