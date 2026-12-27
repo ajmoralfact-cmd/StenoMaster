@@ -94,21 +94,32 @@
     var isEn = config.uiLang === 'en' || lang === 'english';
 
     try {
-      var res = await fetch('/api/passages?language=' + encodeURIComponent(lang), { cache: 'no-store' });
+      var apiUrl = (lang === 'all') ? '/api/passages' : ('/api/passages?language=' + encodeURIComponent(lang));
+      var res = await fetch(apiUrl);
       var data = await res.json();
       var all = (data && data.passages) || [];
 
+      var catSet = Array.isArray(config.categoryIds) ? config.categoryIds.map(Number) : null;
       var filtered = all.filter(function (p) {
         if (String(p.status || 'published') !== 'published') return false;
         if (config.targetWpm && Number(p.target_wpm) !== Number(config.targetWpm)) return false;
+        if (catSet && catSet.indexOf(Number(p.category_id)) === -1) return false;
         if (config.categoryId && Number(p.category_id) !== Number(config.categoryId)) return false;
         if (config.categoryIdMin && Number(p.category_id) < Number(config.categoryIdMin)) return false;
         if (config.categoryIdMax && Number(p.category_id) > Number(config.categoryIdMax)) return false;
         return true;
       });
 
-      // Sort free demos first, then by id ascending
+      var prefList = Array.isArray(config.preferredIds) ? config.preferredIds.map(Number) : [];
+      // Sort preferred IDs first, then free demos, then by id ascending
       filtered.sort(function (a, b) {
+        var pa = prefList.indexOf(Number(a.id));
+        var pb = prefList.indexOf(Number(b.id));
+        if (pa !== -1 || pb !== -1) {
+          if (pa === -1) return 1;
+          if (pb === -1) return -1;
+          return pa - pb;
+        }
         var af = Number(a.is_premium || 0);
         var bf = Number(b.is_premium || 0);
         if (af !== bf) return af - bf;

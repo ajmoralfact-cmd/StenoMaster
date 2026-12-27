@@ -30,6 +30,10 @@ PRIORITY_MAP = {
     "/english-steno-80-100-wpm-test": ("weekly", "0.95"),
     "/ramdhari-gupta-khand-1-dictation": ("weekly", "0.95"),
     "/ramdhari-gupta-khand-2-dictation": ("weekly", "0.95"),
+    "/ssc-stenographer-skill-test": ("weekly", "0.95"),
+    "/upsssc-stenographer-hindi-test": ("weekly", "0.95"),
+    "/allahabad-high-court-steno-dictation": ("weekly", "0.95"),
+    "/anand-patrika-hindi-steno-dictation": ("weekly", "0.95"),
     "/krutidev-to-mangal-converter": ("weekly", "0.95"),
     "/hindi-typing-speed-test": ("weekly", "0.95"),
     "/english-typing-speed-test": ("weekly", "0.95"),
@@ -52,8 +56,12 @@ ORDER_INDEX = {
     "/english-steno-practice": 11,
     "/kailash-chandra-shorthand-dictation": 12,
     "/english-steno-80-100-wpm-test": 13,
-    "/plans": 14,
-    "/blog": 15,
+    "/ssc-stenographer-skill-test": 14,
+    "/upsssc-stenographer-hindi-test": 15,
+    "/allahabad-high-court-steno-dictation": 16,
+    "/anand-patrika-hindi-steno-dictation": 17,
+    "/plans": 18,
+    "/blog": 19,
 }
 
 
