@@ -527,7 +527,14 @@ class StenoMasterHandler(http.server.SimpleHTTPRequestHandler):
                     "superseded_at": st.get("superseded_at")
                 })
             elif st.get("status") == "active":
-                self._send_json(200, {"status": "active", "ip": st.get("ip_address"), "device": st.get("device_name")})
+                self._send_json(200, {
+                    "status": "active",
+                    "ip": st.get("ip_address"),
+                    "device": st.get("device_name"),
+                    "subscription_status": st.get("subscription_status", "free"),
+                    "subscription_plan": st.get("subscription_plan", ""),
+                    "unlocked_cats_count": st.get("unlocked_cats_count", 0)
+                })
             else:
                 self._send_json(401, {"status": "invalid", "error": "Session expired or invalid"})
             return
