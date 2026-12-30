@@ -1051,7 +1051,7 @@ class StenoApp {
   async ensureTranslations() {
     if (window.STENO_UI_TRANSLATIONS) return window.STENO_UI_TRANSLATIONS;
     if (this._translationsPromise) return this._translationsPromise;
-    this._translationsPromise = this.loadScript('/js/i18n_translations.min.js?v=2.1')
+    this._translationsPromise = this.loadScript('/js/i18n_translations.min.js?v=2.2')
       .catch(e => {
         console.warn('Failed to load i18n translations:', e);
       });
@@ -1103,6 +1103,8 @@ class StenoApp {
 
     // Update all language toggle buttons (header/nav/etc)
     document.querySelectorAll('.lang-toggle-btn').forEach(btn => {
+      btn.classList.add('notranslate');
+      btn.setAttribute('translate', 'no');
       btn.textContent = isEn ? '🌐 हिंदी' : '🌐 EN';
       btn.title = isEn ? 'Switch to Hindi Interface' : 'Switch to Pure English Interface';
       btn.setAttribute('aria-label', btn.title);
@@ -1167,7 +1169,7 @@ class StenoApp {
       const fFree = document.getElementById('catFilterFree');
       if (fFree) fFree.textContent = isEn ? '🎁 Free Demo' : '🎁 फ्री डेमो';
     }
-    if (this.activeView === 'categories' && this.categories && this.categories.length) {
+    if ((this.activeView === 'categories' || this.activeView === 'classes' || this.activeView === 'home') && this.categories && this.categories.length) {
       this.renderCategories();
     }
     const catCheckoutModal = document.getElementById('categoryCheckoutModal');
@@ -1349,51 +1351,58 @@ class StenoApp {
       [/(\d+)\s*वर्ष\s*\((\d+)\s*दिन\)/g, '$1 Year ($2 Days)'],
       [/1\s*माह\s*प्लान/g, '1 Month Plan'],
       [/(\d+)\s*माह\s*प्लान/g, '$1 Months Plan'],
-      [/\/?\s*1\s*माह/g, (s) => s.startsWith('/') ? '/ 1 Month' : '1 Month'],
-      [/\/?\s*(\d+)\s*माह/g, (s, n) => (s.startsWith('/') ? '/ ' : '') + n + (Number(n) === 1 ? ' Month' : ' Months')],
-      [/\/?\s*1\s*वर्ष/g, (s) => s.startsWith('/') ? '/ 1 Year' : '1 Year'],
-      [/\/?\s*(\d+)\s*वर्ष/g, (s, n) => (s.startsWith('/') ? '/ ' : '') + n + ' Years'],
+      [/\/?\s*1\s*माह(?![\u0900-\u097F])/g, (s) => s.startsWith('/') ? '/ 1 Month' : '1 Month'],
+      [/\/?\s*(\d+)\s*माह(?![\u0900-\u097F])/g, (s, n) => (s.startsWith('/') ? '/ ' : '') + n + (Number(n) === 1 ? ' Month' : ' Months')],
+      [/\/?\s*1\s*वर्ष(?![\u0900-\u097F])/g, (s) => s.startsWith('/') ? '/ 1 Year' : '1 Year'],
+      [/\/?\s*(\d+)\s*वर्ष(?![\u0900-\u097F])/g, (s, n) => (s.startsWith('/') ? '/ ' : '') + n + ' Years'],
       [/₹([\d,]+)\/माह\s*से\s*शुरू/g, 'From ₹$1/mo'],
       [/₹([\d,]+)\/माह\s*से/g, 'From ₹$1/mo'],
-      [/₹([\d,]+)\/माह/g, '₹$1/mo'],
+      [/₹([\d,]+)\/माह(?![\u0900-\u097F])/g, '₹$1/mo'],
       [/₹([\d,]+)\s*में\s*खरीदें/g, 'Buy for ₹$1'],
       [/मात्र\s*₹([\d,]+)\/माह/g, 'Only ₹$1/mo'],
       [/₹([\d,]+)\s*(?:की\s*)?बचत/g, 'Save ₹$1'],
       [/(\d+)%\s*(?:की\s*भारी\s*|सबसे\s*बड़ी\s*|फ्लैट\s*)?छूट/g, '$1% OFF'],
       [/(\d+)\s*🪙\s*से\s*अनलॉक/g, 'Unlock with $1 🪙'],
       [/मूल्य:\s*₹(\d+)\s*=\s*(\d+)\s*कॉइन्स/g, 'Value: ₹$1 = $2 Coins'],
-      [/(\d+)\s*डिक्टेशन्स/g, '$1 Dictations'],
+      [/(\d+)\s*डिक्टेशन्स(?![\u0900-\u097F])/g, '$1 Dictations'],
       [/सिंगल\s*वॉल्यूम/g, 'Single Volume'],
-      [/(\d+)\s*कुल\s*टेस्ट/g, '$1 Total Tests'],
-      [/(\d+)\s*फ्री\s*डेमो\s*टेस्ट/g, '$1 Free Demo Tests'],
-      [/(\d+)\s*फ्री\s*डेमो/g, '$1 Free Demos'],
-      [/(\d+)\s*कक्षाएं/g, '$1 Classes'],
+      [/(\d+)\s*वॉल्यूम(?![\u0900-\u097F])/g, '$1 Volumes'],
+      [/(\d+)\s*कुल\s*टेस्ट(?![\u0900-\u097F])/g, '$1 Total Tests'],
+      [/(\d+)\s*फ्री\s*डेमो\s*टेस्ट(?![\u0900-\u097F])/g, '$1 Free Demo Tests'],
+      [/(\d+)\s*फ्री\s*डेमो\s*अनलॉक्ड/g, '$1 Free Demos Unlocked'],
+      [/(\d+)\s*फ्री\s*डेमो(?![\u0900-\u097F])/g, '$1 Free Demos'],
+      [/(\d+)\s*कक्षाएं(?![\u0900-\u097F])/g, '$1 Classes'],
       [/(\d+)\s*टेस्ट\s*पूर्ण/g, '$1 Tests Completed'],
       [/(\d+)\s*दिन\s*शेष/g, '$1 Days Left'],
-      [/(\d+)\s*दिन/g, '$1 Days'],
-      [/(\d+)\s*मिनट/g, '$1 Mins'],
-      [/(\d+)\s*सेकंड/g, '$1 Secs'],
+      [/(\d+)\s*दिन(?![\u0900-\u097F])/g, '$1 Days'],
+      [/(\d+)\s*मिनट(?![\u0900-\u097F])/g, '$1 Mins'],
+      [/(\d+)\s*सेकंड(?![\u0900-\u097F])/g, '$1 Secs'],
       [/(\d+[\d\-]*)\s*शब्द\s*प्रति\s*डिक्टेशन/g, '$1 words per dictation'],
-      [/(\d+[\d\-]*)\s*शब्द/g, '$1 words'],
+      [/(\d+[\d\-]*)\s*शब्द(?![\u0900-\u097F])/g, '$1 words'],
       [/(\d+)\s*WPM\s*हिंदी\s*(?:स्टेनो\s*)?टेस्ट/g, '$1 WPM Hindi Test'],
       [/(\d+)\s*\/\s*(\d+)\s*अनलॉक/g, '$1 / $2 Unlocked'],
       [/चेतावनी\s*स्ट्राइक:\s*(\d+)\s*\/\s*(\d+)/g, 'Warning Strike: $1 / $2'],
       [/अधिकतम\s*रिकॉर्ड:\s*(\d+)\s*दिन/g, 'Best Record: $1 Days'],
+      [/100%\s*सुरक्षित\s*UPI\s*व\s*QR\s*पेमेंट/g, '100% Secure UPI & QR Payment'],
+      [/UPI\s*व\s*QR\s*पेमेंट/g, 'UPI & QR Payment'],
       [/अनलॉक\s*करें/g, 'Unlock'],
       [/वैधता/g, 'Validity'],
       [/मासिक\s*\/\s*ऑल-इन-वन\s*प्लान/g, 'Monthly / All-in-One Plans'],
       [/कैटेगरी\s*अनुसार\s*प्लान/g, 'Category-wise Plan'],
+      [/प्रो\s*पास\s*प्लान्स/g, 'Pro Pass Plans'],
       [/लॉगआउट\s*करें/g, 'Logout'],
       [/लॉगिन\s*करें/g, 'Login'],
       [/रद्द\s*करें/g, 'Cancel'],
-      [/देखें/g, 'View'],
       [/सब\s*चुनें/g, 'Select All'],
       [/कॉपी\s*करें/g, 'Copy'],
+      [/हिंदी\s*डिक्टेशन\s*ऑनलाइन/g, 'Hindi Dictation Online'],
       [/हिंदी\s*डिक्टेशन/g, 'Hindi Dictation'],
       [/हिंदी\s*टेस्ट/g, 'Hindi Test'],
       [/ऑडियो\s*सहित/g, 'With Audio'],
       [/मानक\s*ऑडियो/g, 'Standard Audio'],
       [/तुरंत\s*AI\s*मूल्यांकन/g, 'Instant AI Evaluation'],
+      [/देखें(?![\u0900-\u097F])/g, 'View'],
+      [/ऑनलाइन(?![\u0900-\u097F])/g, 'Online'],
     ];
 
     for (const [rx, rep] of rules) {
@@ -1475,7 +1484,11 @@ class StenoApp {
         if (dict[core]) {
           const rep = isEn ? dict[core].en : dict[core].hi;
           if (rep && rep !== core) {
-            node.nodeValue = originalText.replace(trimmed, lead + rep);
+            const cleanRep = /^[\p{Extended_Pictographic}\u2600-\u27bf\ufe0f➔▶→←]/u.test(rep) && lead.trim().includes(rep.charAt(0))
+              ? rep.slice(1).trim()
+              : rep;
+            const outVal = /^[\p{Extended_Pictographic}\u2600-\u27bf\ufe0f➔▶→←]/u.test(rep) && !lead.trim().includes(rep.charAt(0)) ? rep : (lead + cleanRep);
+            node.nodeValue = originalText.replace(trimmed, outVal);
             continue;
           }
         }
@@ -1487,7 +1500,8 @@ class StenoApp {
         if (dict[core]) {
           const rep = isEn ? dict[core].en : dict[core].hi;
           if (rep && rep !== core) {
-            node.nodeValue = originalText.replace(trimmed, rep + ' ' + trail);
+            const outVal = /[➔▶→←]$/.test(rep) ? rep : (rep + ' ' + trail);
+            node.nodeValue = originalText.replace(trimmed, outVal);
             continue;
           }
         }
@@ -3504,12 +3518,12 @@ class StenoApp {
           <div class="sidebar-user-preview" style="background: rgba(37, 99, 235, 0.05); border: 1px dashed rgba(37, 99, 235, 0.25); border-radius: 12px; padding: 10px 12px;">
             <div class="sidebar-avatar" style="background: #2563eb; color: #fff;">👤</div>
             <div class="sidebar-user-details">
-              <div class="sidebar-user-name" style="font-size:0.92rem;">अतिथि पाठक (Guest)</div>
-              <div class="sidebar-user-role" style="color:#2563eb; font-weight:600;">2 फ्री कक्षाएं उपलब्ध</div>
+              <div class="sidebar-user-name" style="font-size:0.92rem;">${isEn ? 'Guest User' : 'अतिथि पाठक (Guest)'}</div>
+              <div class="sidebar-user-role" style="color:#2563eb; font-weight:600;">${isEn ? '2 Free Classes Available' : '2 फ्री कक्षाएं उपलब्ध'}</div>
             </div>
           </div>
           <button class="nav-item" style="background: linear-gradient(135deg, #1e40af 0%, #2563eb 100%); color: #fff; border-radius: 12px; margin-top: 8px; justify-content: center; font-weight: 700; box-shadow: 0 4px 12px rgba(37,99,235,0.25);" onclick="stenoApp.closeSidebar(); stenoApp.openModal('loginModal');">
-            <span>👤 लॉगिन / साइन-अप करें →</span>
+            <span>👤 ${isEn ? 'Login / Sign Up →' : 'लॉगिन / साइन-अप करें →'}</span>
           </button>
         `;
       }
@@ -7664,7 +7678,7 @@ ${link}`;
           ? `<span class="badge badge-success" style="font-size:0.78rem; padding:5px 12px; font-weight:800;">${isEn ? '🟢 FULLY UNLOCKED' : '🟢 पूर्ण अनलॉक्ड'}</span>`
           : `<div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
               <span class="badge" style="background:#ecfdf5; color:#065f46; font-weight:800; font-size:0.8rem; padding:6px 12px; border-radius:8px; border:1px solid #a7f3d0;">
-                🎁 2 फ्री डेमो अनलॉक्ड
+                🎁 ${isEn ? '2 Free Demos Unlocked' : '2 फ्री डेमो अनलॉक्ड'}
               </span>
               <button type="button" class="btn-primary" onclick="stenoApp.openMultiCategoryCheckout(${cat.id})" style="font-size:0.82rem; padding:7px 16px; font-weight:800; background:linear-gradient(135deg, #10b981, #059669); border:none; border-radius:10px; box-shadow:0 3px 10px rgba(16,185,129,0.3); cursor:pointer;">
                 ⚡ ${isEn ? ('Unlock All (' + totalCls + ' Classes) from ₹' + cPrice + '/mo ➔') : ('सभी ' + totalCls + ' कक्षाएं ₹' + cPrice + '/माह से अनलॉक करें ➔')}
@@ -8176,7 +8190,7 @@ ${link}`;
             <div class="modern-meta-list">
               <div class="modern-meta-item">
                 <span class="modern-dot dot-topic"></span>
-                <span>Topic: <strong class="modern-topic-name" title="${this.escapeHtml(topicText)}">${this.escapeHtml(topicText)}</strong></span>
+                <span>Topic: <strong class="modern-topic-name notranslate" translate="no" lang="hi" title="${this.escapeHtml(topicText)}">${this.escapeHtml(topicText)}</strong></span>
               </div>
               <div class="modern-meta-item">
                 <span class="modern-dot dot-words"></span>
