@@ -1051,7 +1051,7 @@ class StenoApp {
   async ensureTranslations() {
     if (window.STENO_UI_TRANSLATIONS) return window.STENO_UI_TRANSLATIONS;
     if (this._translationsPromise) return this._translationsPromise;
-    this._translationsPromise = this.loadScript('/js/i18n_translations.min.js?v=2.4')
+    this._translationsPromise = this.loadScript('/js/i18n_translations.min.js?v=2.5')
       .catch(e => {
         console.warn('Failed to load i18n translations:', e);
       });
@@ -6346,9 +6346,11 @@ class StenoApp {
       const modalCoinsEl = document.getElementById('modalRedeemAvailableCoins');
       if (modalCoinsEl) modalCoinsEl.textContent = `${goldCoins} 🪙`;
 
-      // Subscription view live coins banner
+      // Subscription view live coins banner (show only if coins > 0)
       const subCoinsEl = document.getElementById('subAvailableCoins');
       if (subCoinsEl) subCoinsEl.textContent = goldCoins;
+      const subCoinsBanner = document.getElementById('subGoldCoinsBanner');
+      if (subCoinsBanner) subCoinsBanner.style.display = Number(goldCoins) > 0 ? 'flex' : 'none';
 
       // Today's shares quota
       const goldHistory = (walletRes && walletRes.gold_history) || [];
@@ -8552,8 +8554,7 @@ ${link}`;
           }
         });
       } else {
-        this.showToast(`ऑनलाइन पेमेंट गेटवे अनुपलब्ध है। कृपया नीचे दिए गए QR कोड से ₹${data.totalAmount} का भुगतान करें।`, 'info');
-        document.getElementById('qrAccordionSection')?.scrollIntoView({ behavior: 'smooth' });
+        this.openUpiCheckoutModal('category');
       }
     } catch (err) {
       this.showToast(`त्रुटि: ${err.message}`, 'danger');
@@ -9232,6 +9233,8 @@ ${link}`;
         this.currentGoldCoins = walletRes.gold_coins;
         const subCoinsEl = document.getElementById('subAvailableCoins');
         if (subCoinsEl) subCoinsEl.textContent = walletRes.gold_coins;
+        const subCoinsBanner = document.getElementById('subGoldCoinsBanner');
+        if (subCoinsBanner) subCoinsBanner.style.display = Number(walletRes.gold_coins) > 0 ? 'flex' : 'none';
         const modalCoinsEl = document.getElementById('modalRedeemAvailableCoins');
         if (modalCoinsEl) modalCoinsEl.textContent = `${walletRes.gold_coins} 🪙`;
       }

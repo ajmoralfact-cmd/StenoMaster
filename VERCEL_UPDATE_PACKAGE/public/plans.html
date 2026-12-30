@@ -200,23 +200,10 @@
         </nav>
         <div class="clean-sub-container">
 
-          <!-- Top Hero Banner (User Uploaded 3rd Image Poster) -->
-          <div class="plans-top-hero-banner">
-            <picture style="display:contents;"><source srcset="/assets/banners/plans_hero_banner.webp" type="image/webp"><img src="/assets/banners/plans_hero_banner.jpg" alt="Stenomaster Selection in SSC, High Court, UPSSSC" width="1024" height="275" loading="eager" fetchpriority="high" decoding="async"></picture>
-          </div>
-
-          <!-- Header with Title & Subtitle -->
-          <div style="text-align:center; margin-bottom:14px;">
-            <h1 class="section-title" style="font-size:1.6rem; font-weight:900; margin-bottom:4px;">👑 StenoMaster Pro सदस्यता प्लान्स</h1>
-            <p class="section-subtitle" style="font-size:0.90rem; color:#64748b; margin:0 auto 12px auto; max-width:650px;">अपनी परीक्षा (SSC, UPSSSC, High Court) अनुसार प्लान चुनें और सभी 822+ डिक्टेशन तुरंत अनलॉक करें</p>
-            
-            <!-- Trust Bar (Stenoshala Style) -->
-            <div class="plans-trust-pills">
-              <span class="trust-pill-item"><span class="check-circle">✓</span> 822+ संपूर्ण हिंदी व इंग्लिश डिक्टेशन्स</span>
-              <span class="trust-pill-item"><span class="check-circle">✓</span> AI-सक्षम पूर्ण व अर्ध त्रुटि मूल्यांकन</span>
-              <span class="trust-pill-item"><span class="check-circle">✓</span> 60 से 160 WPM गति नियंत्रण</span>
-              <span class="trust-pill-item"><span class="check-circle">✓</span> मंगल (Inscript/GAIL/CBI) व कृतिदेव 010</span>
-            </div>
+          <!-- Header with Compact Title & Subtitle -->
+          <div style="text-align:center; margin-bottom:12px;">
+            <h1 class="section-title" style="font-size:1.45rem; font-weight:900; margin-bottom:4px;">👑 StenoMaster Pro सदस्यता प्लान्स</h1>
+            <p class="section-subtitle" style="font-size:0.86rem; color:#64748b; margin:0 auto; max-width:620px;">अपनी परीक्षा (SSC, UPSSSC, High Court) अनुसार प्लान चुनें और सभी 822+ डिक्टेशन तुरंत अनलॉक करें</p>
           </div>
 
           <!-- Active Plan Status Bar -->
@@ -246,17 +233,16 @@
             </button>
           </div>
 
-          <!-- Gold Coins Course Redemption Banner -->
-          <div id="subGoldCoinsBanner" style="margin-bottom:16px; display:flex; justify-content:space-between; align-items:center; background:linear-gradient(135deg, rgba(245,158,11,0.12) 0%, rgba(251,191,36,0.22) 100%); border:1.5px solid rgba(245,158,11,0.45); border-radius:14px; padding:12px 16px; flex-wrap:wrap; gap:10px;">
+          <!-- Gold Coins Course Redemption Banner (shown only when coins > 0) -->
+          <div id="subGoldCoinsBanner" style="margin-bottom:14px; display:none; justify-content:space-between; align-items:center; background:linear-gradient(135deg, rgba(245,158,11,0.12) 0%, rgba(251,191,36,0.22) 100%); border:1.5px solid rgba(245,158,11,0.45); border-radius:12px; padding:10px 14px; flex-wrap:wrap; gap:10px;">
             <div style="display:flex; align-items:center; gap:10px;">
-              <span style="font-size:1.8rem;">🪙</span>
+              <span style="font-size:1.5rem;">🪙</span>
               <div>
-                <div style="font-weight:800; font-size:0.95rem; color:#b45309;">आपके पास <span id="subAvailableCoins">0</span> गोल्ड कॉइन्स हैं! (1 कॉइन = ₹1 छूट)</div>
-                <div style="font-size:0.78rem; color:var(--text-secondary);">आप अपने अर्जित कॉइन्स से किसी भी प्रो प्लान को 100% मुफ़्त (0 रुपये) में अनलॉक कर सकते हैं।</div>
+                <div style="font-weight:800; font-size:0.9rem; color:#b45309;">आपके पास <span id="subAvailableCoins">0</span> गोल्ड कॉइन्स हैं! (1 कॉइन = ₹1 छूट)</div>
               </div>
             </div>
-            <button type="button" class="btn-primary" onclick="stenoApp.openGoldCoinRedeemModal()" style="background:linear-gradient(135deg, #d97706, #b45309); border:none; color:#fff; font-weight:800; padding:8px 16px; border-radius:8px; cursor:pointer; box-shadow:0 2px 8px rgba(217,119,6,0.3); font-size:0.84rem;">
-              🪙 कॉइन्स से मुफ़्त अनलॉक करें ⚡
+            <button type="button" class="btn-primary" onclick="stenoApp.openGoldCoinRedeemModal()" style="background:linear-gradient(135deg, #d97706, #b45309); border:none; color:#fff; font-weight:800; padding:7px 14px; border-radius:8px; cursor:pointer; font-size:0.82rem;">
+              🪙 कॉइन्स से अनलॉक करें ⚡
             </button>
           </div>
 
@@ -267,42 +253,6 @@
             </button>
             <button type="button" id="subTabCategoryBtn" onclick="stenoApp.switchSubPlanTab('category')" style="flex:1; padding:10px 14px; border-radius:8px; font-weight:800; font-size:0.88rem; border:none; cursor:pointer; background:transparent; color:var(--text-secondary, #64748b); display:flex; align-items:center; justify-content:center; gap:8px; transition:all 0.2s;">
               <span>📚</span> <span>कैटेगरी अनुसार प्लान (Category-wise Plan)</span>
-            </button>
-          </div>
-
-          <!-- Promo Code Card -->
-          <div id="promoCodeCard" style="margin-bottom:18px; background:linear-gradient(135deg, #f0fdf4 0%, #ecfdf5 100%); border:1.5px solid #86efac; border-radius:14px; padding:14px 18px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; box-shadow:0 3px 12px rgba(16,185,129,0.08);">
-            <div style="display:flex; align-items:center; gap:12px;">
-              <span style="font-size:1.8rem; background:#dcfce7; padding:6px 10px; border-radius:10px;">🏷️</span>
-              <div>
-                <div style="font-weight:800; font-size:0.95rem; color:#15803d; display:flex; align-items:center; gap:8px;">
-                  <span>क्या आपके पास प्रोमो / कूपन कोड है?</span>
-                  <span style="background:#16a34a; color:#ffffff; font-size:0.68rem; padding:2px 8px; border-radius:10px; font-weight:700;">10% अतिरिक्त छूट</span>
-                </div>
-                <div style="font-size:0.78rem; color:#475569; margin-top:2px;">
-                  यदि आपके पास कोई डिस्काउंट कूपन या रेफरल कोड है, तो यहाँ दर्ज करके छूट पाएं।
-                </div>
-              </div>
-            </div>
-            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-              <input type="text" id="promoCodeInput" placeholder="यहाँ प्रोमो कोड लिखें" style="text-transform:uppercase; font-weight:800; letter-spacing:1px; padding:9px 14px; border-radius:8px; border:1.5px solid #86efac; background:#ffffff; font-size:0.88rem; color:#0f172a; outline:none; width:160px;" onkeyup="if(event.key==='Enter') stenoApp.applyPromoCode()" />
-              <button type="button" id="applyPromoBtn" onclick="stenoApp.applyPromoCode()" style="background:linear-gradient(135deg, #10b981 0%, #059669 100%); border:none; color:#ffffff; font-weight:800; padding:9px 18px; border-radius:8px; cursor:pointer; font-size:0.86rem; box-shadow:0 2px 8px rgba(16,185,129,0.25); transition:all 0.2s;">
-                लागू करें ⚡
-              </button>
-            </div>
-          </div>
-
-          <!-- Applied Promo Notice Strip -->
-          <div id="promoAppliedBanner" style="display:none; margin-bottom:18px; background:#ecfdf5; border:1.5px solid #10b981; border-radius:12px; padding:12px 18px; justify-content:space-between; align-items:center; box-shadow:0 2px 10px rgba(16,185,129,0.12);">
-            <div style="display:flex; align-items:center; gap:10px;">
-              <span style="font-size:1.5rem;">🎉</span>
-              <div>
-                <strong style="color:#065f46; font-size:0.92rem;" id="promoAppliedTitle">कूपन 'ADITI10' लागू! (-10% छूट)</strong>
-                <span style="color:#047857; font-size:0.8rem; margin-left:6px; display:inline-block;">सभी प्लान्स की कीमतों में 10% की छूट घटा दी गई है।</span>
-              </div>
-            </div>
-            <button type="button" onclick="stenoApp.removePromoCode()" style="background:transparent; border:1px solid #6ee7b7; color:#047857; font-size:0.75rem; font-weight:700; padding:4px 10px; border-radius:6px; cursor:pointer;">
-              ✕ कूपन हटाएं
             </button>
           </div>
 
@@ -342,27 +292,15 @@
 
                   <div class="plan-card-divider"></div>
 
-                  <!-- Crisp & Short Feature Points -->
+                  <!-- Crisp Feature Points (4 core highlights) -->
                   <ul class="plan-features-list">
                     <li class="plan-feature-item">
                       <span class="feature-check-icon">✓</span>
-                      <span><strong>सभी 822+ डिक्टेशन्स</strong> ऑडियो सहित</span>
+                      <span><strong>सभी 822+ डिक्टेशन्स</strong> (हिंदी + इंग्लिश)</span>
                     </li>
                     <li class="plan-feature-item">
                       <span class="feature-check-icon">✓</span>
-                      <span><strong>रामधारी गुप्ता</strong> खंड 1 व 2 (250 कक्षाएं)</span>
-                    </li>
-                    <li class="plan-feature-item">
-                      <span class="feature-check-icon">✓</span>
-                      <span><strong>आनंद पत्रिका</strong> अंक 1 व 2 संपूर्ण अभ्यास</span>
-                    </li>
-                    <li class="plan-feature-item">
-                      <span class="feature-check-icon">✓</span>
-                      <span><strong>60-160 WPM</strong> स्पीड चेंजर (0.5x - 2.0x)</span>
-                    </li>
-                    <li class="plan-feature-item">
-                      <span class="feature-check-icon">✓</span>
-                      <span><strong>AI इंजन:</strong> पूर्ण व अर्ध गलती जांच</span>
+                      <span><strong>60-160 WPM</strong> स्पीड व AI त्रुटि जांच</span>
                     </li>
                     <li class="plan-feature-item">
                       <span class="feature-check-icon">✓</span>
@@ -370,15 +308,7 @@
                     </li>
                     <li class="plan-feature-item">
                       <span class="feature-check-icon">✓</span>
-                      <span><strong>असली परीक्षा इंटरफ़ेस</strong> (SSC, Court)</span>
-                    </li>
-                    <li class="plan-feature-item">
-                      <span class="feature-check-icon">✓</span>
-                      <span><strong>OTG कीबोर्ड टाइपिंग</strong> (मोबाइल/लैपटॉप)</span>
-                    </li>
-                    <li class="plan-feature-item">
-                      <span class="feature-check-icon">✓</span>
-                      <span><strong>स्कोरकार्ड</strong>, बैकस्पेस व लाइव रैंकिंग</span>
+                      <span><strong>असली परीक्षा इंटरफ़ेस</strong> व OTG सपोर्ट</span>
                     </li>
                   </ul>
                 </div>
@@ -418,7 +348,7 @@
 
                   <div class="plan-card-divider"></div>
 
-                  <!-- Crisp & Short Feature Points -->
+                  <!-- Crisp Feature Points (4 core highlights) -->
                   <ul class="plan-features-list">
                     <li class="plan-feature-item">
                       <span class="feature-check-icon">✓</span>
@@ -426,39 +356,15 @@
                     </li>
                     <li class="plan-feature-item">
                       <span class="feature-check-icon">✓</span>
-                      <span><strong>रामधारी खंड 1 व 2</strong> (250 कक्षाएं अनलॉक)</span>
+                      <span><strong>रामधारी 1 व 2</strong> + कैलाश चंद्र + आनंद</span>
                     </li>
                     <li class="plan-feature-item">
                       <span class="feature-check-icon">✓</span>
-                      <span><strong>आनंद पत्रिका</strong> 1 व 2 संपूर्ण सीरीज</span>
-                    </li>
-                    <li class="plan-feature-item">
-                      <span class="feature-check-icon">✓</span>
-                      <span><strong>60-160 WPM</strong> स्पीड बूस्टर (0.5x - 2.0x)</span>
-                    </li>
-                    <li class="plan-feature-item">
-                      <span class="feature-check-icon">✓</span>
-                      <span><strong>AI एरर एनालिसिस:</strong> शब्द-दर-शब्द जांच</span>
-                    </li>
-                    <li class="plan-feature-item">
-                      <span class="feature-check-icon">✓</span>
-                      <span><strong>मंगल</strong> (Inscript/GAIL/CBI) व कृतिदेव</span>
-                    </li>
-                    <li class="plan-feature-item">
-                      <span class="feature-check-icon">✓</span>
-                      <span><strong>परीक्षा हॉल सिम्युलेटर</strong> (Strict Timer)</span>
-                    </li>
-                    <li class="plan-feature-item">
-                      <span class="feature-check-icon">✓</span>
-                      <span><strong>गलतियों की डायरी</strong> (Mistakes Revision)</span>
+                      <span><strong>गलतियों की डायरी</strong> व शब्द-दर-शब्द जांच</span>
                     </li>
                     <li class="plan-feature-item">
                       <span class="feature-check-icon">✓</span>
                       <span><strong>ऑल-इंडिया रैंकिंग</strong> व दैनिक स्ट्रीक</span>
-                    </li>
-                    <li class="plan-feature-item">
-                      <span class="feature-check-icon">✓</span>
-                      <span><strong>OTG कीबोर्ड टाइपिंग</strong> (मोबाइल/लैपटॉप)</span>
                     </li>
                   </ul>
                 </div>
@@ -498,7 +404,7 @@
 
                   <div class="plan-card-divider"></div>
 
-                  <!-- Crisp & Short Feature Points -->
+                  <!-- Crisp Feature Points (4 core highlights) -->
                   <ul class="plan-features-list">
                     <li class="plan-feature-item">
                       <span class="feature-check-icon">✓</span>
@@ -506,23 +412,7 @@
                     </li>
                     <li class="plan-feature-item">
                       <span class="feature-check-icon">✓</span>
-                      <span><strong>रामधारी 1 व 2</strong> + आनंद पत्रिका 1 व 2</span>
-                    </li>
-                    <li class="plan-feature-item">
-                      <span class="feature-check-icon">✓</span>
                       <span><strong>आगामी नई कक्षाओं</strong> का स्वतः फ्री एक्सेस</span>
-                    </li>
-                    <li class="plan-feature-item">
-                      <span class="feature-check-icon">✓</span>
-                      <span><strong>60-160 WPM</strong> स्पीड पर अनलिमिटेड प्लेबैक</span>
-                    </li>
-                    <li class="plan-feature-item">
-                      <span class="feature-check-icon">✓</span>
-                      <span><strong>AI पूर्ण व अर्ध गलती</strong> का मानक विश्लेषण</span>
-                    </li>
-                    <li class="plan-feature-item">
-                      <span class="feature-check-icon">✓</span>
-                      <span><strong>मंगल</strong> (Inscript/GAIL/CBI) व कृतिदेव</span>
                     </li>
                     <li class="plan-feature-item">
                       <span class="feature-check-icon">✓</span>
@@ -530,11 +420,7 @@
                     </li>
                     <li class="plan-feature-item">
                       <span class="feature-check-icon">✓</span>
-                      <span><strong>प्रोग्रेस एनालिटिक्स:</strong> स्पीड व एक्यूरेसी ग्राफ</span>
-                    </li>
-                    <li class="plan-feature-item">
-                      <span class="feature-check-icon">✓</span>
-                      <span><strong>ऑल-इंडिया रैंकिंग</strong> व टॉपर्स से तुलना</span>
+                      <span><strong>स्पीड व एक्यूरेसी ग्राफ</strong> व टॉपर्स तुलना</span>
                     </li>
                   </ul>
                 </div>
@@ -574,19 +460,11 @@
 
                   <div class="plan-card-divider"></div>
 
-                  <!-- Crisp & Short Feature Points -->
+                  <!-- Crisp Feature Points (4 core highlights) -->
                   <ul class="plan-features-list">
                     <li class="plan-feature-item">
                       <span class="feature-check-icon" style="background:#fffbeb; color:#d97706; border-color:#fde68a;">✓</span>
-                      <span><strong>पूरे 1 वर्ष (365 दिन)</strong> सभी कक्षाएं अनलॉक</span>
-                    </li>
-                    <li class="plan-feature-item">
-                      <span class="feature-check-icon" style="background:#fffbeb; color:#d97706; border-color:#fde68a;">✓</span>
-                      <span><strong>रामधारी गुप्ता 1 व 2</strong> (सभी 250 कक्षाएं)</span>
-                    </li>
-                    <li class="plan-feature-item">
-                      <span class="feature-check-icon" style="background:#fffbeb; color:#d97706; border-color:#fde68a;">✓</span>
-                      <span><strong>आनंद पत्रिका 1 व 2</strong> (सभी 34 कक्षाएं)</span>
+                      <span><strong>पूरे 1 वर्ष (365 दिन)</strong> सभी 822+ कक्षाएं</span>
                     </li>
                     <li class="plan-feature-item">
                       <span class="feature-check-icon" style="background:#fffbeb; color:#d97706; border-color:#fde68a;">✓</span>
@@ -594,31 +472,11 @@
                     </li>
                     <li class="plan-feature-item">
                       <span class="feature-check-icon" style="background:#fffbeb; color:#d97706; border-color:#fde68a;">✓</span>
-                      <span><strong>60 से 160 WPM</strong> स्पीड पर असीमित प्लेबैक</span>
-                    </li>
-                    <li class="plan-feature-item">
-                      <span class="feature-check-icon" style="background:#fffbeb; color:#d97706; border-color:#fde68a;">✓</span>
-                      <span><strong>AI एरर इंजन:</strong> मानक सरकारी मूल्यांकन</span>
-                    </li>
-                    <li class="plan-feature-item">
-                      <span class="feature-check-icon" style="background:#fffbeb; color:#d97706; border-color:#fde68a;">✓</span>
-                      <span><strong>मंगल</strong> (Inscript/GAIL/CBI) व कृतिदेव</span>
-                    </li>
-                    <li class="plan-feature-item">
-                      <span class="feature-check-icon" style="background:#fffbeb; color:#d97706; border-color:#fde68a;">✓</span>
-                      <span><strong>SSC, Court, UPSSSC, RSSB</strong> टेस्ट मोड</span>
-                    </li>
-                    <li class="plan-feature-item">
-                      <span class="feature-check-icon" style="background:#fffbeb; color:#d97706; border-color:#fde68a;">✓</span>
-                      <span><strong>विस्तृत रिपोर्ट:</strong> बैकस्पेस, नेट स्पीड व प्रतिशत</span>
-                    </li>
-                    <li class="plan-feature-item">
-                      <span class="feature-check-icon" style="background:#fffbeb; color:#d97706; border-color:#fde68a;">✓</span>
                       <span><strong>1 वर्ष ऑल-इंडिया रैंक</strong> व VIP प्रोफाइल बैज</span>
                     </li>
                     <li class="plan-feature-item">
                       <span class="feature-check-icon" style="background:#fffbeb; color:#d97706; border-color:#fde68a;">✓</span>
-                      <span><strong>प्राथमिकता सहायता</strong> (WhatsApp/Call Support)</span>
+                      <span><strong>प्राथमिकता सहायता</strong> (Telegram / Email)</span>
                     </li>
                   </ul>
                 </div>
@@ -631,96 +489,39 @@
             </div>
 
             <!-- Clean Secure Notice under cards -->
-            <div style="text-align:center; font-size:0.82rem; color:var(--text-muted); margin-top:14px; margin-bottom:24px;">
-              🔒 <strong>100% सुरक्षित UPI भुगतान:</strong> किसी भी प्लान पर क्लिक करें या नीचे दिए गए QR कोड को Google Pay, PhonePe, Paytm से स्कैन कर तुरंत भुगतान करें
+            <div style="text-align:center; font-size:0.82rem; color:var(--text-muted); margin-top:14px; margin-bottom:16px;">
+              🔒 <strong>100% सुरक्षित UPI भुगतान:</strong> किसी भी प्लान पर क्लिक करें — तुरंत UPI QR / PhonePe / GPay से सुरक्षित भुगतान खुलेगा।
             </div>
           </div>
 
           <!-- Wrap 2: Category-wise Plans View -->
-          <div id="subCategoryPlansWrap" style="display:none; margin-bottom:24px;"></div>
+          <div id="subCategoryPlansWrap" style="display:none; margin-bottom:18px;"></div>
 
-          <!-- ===================================================================
-               वैकल्पिक भुगतान: सीधे QR कोड स्कैन करें (Alternative QR & WhatsApp)
-               =================================================================== -->
-          <div style="margin-top:24px; padding-top:20px; border-top:2px dashed var(--border-subtle);" id="qrAccordionSection">
- (Alternative QR & WhatsApp)
-               =================================================================== -->
-          <div style="margin-top:24px; padding-top:20px; border-top:2px dashed var(--border-subtle);" id="qrAccordionSection">
-            <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:14px;">
-              <h4 style="font-size:1.05rem; font-weight:800; margin:0; color:var(--text-main); display:flex; align-items:center; gap:8px;">
-                <span>⚙️</span>
-                <span>वैकल्पिक भुगतान: UPI QR कोड स्कैन करें (Direct QR & WhatsApp)</span>
-              </h4>
-              <span class="badge badge-success" style="font-size:0.75rem; padding:4px 10px; font-weight:700;">आसान व सीधा विकल्प</span>
+          <!-- Compact 1-Line Promo Code Strip -->
+          <div id="promoCodeCard" style="margin-bottom:14px; background:linear-gradient(135deg, #f0fdf4 0%, #ecfdf5 100%); border:1.5px solid #86efac; border-radius:12px; padding:10px 14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+            <div style="display:flex; align-items:center; gap:8px; font-weight:800; font-size:0.86rem; color:#15803d;">
+              <span>🏷️</span>
+              <span>कूपन कोड (10% छूट):</span>
             </div>
+            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+              <input type="text" id="promoCodeInput" placeholder="यहाँ प्रोमो कोड लिखें" style="text-transform:uppercase; font-weight:800; letter-spacing:0.8px; padding:6px 10px; border-radius:8px; border:1.5px solid #86efac; background:#ffffff; font-size:0.82rem; color:#0f172a; outline:none; width:150px;" onkeyup="if(event.key==='Enter') stenoApp.applyPromoCode()" />
+              <button type="button" id="applyPromoBtn" onclick="stenoApp.applyPromoCode()" style="background:linear-gradient(135deg, #10b981 0%, #059669 100%); border:none; color:#ffffff; font-weight:800; padding:6px 14px; border-radius:8px; cursor:pointer; font-size:0.82rem;">
+                लागू करें ⚡
+              </button>
+            </div>
+          </div>
 
-            <div style="background:var(--bg-subtle); border:1.5px solid var(--border-subtle); border-radius:16px; padding:20px;">
-              <div style="display:flex; gap:22px; align-items:center; justify-content:center; flex-wrap:wrap;">
-                <div style="text-align:center;">
-                  <img src="/assets/qr_payment.png" id="subActiveQrImg" width="175" height="175" loading="lazy" onerror="this.src='/assets/qr_payment.png'" alt="UPI QR Code" style="width:175px; height:175px; object-fit:contain; background:#ffffff; padding:8px; border-radius:12px; border:2px solid var(--border); box-shadow:0 4px 16px rgba(0,0,0,0.1); display:block; margin:0 auto;">
-                  <div style="font-size:0.75rem; color:var(--text-muted); margin-top:6px; font-weight:600;">Scan with PhonePe, GPay, Paytm, BHIM</div>
-                </div>
-
-                <div style="flex:1; min-width:240px; font-size:0.9rem; color:var(--text-secondary); line-height:1.5;">
-                  <div style="font-size:1.05rem; font-weight:700; color:var(--text-main);">
-                    QR कोड स्कैन कर <strong style="color:var(--primary); font-size:1.3rem; font-weight:900;" id="qrPayAmountLabel">₹100</strong> भेजें
-                  </div>
-                  <!-- Plan selector chips for QR -->
-                  <div id="qrPlanChipsContainer" style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; margin-bottom:10px;">
-                    <button type="button" class="qr-plan-chip active" data-plan-id="1m" onclick="stenoApp.setQrPlan('1m', 100)">1 माह (₹100)</button>
-                    <button type="button" class="qr-plan-chip" data-plan-id="3m" onclick="stenoApp.setQrPlan('3m', 250)">3 माह (₹250)</button>
-                    <button type="button" class="qr-plan-chip" data-plan-id="6m" onclick="stenoApp.setQrPlan('6m', 450)">6 माह (₹450)</button>
-                    <button type="button" class="qr-plan-chip" data-plan-id="1y" onclick="stenoApp.setQrPlan('1y', 800)">1 वर्ष (₹800)</button>
-                  </div>
-                  <div style="margin-top:10px; display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-                    <span style="font-weight:700;">UPI ID:</span>
-                    <code id="subUpiIdDisplay" style="background:var(--bg-surface); padding:4px 12px; border-radius:6px; font-weight:800; font-size:1rem; color:var(--primary); border:1px solid var(--border-subtle);">8795622714harsh@ybl</code>
-                    <button type="button" class="btn-secondary" style="padding:4px 10px; font-size:0.8rem; font-weight:700;" onclick="stenoApp.copyUpiId()">📋 कॉपी</button>
-                  </div>
-                  <div style="font-size:0.8rem; color:var(--text-muted); margin-top:8px;">
-                    (PhonePe, Google Pay, Paytm, BHIM या किसी भी बैंकिंग UPI ऐप से स्कैन करें)
-                  </div>
-                </div>
-              </div>
-
-              <!-- Highlighted WhatsApp Verification Box -->
-              <div style="background:#f0fdf4; border:1.5px solid #86efac; border-radius:12px; padding:16px; margin-top:16px; text-align:left;">
-                <div style="display:flex; align-items:center; gap:8px; font-weight:800; color:#15803d; font-size:0.96rem; margin-bottom:6px;">
-                  <span style="font-size:1.2rem;">📱</span>
-                  <span>QR स्कैन कर स्क्रीनशॉट Telegram पर भेजें:</span>
-                </div>
-                <p style="margin:0; font-size:0.88rem; color:#166534; line-height:1.55;">
-                  QR कोड स्कैन करके भुगतान करें और उसका <strong>स्क्रीनशॉट अपने Username / Mobile Number</strong> के साथ <strong><a href="https://t.me/+Flh4wmJt6lA1MGE1" target="_blank" rel="noopener noreferrer" style="color:#15803d; font-weight:800; text-decoration:underline;">Telegram</a></strong> पर भेजें।
-                  <br>
-                  <span style="color:#047857; font-weight:700;">⚡ पेमेंट वेरीफाई होते ही आपकी प्रो सदस्यता तुरंत एक्टिवेट कर दी जाएगी।</span>
-                </p>
-                <div style="margin-top:12px;">
-                  <a href="https://t.me/+Flh4wmJt6lA1MGE1" target="_blank" rel="noopener noreferrer" class="btn-telegram" style="display:inline-flex; align-items:center; gap:8px; background:#0088cc; color:#ffffff; font-weight:800; font-size:0.88rem; padding:9px 18px; border-radius:8px; text-decoration:none; box-shadow:0 2px 10px rgba(0, 136, 204, 0.35);">
-                    <span>✈️ Telegram पर स्क्रीनशॉट भेजें ↗</span>
-                  </a>
-                </div>
-              </div>
-
-              <!-- Manual UTR Submission Form -->
-              <div style="margin-top:16px; padding-top:14px; border-top:1px dashed var(--border-subtle);">
-                <div style="font-size:0.82rem; font-weight:700; color:var(--text-secondary); margin-bottom:8px;">
-                  अथवा सीधे वेबसाइट पर Transaction ID (UTR) दर्ज करें:
-                </div>
-                <form onsubmit="stenoApp.handlePaymentSubmit(event)">
-                  <div class="form-group" style="margin-bottom:8px;">
-                    <label class="form-label" style="font-size:0.75rem;">12-अंकीय UPI Transaction ID (UTR):</label>
-                    <input type="text" id="payTransactionIdInput" class="form-input" placeholder="जैसे 328409182736" style="font-size:0.85rem;" required pattern="[0-9A-Za-z]{8,24}">
-                  </div>
-                  <input type="hidden" id="payAmountInput" value="100">
-                  <input type="hidden" id="payPlanNameInput" value="StenoMaster Pro — 1 Month (₹100/माह)">
-                  <input type="hidden" id="payPlanDaysInput" value="30">
-                  <div id="paymentSubmitMsg" style="display:none; font-size:0.8rem; margin-bottom:8px;"></div>
-                  <button type="submit" id="submitPaymentBtn" class="btn-secondary" style="width:100%; padding:10px; font-size:0.86rem; font-weight:700;">
-                    मैन्युअल UTR सबमिट करें
-                  </button>
-                </form>
+          <!-- Applied Promo Notice Strip -->
+          <div id="promoAppliedBanner" style="display:none; margin-bottom:14px; background:#ecfdf5; border:1.5px solid #10b981; border-radius:12px; padding:10px 14px; justify-content:space-between; align-items:center;">
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span style="font-size:1.25rem;">🎉</span>
+              <div>
+                <strong style="color:#065f46; font-size:0.86rem;" id="promoAppliedTitle">कूपन लागू! (-10% छूट)</strong>
               </div>
             </div>
+            <button type="button" onclick="stenoApp.removePromoCode()" style="background:transparent; border:1px solid #6ee7b7; color:#047857; font-size:0.74rem; font-weight:700; padding:4px 10px; border-radius:6px; cursor:pointer;">
+              ✕ कूपन हटाएं
+            </button>
           </div>
 
           <!-- Dedicated Inline Policies Section -->
@@ -1151,7 +952,7 @@
   <script defer src="/js/audio_player.min.js?v=24.2"></script>
   <script defer src="/js/keyboard_map.min.js?v=8.2"></script>
   <script defer src="/js/typing_engine.min.js?v=24.3"></script>
-  <script defer src="/js/app.min.js?v=35.4"></script>
+  <script defer src="/js/app.min.js?v=35.5"></script>
 
   <!-- Plans Page Bootstrap Script -->
   <script>
