@@ -504,7 +504,7 @@
               <span>कूपन कोड (10% छूट):</span>
             </div>
             <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-              <input type="text" id="promoCodeInput" placeholder="यहाँ प्रोमो कोड लिखें" style="text-transform:uppercase; font-weight:800; letter-spacing:0.8px; padding:6px 10px; border-radius:8px; border:1.5px solid #86efac; background:#ffffff; font-size:0.82rem; color:#0f172a; outline:none; width:150px;" onkeyup="if(event.key==='Enter') stenoApp.applyPromoCode()" />
+              <input type="text" id="promoCodeInput" placeholder="प्रोमो कोड" style="text-transform:uppercase; font-weight:800; letter-spacing:0.8px; padding:6px 10px; border-radius:8px; border:1.5px solid #86efac; background:#ffffff; font-size:0.82rem; color:#0f172a; outline:none; width:155px;" onkeyup="if(event.key==='Enter') stenoApp.applyPromoCode()" />
               <button type="button" id="applyPromoBtn" onclick="stenoApp.applyPromoCode()" style="background:linear-gradient(135deg, #10b981 0%, #059669 100%); border:none; color:#ffffff; font-weight:800; padding:6px 14px; border-radius:8px; cursor:pointer; font-size:0.82rem;">
                 लागू करें ⚡
               </button>
@@ -522,98 +522,6 @@
             <button type="button" onclick="stenoApp.removePromoCode()" style="background:transparent; border:1px solid #6ee7b7; color:#047857; font-size:0.74rem; font-weight:700; padding:4px 10px; border-radius:6px; cursor:pointer;">
               ✕ कूपन हटाएं
             </button>
-          </div>
-
-          <!-- Dedicated Inline Policies Section -->
-          <div class="sub-policies-section" style="margin-top:24px;">
-            <div class="sub-policies-header">
-              <div>
-                <h4 style="font-size:1.05rem; font-weight:800; margin:0; color:var(--text-main);">📜 StenoMaster छात्र नीतियां एवं गारंटी (Policies & Student Protection)</h4>
-                <p style="font-size:0.8rem; color:var(--text-muted); margin:4px 0 0 0;">पूर्ण पारदर्शिता के साथ अभ्यास करें — किसी भी नीति पर क्लिक करके विस्तार से पढ़ें:</p>
-              </div>
-              <span class="secure-pay-pill" style="font-size:0.72rem;">RBI Compliant</span>
-            </div>
-
-            <!-- 1. Refund Policy Accordion -->
-            <div class="sub-policy-accordion">
-              <div class="sub-policy-summary" onclick="stenoApp.togglePolicyAccordion('subPolicyRefund')">
-                <span style="display:flex; align-items:center; gap:8px;">
-                  <span>🔄</span> <strong>रिफंड एवं रद्दीकरण नीति (7-Day 100% Refund Policy)</strong>
-                  <span class="badge badge-success" style="font-size:0.65rem; padding:2px 6px;">100% सुरक्षित</span>
-                </span>
-                <span id="subPolicyRefund-icon">▼</span>
-              </div>
-              <div class="sub-policy-content" id="subPolicyRefund" style="display:none;">
-                <p><strong>1. 2 फ्री कक्षाओं का निःशुल्क ट्रायल:</strong> प्रत्येक छात्र बिना किसी भुगतान के पहली 2 डिक्टेशन कक्षाएं पूर्णतः फ्री अभ्यास कर सकते हैं। ऑडियो और मूल्यांकन संतुष्टि के बाद ही प्रो प्लान खरीदें।</p>
-                <p><strong>2. 7-दिवसीय मनी-बैक गारंटी:</strong> यदि सदस्यता के 7 दिनों के भीतर कोई वास्तविक तकनीकी समस्या (जैसे प्रो कक्षाएं अनलॉक न होना या दोहरा भुगतान कटना) आती है और हमारी तकनीकी टीम 48 घंटे में समाधान नहीं कर पाती, तो 100% रिफंड दिया जाएगा।</p>
-                <p><strong>3. रिफंड क्लेम एवं निपटान:</strong> रिफंड हेतु <a href="mailto:stenomaster101@gmail.com" style="color:var(--primary); font-weight:700;">stenomaster101@gmail.com</a> पर Student Code व UPI Transaction ID (UTR) भेजें। स्वीकृत राशि <strong>5 से 7 कार्यदिवस</strong> में सीधे आपके मूल खाते में वापस जमा हो जाएगी।</p>
-              </div>
-            </div>
-
-            <!-- 2. Terms & Conditions Accordion -->
-            <div class="sub-policy-accordion">
-              <div class="sub-policy-summary" onclick="stenoApp.togglePolicyAccordion('subPolicyTerms')">
-                <span style="display:flex; align-items:center; gap:8px;">
-                  <span>⚖️</span> <strong>नियम एवं शर्तें (Terms & Conditions)</strong>
-                </span>
-                <span id="subPolicyTerms-icon">▼</span>
-              </div>
-              <div class="sub-policy-content" id="subPolicyTerms" style="display:none;">
-                <p><strong>1. सेवा का स्वरूप:</strong> StenoMaster एक निजी ऑनलाइन शैक्षणिक व आशुलिपि कौशल मूल्यांकन प्लेटफ़ॉर्म है।</p>
-                <p><strong>2. एकल डिवाइस नियम (Single-Device Access):</strong> एक समय में केवल एक ही कंप्यूटर या मोबाइल पर लॉगिन की अनुमति है।</p>
-                <p><strong>3. तुरंत डिजिटल एक्सेस:</strong> UPI भुगतान की पुष्टि होते ही प्रो सदस्यता तुरंत अनलॉक कर दी जाती है।</p>
-                <p><strong>4. गैर-सरकारी अस्वीकरण:</strong> StenoMaster एक स्वतंत्र एड-टेक प्लेटफ़ॉर्म है और किसी सरकारी संस्था से संबद्ध नहीं है।</p>
-              </div>
-            </div>
-
-            <!-- 3. Privacy Policy Accordion -->
-            <div class="sub-policy-accordion">
-              <div class="sub-policy-summary" onclick="stenoApp.togglePolicyAccordion('subPolicyPrivacy')">
-                <span style="display:flex; align-items:center; gap:8px;">
-                  <span>🔒</span> <strong>गोपनीयता नीति (Privacy Policy)</strong>
-                  <span class="badge badge-primary" style="font-size:0.65rem; padding:2px 6px;">Zero Card Storage</span>
-                </span>
-                <span id="subPolicyPrivacy-icon">▼</span>
-              </div>
-              <div class="sub-policy-content" id="subPolicyPrivacy" style="display:none;">
-                <p><strong>1. शून्य कार्ड भंडारण (Zero Card Storage):</strong> StenoMaster आपके क्रेडिट/डेबिट कार्ड नंबर, CVV अथवा UPI पिन को कभी भी अपने सर्वर पर स्टोर नहीं करता। सभी ऑनलाइन लेन-देन 256-bit SSL एन्क्रिप्टेड सुरक्षित बैंकिंग माध्यम से संपन्न होते हैं।</p>
-                <p><strong>2. न्यूनतम डेटा:</strong> केवल आपका नाम, ईमेल, मोबाइल नंबर और अभ्यास रिपोर्ट सुरक्षित रखी जाती है।</p>
-                <p><strong>3. गैर-साझाकरण गारंटी:</strong> हम आपका व्यक्तिगत डेटा किसी भी तीसरे पक्ष या विज्ञापनदाताओं को कभी नहीं बेचते।</p>
-              </div>
-            </div>
-
-            <!-- 4. Contact Us Accordion -->
-            <div class="sub-policy-accordion">
-              <div class="sub-policy-summary" onclick="stenoApp.togglePolicyAccordion('subPolicyContact')">
-                <span style="display:flex; align-items:center; gap:8px;">
-                  <span>📞</span> <strong>संपर्क एवं छात्र सहायता केंद्र (Contact Us)</strong>
-                </span>
-                <span id="subPolicyContact-icon">▼</span>
-              </div>
-              <div class="sub-policy-content" id="subPolicyContact" style="display:none;">
-                <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:12px; margin-bottom:12px;">
-                  <div style="background:var(--bg-subtle); padding:10px; border-radius:8px; border:1px solid var(--border-subtle);">
-                    <div style="font-size:0.75rem; color:var(--text-muted); font-weight:700;">ईमेल सहायता</div>
-                    <div style="font-size:0.88rem; font-weight:700; color:var(--primary); margin-top:2px;">
-                      <a href="mailto:stenomaster101@gmail.com" style="color:var(--primary);">stenomaster101@gmail.com</a>
-                    </div>
-                  </div>
-                  <div style="background:var(--bg-subtle); padding:10px; border-radius:8px; border:1px solid var(--border-subtle);">
-                    <div style="font-size:0.75rem; color:var(--text-muted); font-weight:700;">टेलीग्राम चैनल</div>
-                    <div style="font-size:0.88rem; font-weight:700; margin-top:2px;">
-                      <a href="https://t.me/+Flh4wmJt6lA1MGE1" target="_blank" rel="noopener noreferrer" style="color:var(--primary); text-decoration:none; display:inline-flex; align-items:center; gap:4px;">
-                        <span>✈️</span> <span>Telegram</span>
-                      </a>
-                    </div>
-                  </div>
-                  <div style="background:var(--bg-subtle); padding:10px; border-radius:8px; border:1px solid var(--border-subtle);">
-                    <div style="font-size:0.75rem; color:var(--text-muted); font-weight:700;">समय</div>
-                    <div style="font-size:0.88rem; font-weight:700; color:var(--text-main); margin-top:2px;">सोम-शनि (10 AM – 6 PM)</div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
           </div>
 
           <!-- Payment History Details (Collapsed) -->
@@ -952,7 +860,7 @@
   <script defer src="/js/audio_player.min.js?v=24.2"></script>
   <script defer src="/js/keyboard_map.min.js?v=8.2"></script>
   <script defer src="/js/typing_engine.min.js?v=24.3"></script>
-  <script defer src="/js/app.min.js?v=35.5"></script>
+  <script defer src="/js/app.min.js?v=35.6"></script>
 
   <!-- Plans Page Bootstrap Script -->
   <script>
