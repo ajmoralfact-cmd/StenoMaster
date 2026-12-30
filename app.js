@@ -226,8 +226,8 @@ const I18N_DICTIONARY = {
     "nav_admin": "Admin Console",
     "nav_logout": "Logout",
     "nav_back": "Back",
-    "nav_back_to_dashboard": "← Back to Dashboard",
-    "nav_back_to_classes": "← Back to Classes",
+    "nav_back_to_dashboard": "Back to Dashboard",
+    "nav_back_to_classes": "Back to Classes",
     "header_plan_validity": "2 Free Classes",
     "header_streak": "Day Streak",
     "header_user_role": "Student",
@@ -1051,7 +1051,7 @@ class StenoApp {
   async ensureTranslations() {
     if (window.STENO_UI_TRANSLATIONS) return window.STENO_UI_TRANSLATIONS;
     if (this._translationsPromise) return this._translationsPromise;
-    this._translationsPromise = this.loadScript('/js/i18n_translations.min.js?v=2.3')
+    this._translationsPromise = this.loadScript('/js/i18n_translations.min.js?v=2.4')
       .catch(e => {
         console.warn('Failed to load i18n translations:', e);
       });
@@ -1465,11 +1465,14 @@ class StenoApp {
 
       const originalText = currentVal;
       const trimmed = originalText.trim();
+      const origHiFull = this._i18nOrigNodeText.get(node) || originalText;
+      const origTrimmed = origHiFull.trim();
       if (!trimmed) continue;
 
-      // 1. Direct dictionary match
-      if (dict[trimmed]) {
-        const replacement = isEn ? dict[trimmed].en : dict[trimmed].hi;
+      // 1. Direct dictionary match (check original Hindi text too in case partial rules ran before i18n loaded)
+      const dictHit = dict[origTrimmed] || dict[trimmed];
+      if (dictHit) {
+        const replacement = isEn ? dictHit.en : dictHit.hi;
         if (replacement && replacement !== trimmed) {
           node.nodeValue = originalText.replace(trimmed, replacement);
           continue;
@@ -1576,8 +1579,10 @@ class StenoApp {
           return;
         }
         const tr = cur.trim();
-        if (dict[tr] && dict[tr].en) {
-          el.setAttribute(attrName, dict[tr].en);
+        const origAttrTr = (saved[attrName] || cur).trim();
+        const attrDictHit = dict[origAttrTr] || dict[tr];
+        if (attrDictHit && attrDictHit.en) {
+          el.setAttribute(attrName, attrDictHit.en);
           return;
         }
         const m = tr.match(/^[\u0900-\u097F\s\d,.:;'"!?/\-+]+?\s*\(([\w\s/&+\-.:]+)\)$/);
