@@ -238,7 +238,10 @@ def run_postgres_migrations(conn):
                 "ALTER TABLE sessions ADD COLUMN IF NOT EXISTS is_active INTEGER NOT NULL DEFAULT 1",
                 "ALTER TABLE sessions ADD COLUMN IF NOT EXISTS invalidated_reason TEXT",
                 "ALTER TABLE sessions ADD COLUMN IF NOT EXISTS superseded_by_ip TEXT",
-                "ALTER TABLE sessions ADD COLUMN IF NOT EXISTS superseded_at TEXT"
+                "ALTER TABLE sessions ADD COLUMN IF NOT EXISTS superseded_at TEXT",
+                "ALTER TABLE payment_requests ADD COLUMN IF NOT EXISTS category_ids_json TEXT",
+                "ALTER TABLE payment_requests ADD COLUMN IF NOT EXISTS plan_days INTEGER",
+                "CREATE UNIQUE INDEX IF NOT EXISTS idx_payment_requests_unique_utr ON payment_requests (UPPER(TRIM(transaction_id)))"
             ]
             for stmt in pg_stmts:
                 try:
@@ -832,10 +835,24 @@ def init_db():
         admin_notes TEXT,
         reviewed_by INTEGER,
         reviewed_at TEXT,
+        category_ids_json TEXT,
+        plan_days INTEGER,
         created_at TEXT NOT NULL,
         FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
     )
     """)
+    try:
+        c.execute("ALTER TABLE payment_requests ADD COLUMN category_ids_json TEXT")
+    except Exception:
+        pass
+    try:
+        c.execute("ALTER TABLE payment_requests ADD COLUMN plan_days INTEGER")
+    except Exception:
+        pass
+    try:
+        c.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_payment_requests_unique_utr ON payment_requests (UPPER(TRIM(transaction_id)))")
+    except Exception:
+        pass
 
     # 18. Cashfree PG Online Orders & Subscriptions
     c.execute("""
@@ -1745,9 +1762,13 @@ def get_session_status(token: str) -> Dict[str, Any]:
     conn = get_db()
     c = conn.cursor()
     c.execute("""
-        SELECT token, user_id, is_active, invalidated_reason, superseded_by_ip, superseded_at, expires_at, ip_address, device_name
-        FROM sessions
-        WHERE token = ?
+        SELECT s.token, s.user_id, s.is_active, s.invalidated_reason, s.superseded_by_ip,
+               s.superseded_at, s.expires_at, s.ip_address, s.device_name,
+               u.subscription_status, u.subscription_plan,
+               (SELECT COUNT(*) FROM user_unlocked_categories uuc WHERE uuc.user_id = s.user_id) as unlocked_cats_count
+        FROM sessions s
+        LEFT JOIN users u ON s.user_id = u.id
+        WHERE s.token = ?
     """, (token,))
     row = c.fetchone()
     conn.close()
@@ -1767,7 +1788,10 @@ def get_session_status(token: str) -> Dict[str, Any]:
     return {
         "status": "active",
         "ip_address": row['ip_address'],
-        "device_name": row['device_name']
+        "device_name": row['device_name'],
+        "subscription_status": row.get('subscription_status') or 'free',
+        "subscription_plan": row.get('subscription_plan') or '',
+        "unlocked_cats_count": int(row.get('unlocked_cats_count') or 0)
     }
 
 
@@ -3532,19 +3556,80 @@ def get_all_reward_transactions(limit: int = 100) -> List[Dict[str, Any]]:
     return rows
 
 
-def create_payment_request(user_id: int, plan_name: str, amount: float, transaction_id: str, screenshot_url: str = "") -> int:
-    """Submits a student payment proof for admin approval."""
+def normalize_utr(utr: str) -> str:
+    return re.sub(r'\s+', '', str(utr or '')).upper()
+
+
+def create_payment_request(
+    user_id: int,
+    plan_name: str,
+    amount: float,
+    transaction_id: str,
+    screenshot_url: str = "",
+    category_ids: Optional[List[int]] = None,
+    plan_days: Optional[int] = None,
+    admin_notes: str = ""
+) -> Dict[str, Any]:
+    """Submits a student payment proof for admin approval. Strictly enforces 1 UTR = 1 entry globally."""
+    norm_utr = normalize_utr(transaction_id)
+    if len(norm_utr) < 8:
+        return {
+            "success": False,
+            "duplicate": False,
+            "error": "कृपया कम से कम 8 से 12 अंकों का वैध UPI UTR / Transaction ID दर्ज करें।"
+        }
+
+    clean_cats = []
+    if isinstance(category_ids, (list, tuple)):
+        for cid in category_ids:
+            try:
+                clean_cats.append(int(cid))
+            except Exception:
+                pass
+    cat_ids_json = json.dumps(clean_cats) if clean_cats else None
+
     conn = get_db()
     c = conn.cursor()
-    now_iso = datetime.now().isoformat()
-    c.execute("""
-        INSERT INTO payment_requests (user_id, plan_name, amount, transaction_id, screenshot_url, status, created_at)
-        VALUES (?, ?, ?, ?, ?, 'pending', ?)
-    """, (user_id, plan_name, amount, transaction_id.strip(), screenshot_url.strip(), now_iso))
-    req_id = c.lastrowid
-    conn.commit()
-    conn.close()
-    return req_id
+    try:
+        c.execute("SELECT id, user_id, status FROM payment_requests WHERE UPPER(TRIM(transaction_id)) = ? LIMIT 1", (norm_utr,))
+        existing = c.fetchone()
+        if existing:
+            ex_dict = dict(existing)
+            st = ex_dict.get("status", "pending")
+            if st == "approved":
+                msg = "यह UTR नंबर पहले ही स्वीकृत (Approved) हो चुका है। एक UTR नंबर से केवल एक ही अनुरोध किया जा सकता है।"
+            elif st == "rejected":
+                msg = "यह UTR नंबर पहले ही अस्वीकृत किया जा चुका है। एक UTR नंबर की केवल एक ही एंट्री मान्य है — कृपया सहायता के लिए Telegram पर संपर्क करें।"
+            else:
+                msg = "यह UTR नंबर पहले से सत्यापन (Pending) में जमा है। कृपया दोबारा अनुरोध न भेजें, एडमिन सत्यापन के बाद प्लान स्वतः सक्रिय होगा।"
+            return {
+                "success": False,
+                "duplicate": True,
+                "existing_id": ex_dict.get("id"),
+                "existing_status": st,
+                "error": msg
+            }
+
+        now_iso = datetime.now().isoformat()
+        c.execute("""
+            INSERT INTO payment_requests (user_id, plan_name, amount, transaction_id, screenshot_url, status, admin_notes, category_ids_json, plan_days, created_at)
+            VALUES (?, ?, ?, ?, ?, 'pending', ?, ?, ?, ?)
+        """, (user_id, plan_name, float(amount or 0), norm_utr, (screenshot_url or "").strip(), admin_notes or None, cat_ids_json, int(plan_days) if plan_days else None, now_iso))
+        req_id = c.lastrowid
+        conn.commit()
+        return {"success": True, "request_id": req_id}
+    except Exception as e:
+        conn.rollback()
+        err_l = str(e).lower()
+        if "unique" in err_l or "duplicate" in err_l:
+            return {
+                "success": False,
+                "duplicate": True,
+                "error": "यह UTR नंबर पहले ही दर्ज किया जा चुका है। एक UTR नंबर से केवल एक ही अनुरोध किया जा सकता है।"
+            }
+        raise
+    finally:
+        conn.close()
 
 
 def get_user_payment_requests(user_id: int) -> List[Dict[str, Any]]:
@@ -3938,7 +4023,7 @@ def admin_permanent_delete_users(user_ids: List[int], admin_id: int = 1) -> Dict
 
 
 def admin_review_payment(request_id: int, action: str, admin_id: int, notes: str = "") -> Dict[str, Any]:
-    """Admin approves or rejects a student payment request with multi-tier plan duration."""
+    """Admin approves or rejects a student payment request once (idempotent) and unlocks exact purchased Pro plan or categories."""
     conn = get_db()
     c = conn.cursor()
     c.execute("SELECT * FROM payment_requests WHERE id = ?", (request_id,))
@@ -3948,9 +4033,18 @@ def admin_review_payment(request_id: int, action: str, admin_id: int, notes: str
         return {"success": False, "error": "भुगतान अनुरोध नहीं मिला (Payment request not found)"}
 
     req = dict(req)
+    prev_status = (req.get("status") or "pending").lower()
+    status = "approved" if action == "approve" else "rejected"
+
+    if prev_status == "approved" and status == "approved":
+        conn.close()
+        return {"success": False, "error": "यह भुगतान अनुरोध पहले ही स्वीकृत हो चुका है।"}
+    if prev_status == "rejected" and status == "rejected":
+        conn.close()
+        return {"success": False, "error": "यह भुगतान अनुरोध पहले ही अस्वीकृत हो चुका है।"}
+
     now_dt = datetime.now()
     now_iso = now_dt.isoformat()
-    status = "approved" if action == "approve" else "rejected"
 
     c.execute("""
         UPDATE payment_requests
@@ -3963,25 +4057,72 @@ def admin_review_payment(request_id: int, action: str, admin_id: int, notes: str
     if status == "approved":
         amount = float(req.get("amount") or 100)
         plan_str = str(req.get("plan_name") or "")
-        days = 30
-        if "1 वर्ष" in plan_str or "365" in plan_str or "1 Year" in plan_str or amount >= 700:
-            days = 365
-        elif "6 माह" in plan_str or "180" in plan_str or "6 Month" in plan_str or amount >= 400:
-            days = 180
-        elif "3 माह" in plan_str or "90" in plan_str or "3 Month" in plan_str or amount >= 200:
-            days = 90
-        else:
-            days = 30
+        uid = int(req["user_id"])
 
-        admin_grant_subscription(
-            user_id=req["user_id"],
-            plan_name=req["plan_name"],
-            days=days,
-            admin_id=admin_id,
-            notes=f"भुगतान #{request_id} (UTR: {req['transaction_id']}) स्वीकृत"
-        )
+        # Check if request is a Category Unlock purchase
+        cat_ids = []
+        raw_cat_json = req.get("category_ids_json")
+        if raw_cat_json:
+            try:
+                parsed = json.loads(raw_cat_json)
+                if isinstance(parsed, list):
+                    cat_ids = [int(x) for x in parsed if str(x).isdigit()]
+            except Exception:
+                cat_ids = []
+        if not cat_ids and req.get("admin_notes"):
+            try:
+                notes_json = json.loads(req["admin_notes"])
+                if isinstance(notes_json, dict) and isinstance(notes_json.get("category_ids"), list):
+                    cat_ids = [int(x) for x in notes_json["category_ids"] if str(x).isdigit()]
+            except Exception:
+                pass
+
+        is_category_purchase = bool(cat_ids) and ("Categories Unlock" in plan_str or "डिक्टेशन पैकेज" in plan_str or "श्रेणियां" in plan_str)
+        if is_category_purchase:
+            cat_days = int(req.get("plan_days") or 365)
+            unlock_res = unlock_categories_for_user(
+                user_id=uid,
+                category_ids=cat_ids,
+                order_id=f"PAYREQ_{request_id}",
+                duration_days=cat_days
+            )
+            # Also add student notification
+            try:
+                conn_n = get_db()
+                cn = conn_n.cursor()
+                cn.execute("""
+                    INSERT INTO notifications (user_id, title, message, type, created_at)
+                    VALUES (?, '🎯 आपकी कैटेगरीज अनलॉक हो गईं!', ?, 'success', ?)
+                """, (uid, f"भुगतान #{request_id} सत्यापित! आपकी चयनित {len(cat_ids)} श्रेणियां सक्रिय कर दी गई हैं।", now_iso))
+                conn_n.commit()
+                conn_n.close()
+            except Exception:
+                pass
+        else:
+            req_days = req.get("plan_days")
+            if req_days and int(req_days) > 0:
+                days = int(req_days)
+            elif "1 वर्ष" in plan_str or "365" in plan_str or "1 Year" in plan_str or amount >= 700:
+                days = 365
+            elif "6 माह" in plan_str or "180" in plan_str or "6 Month" in plan_str or amount >= 400:
+                days = 180
+            elif "3 माह" in plan_str or "90" in plan_str or "3 Month" in plan_str or amount >= 200:
+                days = 90
+            else:
+                days = 30
+
+            admin_grant_subscription(
+                user_id=uid,
+                plan_name=req["plan_name"],
+                days=days,
+                admin_id=admin_id,
+                notes=f"भुगतान #{request_id} (UTR: {req['transaction_id']}) स्वीकृत"
+            )
+
+        invalidate_categories_cache()
+        invalidate_user_attempts_cache(uid)
         try:
-            award_purchase_commission(req["user_id"], amount, req["transaction_id"])
+            award_purchase_commission(uid, amount, req["transaction_id"])
         except Exception as e:
             print(f"Error awarding commission in review: {e}")
 

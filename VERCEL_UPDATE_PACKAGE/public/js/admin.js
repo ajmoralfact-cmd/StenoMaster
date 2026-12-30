@@ -2910,20 +2910,30 @@ class StenoAdmin {
   }
 
   async reviewPayment(requestId, action) {
-    const notes = prompt(`टिप्पणी दर्ज करें (${action === 'approve' ? 'सदस्यता 30 दिनों के लिए सक्रिय होगी' : 'अनुरोध अस्वीकार होगा'}):`, action === 'approve' ? 'भुगतान सत्यापित एवं स्वीकृत' : 'अमान्य ट्रांजेक्शन आईडी');
+    if (this._reviewingPaymentId === requestId) return;
+    const promptMsg = action === 'approve'
+      ? 'टिप्पणी दर्ज करें (स्वीकृत होते ही छात्र का प्लान / चयनित कैटेगरी तुरंत चालू हो जाएगी):'
+      : 'अस्वीकार करने का कारण दर्ज करें:';
+    const notes = prompt(promptMsg, action === 'approve' ? 'भुगतान सत्यापित एवं स्वीकृत' : 'अमान्य ट्रांजेक्शन आईडी');
     if (notes === null) return;
 
+    this._reviewingPaymentId = requestId;
     try {
-      await stenoApp.apiCall('/api/admin/payments/review', 'POST', {
+      const res = await stenoApp.apiCall('/api/admin/payments/review', 'POST', {
         request_id: requestId,
         action,
         notes
       });
-      stenoApp.showToast(`भुगतान #${requestId} को ${action === 'approve' ? 'स्वीकृत' : 'अस्वीकृत'} किया गया! 🎉`, 'success');
+      if (res && res.success === false) {
+        throw new Error(res.error || 'समीक्षा विफल');
+      }
+      stenoApp.showToast('भुगतान #' + requestId + ' को ' + (action === 'approve' ? 'स्वीकृत' : 'अस्वीकृत') + ' किया गया — छात्र की खरीद तुरंत सक्रिय! 🎉', 'success');
       await this.loadPayments();
       await this.loadUsers();
     } catch (err) {
       stenoApp.showToast('समीक्षा विफल: ' + err.message, 'error');
+    } finally {
+      this._reviewingPaymentId = null;
     }
   }
 

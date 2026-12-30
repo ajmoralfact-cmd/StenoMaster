@@ -934,6 +934,18 @@ class StenoApp {
         const data = await res.json().catch(() => ({}));
         if (res.status === 401 && (data.error === 'concurrent_login' || data.code === 'CONCURRENT_LOGIN_DETECTED')) {
           this.handleConcurrentLoginEviction(data);
+          return;
+        }
+        if (res.ok && data.status === 'active' && this.user) {
+          const prevSub = String(this.user.subscription_status || 'free').toLowerCase();
+          const newSub = String(data.subscription_status || 'free').toLowerCase();
+          const prevCats = Array.isArray(this.user.unlocked_category_ids) ? this.user.unlocked_category_ids.length : 0;
+          const newCats = Number(data.unlocked_cats_count || 0);
+          if ((newSub === 'active' && prevSub !== 'active') || newCats > prevCats) {
+            await this.fetchCurrentUser().catch(() => {});
+            await this.loadCategories().catch(() => {});
+            this.showToast('🎉 आपका भुगतान सत्यापित हो गया! सदस्यता व कक्षाएं सक्रिय हो गई हैं।', 'success');
+          }
         }
       } catch (e) {
         // Ignore temporary network interruptions
@@ -8115,6 +8127,9 @@ ${link}`;
     if (lbl) lbl.textContent = `₹${finalPrice}`;
     const inp = document.getElementById('payAmountInput');
     if (inp) inp.value = finalPrice;
+    const daysInp = document.getElementById('payPlanDaysInput');
+    const planDaysMap = { '1m': 30, '3m': 90, '6m': 180, '1y': 365 };
+    if (daysInp) daysInp.value = planDaysMap[planId] || 30;
     const planNameInp = document.getElementById('payPlanNameInput');
     if (planNameInp) {
       planNameInp.value = `StenoMaster Categories Unlock (${count} श्रेणियां - ₹${finalPrice})`;
@@ -8980,6 +8995,9 @@ ${link}`;
     if (lbl) lbl.textContent = `₹${finalPrice}`;
     const inp = document.getElementById('payAmountInput');
     if (inp) inp.value = finalPrice;
+    const daysInp = document.getElementById('payPlanDaysInput');
+    const planDaysMap = { '1m': 30, '3m': 90, '6m': 180, '1y': 365 };
+    if (daysInp) daysInp.value = planDaysMap[planId] || 30;
 
     const planNameInp = document.getElementById('payPlanNameInput');
     const planNames = {
@@ -9107,9 +9125,10 @@ ${link}`;
       this.openModal('loginModal');
       return;
     }
+    if (this._submittingUtr) return;
 
     const utrInput = document.getElementById('modalUtrInput');
-    const utr = (utrInput ? utrInput.value : '').trim();
+    const utr = (utrInput ? utrInput.value : '').replace(/\s+/g, '').toUpperCase();
     const utrMsg = document.getElementById('modalUtrMsg');
 
     if (!utr || utr.length < 8) {
@@ -9119,6 +9138,7 @@ ${link}`;
     }
 
     const btn = document.getElementById('modalSubmitUtrBtn');
+    this._submittingUtr = true;
     if (btn) {
       btn.disabled = true;
       btn.textContent = 'सत्यापित हो रहा है...';
@@ -9130,35 +9150,46 @@ ${link}`;
         planName += ` [Promo: ${this.appliedPromoCode}]`;
       }
       const amount = this.currentCheckoutPayableAmount || 100;
+      const isCatMode = this.currentCheckoutPlanId === 'category' || this.currentCheckoutPlanId === 'categories';
+      const catIds = isCatMode && this.selectedCategoryCheckout && Array.isArray(this.selectedCategoryCheckout.category_ids)
+        ? this.selectedCategoryCheckout.category_ids
+        : null;
+      const planDaysMap = { '1m': 30, '3m': 90, '6m': 180, '1y': 365, 'category': 365, 'categories': 365 };
+      const planDays = planDaysMap[this.currentCheckoutPlanId] || null;
 
       const res = await this.apiCall('/api/subscription/request-payment', 'POST', {
         transaction_id: utr,
         plan_name: planName,
         amount: amount,
+        category_ids: catIds,
+        plan_days: planDays,
         promo_code: this.appliedPromoCode || null
       });
 
       if (res && res.success) {
+        if (utrInput) utrInput.value = '';
         if (utrMsg) {
           utrMsg.style.display = 'block';
           utrMsg.style.color = '#15803d';
-          utrMsg.innerHTML = '✅ <strong>अनुरोध प्राप्त हुआ!</strong> आपका भुगतान सत्यापित होते ही प्रो सदस्यता चालू कर दी जाएगी।';
+          utrMsg.innerHTML = '✅ <strong>अनुरोध प्राप्त हुआ!</strong> आपका भुगतान सत्यापित होते ही प्रो सदस्यता/कैटेगरी तुरंत चालू कर दी जाएगी।';
         }
         this.showToast('🎉 भुगतान अनुरोध जमा हो गया! सत्यापन के बाद आपका प्लान सक्रिय हो जाएगा।', 'success');
         setTimeout(() => {
           this.closeModal('directUpiPaymentModal');
         }, 2500);
       } else {
-        if (utrMsg) {
-          utrMsg.style.display = 'block';
-          utrMsg.style.color = '#dc2626';
-          utrMsg.textContent = (res && res.error) || 'सबमिट करने में त्रुटि आई। कृपया पुनः प्रयास करें।';
-        }
-        this.showToast((res && res.error) || 'त्रुटि आई', 'error');
+        throw new Error((res && res.error) || 'सबमिट करने में त्रुटि आई। कृपया पुनः प्रयास करें।');
       }
     } catch (e) {
-      this.showToast('नेटवर्क त्रुटि। कृपया Telegram पर संपर्क करें।', 'error');
+      const errMsg = (e && e.message) || 'नेटवर्क त्रुटि। कृपया पुनः प्रयास करें।';
+      if (utrMsg) {
+        utrMsg.style.display = 'block';
+        utrMsg.style.color = '#dc2626';
+        utrMsg.textContent = errMsg;
+      }
+      this.showToast(errMsg, 'error');
     } finally {
+      this._submittingUtr = false;
       if (btn) {
         btn.disabled = false;
         btn.textContent = 'सबमिट करें ✓';
@@ -9175,9 +9206,10 @@ ${link}`;
       window.location.href = `/?auth=login&return_to=${encodeURIComponent(returnUrl)}&reason=purchase`;
       return;
     }
+    if (this._submittingUtr) return;
 
     const utrInput = document.getElementById('payTransactionIdInput');
-    const utr = (utrInput ? utrInput.value : '').trim();
+    const utr = (utrInput ? utrInput.value : '').replace(/\s+/g, '').toUpperCase();
     const amtInput = document.getElementById('payAmountInput');
     const amount = amtInput ? parseFloat(amtInput.value) || 100 : 100;
     const planNameInput = document.getElementById('payPlanNameInput');
@@ -9185,6 +9217,13 @@ ${link}`;
     if (this.appliedPromoCode) {
       planName += ` [Promo: ${this.appliedPromoCode}]`;
     }
+    const daysInput = document.getElementById('payPlanDaysInput');
+    const planDays = daysInput ? (parseInt(daysInput.value, 10) || null) : null;
+    const isCatPlan = planName.includes('Categories Unlock') || planName.includes('डिक्टेशन पैकेज');
+    const catIds = isCatPlan && this.selectedCategoryCheckout && Array.isArray(this.selectedCategoryCheckout.category_ids)
+      ? this.selectedCategoryCheckout.category_ids
+      : null;
+
     const msgEl = document.getElementById('paymentSubmitMsg');
     const submitBtn = document.getElementById('submitPaymentBtn');
 
@@ -9194,6 +9233,7 @@ ${link}`;
       return;
     }
 
+    this._submittingUtr = true;
     if (submitBtn) {
       submitBtn.disabled = true;
       submitBtn.textContent = 'सत्यापित हो रहा है... ⏳';
@@ -9204,6 +9244,8 @@ ${link}`;
         transaction_id: utr,
         plan_name: planName,
         amount: amount,
+        category_ids: catIds,
+        plan_days: planDays,
         promo_code: this.appliedPromoCode || null
       });
 
@@ -9211,7 +9253,7 @@ ${link}`;
         if (msgEl) {
           msgEl.style.display = 'block';
           msgEl.style.color = '#15803d';
-          msgEl.innerHTML = '✅ <strong>अनुरोध प्राप्त हुआ!</strong> आपका भुगतान सत्यापित होते ही प्रो सदस्यता चालू कर दी जाएगी।';
+          msgEl.innerHTML = '✅ <strong>अनुरोध प्राप्त हुआ!</strong> आपका भुगतान सत्यापित होते ही प्रो सदस्यता/कैटेगरी तुरंत चालू कर दी जाएगी।';
         }
         this.showToast('🎉 भुगतान अनुरोध जमा हो गया! सत्यापन के बाद आपका प्लान सक्रिय हो जाएगा।', 'success');
         if (utrInput) utrInput.value = '';
@@ -9219,13 +9261,15 @@ ${link}`;
         throw new Error(res?.error || 'भुगतान अनुरोध दर्ज नहीं हो सका।');
       }
     } catch (err) {
-      this.showToast(err.message || 'UTR सबमिशन विफल रहा।', 'error');
+      const errMsg = (err && err.message) || 'UTR सबमिशन विफल रहा।';
+      this.showToast(errMsg, 'error');
       if (msgEl) {
         msgEl.style.display = 'block';
         msgEl.style.color = '#dc2626';
-        msgEl.textContent = 'त्रुटि: ' + (err.message || 'सबमिशन विफल रहा।');
+        msgEl.textContent = 'त्रुटि: ' + errMsg;
       }
     } finally {
+      this._submittingUtr = false;
       if (submitBtn) {
         submitBtn.disabled = false;
         submitBtn.textContent = 'मैन्युअल UTR सबमिट करें';

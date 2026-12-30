@@ -1314,11 +1314,13 @@ class StenoMasterHandler(http.server.SimpleHTTPRequestHandler):
             if not user:
                 self._send_auth_required()
                 return
-            data = self._read_json_body()
-            txn_id = data.get('transaction_id', '').strip()
+            data = self._read_json_body() or {}
+            txn_id = str(data.get('transaction_id') or '').strip()
             plan_name = data.get('plan_name', 'StenoMaster Pro — 1 Month (₹100/माह)')
             amount = float(data.get('amount', 100))
             screenshot_url = data.get('screenshot_url', '')
+            category_ids = data.get('category_ids') if isinstance(data.get('category_ids'), list) else None
+            plan_days = data.get('plan_days')
             promo_code = str(data.get('promo_code') or '').strip().upper()
             if not promo_code and '[Promo:' in plan_name:
                 m = re.search(r'\[Promo:\s*([^\]]+)\]', plan_name, re.IGNORECASE)
@@ -1329,7 +1331,21 @@ class StenoMasterHandler(http.server.SimpleHTTPRequestHandler):
                 self._send_json(400, {"error": "यूटीआर / ट्रांजेक्शन आईडी आवश्यक है (Transaction ID is required)"})
                 return
 
-            req_id = db.create_payment_request(user['user_id'], plan_name, amount, txn_id, screenshot_url)
+            pay_res = db.create_payment_request(
+                user['user_id'],
+                plan_name,
+                amount,
+                txn_id,
+                screenshot_url,
+                category_ids=category_ids,
+                plan_days=plan_days
+            )
+            if not pay_res.get("success"):
+                code = 409 if pay_res.get("duplicate") else 400
+                self._send_json(code, {"success": False, "duplicate": bool(pay_res.get("duplicate")), "error": pay_res.get("error")})
+                return
+
+            req_id = pay_res["request_id"]
             if promo_code:
                 try:
                     db.set_user_promo_code(user['user_id'], promo_code)
@@ -1338,7 +1354,7 @@ class StenoMasterHandler(http.server.SimpleHTTPRequestHandler):
             self._send_json(201, {
                 "success": True,
                 "request_id": req_id,
-                "message": "भुगतान अनुरोध सफलतापूर्वक जमा किया गया। एडमिन सत्यापन के बाद सदस्यता सक्रिय होगी।"
+                "message": "भुगतान अनुरोध सफलतापूर्वक जमा किया गया। एडमिन सत्यापन के बाद सदस्यता तुरंत सक्रिय होगी।"
             })
             return
 
@@ -1566,14 +1582,21 @@ class StenoMasterHandler(http.server.SimpleHTTPRequestHandler):
             import json
             cat_notes = json.dumps({"category_ids": cat_ids, "all_in_one": all_in_one, "order_id": order_id})
             plan_str = "All-In-One Pass" if all_in_one else f"Categories Unlock ({len(cat_ids)} श्रेणियां)"
-            req_id = db.create_payment_request(
+            pay_res = db.create_payment_request(
                 user_id=user['user_id'],
                 plan_name=plan_str,
-                amount=str(amount),
-                utr_number=utr,
-                receipt_url=receipt_url,
-                notes=cat_notes
+                amount=float(amount or 0),
+                transaction_id=utr,
+                screenshot_url=receipt_url,
+                category_ids=[] if all_in_one else cat_ids,
+                plan_days=30 if all_in_one else 365,
+                admin_notes=cat_notes
             )
+            if not pay_res.get("success"):
+                code = 409 if pay_res.get("duplicate") else 400
+                self._send_json(code, {"success": False, "duplicate": bool(pay_res.get("duplicate")), "error": pay_res.get("error")})
+                return
+            req_id = pay_res["request_id"]
             self._send_json(200, {
                 "success": True,
                 "request_id": req_id,
@@ -2311,7 +2334,8 @@ class StenoMasterHandler(http.server.SimpleHTTPRequestHandler):
                     self._send_json(400, {"error": "मान्य request_id एवं action ('approve' अथवा 'reject') आवश्यक है"})
                     return
                 res = db.admin_review_payment(int(req_id), action, user['user_id'], notes)
-                self._send_json(200, res)
+                status_code = 200 if res.get('success') else 400
+                self._send_json(status_code, res)
                 return
 
             if path == '/api/admin/withdrawals/review':
