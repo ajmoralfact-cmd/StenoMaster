@@ -812,15 +812,6 @@ class StenoMasterHandler(http.server.SimpleHTTPRequestHandler):
             return
 
         if path == '/api/subscription/details':
-            # Promo Code support for Category Checkout
-            promo_code = str(data.get('promo_code') or '').strip().upper()
-            if promo_code:
-                pinfo = validate_promo_code(promo_code)
-                if pinfo.get('valid'):
-                    discount_pct = pinfo['discount_percent']
-                    discount_amount = round(total_amount * (discount_pct / 100.0), 2)
-                    total_amount = max(1.0, round(total_amount - discount_amount, 2))
-
             admin_settings = db.get_admin_settings()
             sub_info = db.get_user_subscription_info(user['user_id']) if user else {
                 "is_premium": False,
