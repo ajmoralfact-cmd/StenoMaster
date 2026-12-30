@@ -1051,7 +1051,7 @@ class StenoApp {
   async ensureTranslations() {
     if (window.STENO_UI_TRANSLATIONS) return window.STENO_UI_TRANSLATIONS;
     if (this._translationsPromise) return this._translationsPromise;
-    this._translationsPromise = this.loadScript('/js/i18n_translations.min.js?v=2.0')
+    this._translationsPromise = this.loadScript('/js/i18n_translations.min.js?v=2.1')
       .catch(e => {
         console.warn('Failed to load i18n translations:', e);
       });
@@ -1084,6 +1084,22 @@ class StenoApp {
     this.currentLang = isEn ? 'en' : 'hi';
     document.documentElement.setAttribute('data-app-lang', this.currentLang);
     document.documentElement.setAttribute('lang', isEn ? 'en' : 'hi');
+
+    // Translate document title safely
+    if (!this._origDocTitle && /[\u0900-\u097F]/.test(document.title || '')) {
+      this._origDocTitle = document.title;
+    }
+    const uiDictTitle = window.STENO_UI_TRANSLATIONS || {};
+    if (isEn) {
+      const baseT = this._origDocTitle || document.title || '';
+      if (uiDictTitle[baseT] && uiDictTitle[baseT].en) {
+        document.title = uiDictTitle[baseT].en;
+      } else if (/[\u0900-\u097F]/.test(baseT)) {
+        document.title = this._translateDynamicHindiToEn(baseT);
+      }
+    } else if (this._origDocTitle) {
+      document.title = this._origDocTitle;
+    }
 
     // Update all language toggle buttons (header/nav/etc)
     document.querySelectorAll('.lang-toggle-btn').forEach(btn => {
@@ -1153,6 +1169,13 @@ class StenoApp {
     }
     if (this.activeView === 'categories' && this.categories && this.categories.length) {
       this.renderCategories();
+    }
+    const catCheckoutModal = document.getElementById('categoryCheckoutModal');
+    if (catCheckoutModal && catCheckoutModal.style.display === 'flex' && typeof this.setCategoryCheckoutDuration === 'function') {
+      this.setCategoryCheckoutDuration(this.selectedCategoryMonths || 1);
+    }
+    if (document.getElementById('subCategoryPlansWrap') && typeof this.renderCategorySubscriptionView === 'function') {
+      try { this.renderCategorySubscriptionView(); } catch (e) {}
     }
 
     // Update typing engine UI buttons if available (without touching typing passage or input)
@@ -1287,18 +1310,110 @@ class StenoApp {
     }
   }
 
+  _translateDynamicHindiToEn(text) {
+    if (!text || !/[\u0900-\u097F]/.test(text)) return text;
+    let out = String(text);
+
+    // Protect exact dictionary match first
+    const dict = window.STENO_UI_TRANSLATIONS || {};
+    const tTrim = out.trim();
+    if (dict[tTrim] && dict[tTrim].en) {
+      return out.replace(tTrim, dict[tTrim].en);
+    }
+
+    // Whole-phrase & dynamic numeric rules (only called on non-excluded UI nodes!)
+    const rules = [
+      [/सभी\s*822\+\s*हिंदी\s*व\s*इंग्लिश\s*डिक्टेशन्स\s*(.+?)\s*(?:के लिए|हेतु)\s*अनलॉक/g, (_, d) => 'Unlock all 822+ Hindi & English dictations for ' + this._translateDynamicHindiToEn(d)],
+      [/सभी\s*(\d+)\s*कक्षाएं\s*₹([\d,]+)\/माह\s*से\s*अनलॉक\s*करें/g, 'Unlock All $1 Classes from ₹$2/mo'],
+      [/पूरी\s*श्रेणी\s*अनलॉक\s*करें/g, 'Unlock Full Category'],
+      [/अवधि\s*चुनकर\s*अनलॉक\s*करें\s*\(₹([\d,]+)\/माह\s*से\)/g, 'Choose Plan & Unlock (From ₹$1/mo)'],
+      [/अवधि\s*चुनकर\s*अनलॉक\s*करें/g, 'Choose Plan & Unlock'],
+      [/सभी\s*24\s*वॉल्यूम\s*•\s*(\d+)\s*डिक्टेशन्स\s*\(संपूर्ण\s*पैकेज\)/g, 'All 24 Volumes • $1 Dictations (Complete Package)'],
+      [/अथवा\s*व्यक्तिगत\s*(?:श्रेणियाँ|कैटेगरीज)\s*चुनें\s*\(₹(\d+)\/माह\s*से\)\s*:/g, 'Or Select Individual Categories (From ₹$1/mo):'],
+      [/कितने\s*महीने\s*के\s*लिए\s*चाहिए\?\s*\(अवधि\s*चुनें\)\s*:/g, 'Select Validity Duration:'],
+      [/अवधि\s*चुनें\s*:/g, 'Select Duration:'],
+      [/वैधता\s*अवधि\s*चुनें\s*:/g, 'Select Validity:'],
+      [/₹([\d,]+)\s*पैक\s*में\s*शामिल/g, 'Included in ₹$1 Pack'],
+      [/पहले\s*से\s*अनलॉक/g, 'Already Unlocked'],
+      [/भुगतान\s*के\s*लिए\s*आगे\s*बढ़ें/g, 'Proceed to Payment'],
+      [/सदस्यता\s*व\s*भुगतान\s*सेक्शन\s*में\s*जाएं/g, 'Go to Subscription & Payments'],
+      [/भुगतान\s*जारी\s*रखें/g, 'Continue to Payment'],
+      [/चयनित\s*कैटेगरीज\s*:/g, 'Selected Categories:'],
+      [/चयनित\s*:/g, 'Selected:'],
+      [/कुल\s*देय\s*राशि\s*:/g, 'Total Payable:'],
+      [/कुल\s*:/g, 'Total:'],
+      [/वैधता\s*:/g, 'Validity:'],
+      [/(\d+)\s*माह\s*\((\d+)\s*दिन\)\s*वैधता/g, (_, m, d) => m + ' ' + (Number(m) === 1 ? 'Month' : 'Months') + ' (' + d + ' Days) Validity'],
+      [/(\d+)\s*वर्ष\s*\((\d+)\s*दिन\)\s*वैधता/g, '$1 Year ($2 Days) Validity'],
+      [/(\d+)\s*माह\s*\((\d+)\s*दिन\)/g, (_, m, d) => m + ' ' + (Number(m) === 1 ? 'Month' : 'Months') + ' (' + d + ' Days)'],
+      [/(\d+)\s*वर्ष\s*\((\d+)\s*दिन\)/g, '$1 Year ($2 Days)'],
+      [/1\s*माह\s*प्लान/g, '1 Month Plan'],
+      [/(\d+)\s*माह\s*प्लान/g, '$1 Months Plan'],
+      [/\/?\s*1\s*माह/g, (s) => s.startsWith('/') ? '/ 1 Month' : '1 Month'],
+      [/\/?\s*(\d+)\s*माह/g, (s, n) => (s.startsWith('/') ? '/ ' : '') + n + (Number(n) === 1 ? ' Month' : ' Months')],
+      [/\/?\s*1\s*वर्ष/g, (s) => s.startsWith('/') ? '/ 1 Year' : '1 Year'],
+      [/\/?\s*(\d+)\s*वर्ष/g, (s, n) => (s.startsWith('/') ? '/ ' : '') + n + ' Years'],
+      [/₹([\d,]+)\/माह\s*से\s*शुरू/g, 'From ₹$1/mo'],
+      [/₹([\d,]+)\/माह\s*से/g, 'From ₹$1/mo'],
+      [/₹([\d,]+)\/माह/g, '₹$1/mo'],
+      [/₹([\d,]+)\s*में\s*खरीदें/g, 'Buy for ₹$1'],
+      [/मात्र\s*₹([\d,]+)\/माह/g, 'Only ₹$1/mo'],
+      [/₹([\d,]+)\s*(?:की\s*)?बचत/g, 'Save ₹$1'],
+      [/(\d+)%\s*(?:की\s*भारी\s*|सबसे\s*बड़ी\s*|फ्लैट\s*)?छूट/g, '$1% OFF'],
+      [/(\d+)\s*🪙\s*से\s*अनलॉक/g, 'Unlock with $1 🪙'],
+      [/मूल्य:\s*₹(\d+)\s*=\s*(\d+)\s*कॉइन्स/g, 'Value: ₹$1 = $2 Coins'],
+      [/(\d+)\s*डिक्टेशन्स/g, '$1 Dictations'],
+      [/सिंगल\s*वॉल्यूम/g, 'Single Volume'],
+      [/(\d+)\s*कुल\s*टेस्ट/g, '$1 Total Tests'],
+      [/(\d+)\s*फ्री\s*डेमो\s*टेस्ट/g, '$1 Free Demo Tests'],
+      [/(\d+)\s*फ्री\s*डेमो/g, '$1 Free Demos'],
+      [/(\d+)\s*कक्षाएं/g, '$1 Classes'],
+      [/(\d+)\s*टेस्ट\s*पूर्ण/g, '$1 Tests Completed'],
+      [/(\d+)\s*दिन\s*शेष/g, '$1 Days Left'],
+      [/(\d+)\s*दिन/g, '$1 Days'],
+      [/(\d+)\s*मिनट/g, '$1 Mins'],
+      [/(\d+)\s*सेकंड/g, '$1 Secs'],
+      [/(\d+[\d\-]*)\s*शब्द\s*प्रति\s*डिक्टेशन/g, '$1 words per dictation'],
+      [/(\d+[\d\-]*)\s*शब्द/g, '$1 words'],
+      [/(\d+)\s*WPM\s*हिंदी\s*(?:स्टेनो\s*)?टेस्ट/g, '$1 WPM Hindi Test'],
+      [/(\d+)\s*\/\s*(\d+)\s*अनलॉक/g, '$1 / $2 Unlocked'],
+      [/चेतावनी\s*स्ट्राइक:\s*(\d+)\s*\/\s*(\d+)/g, 'Warning Strike: $1 / $2'],
+      [/अधिकतम\s*रिकॉर्ड:\s*(\d+)\s*दिन/g, 'Best Record: $1 Days'],
+      [/अनलॉक\s*करें/g, 'Unlock'],
+      [/वैधता/g, 'Validity'],
+      [/मासिक\s*\/\s*ऑल-इन-वन\s*प्लान/g, 'Monthly / All-in-One Plans'],
+      [/कैटेगरी\s*अनुसार\s*प्लान/g, 'Category-wise Plan'],
+      [/लॉगआउट\s*करें/g, 'Logout'],
+      [/लॉगिन\s*करें/g, 'Login'],
+      [/रद्द\s*करें/g, 'Cancel'],
+      [/देखें/g, 'View'],
+      [/सब\s*चुनें/g, 'Select All'],
+      [/कॉपी\s*करें/g, 'Copy'],
+      [/हिंदी\s*डिक्टेशन/g, 'Hindi Dictation'],
+      [/हिंदी\s*टेस्ट/g, 'Hindi Test'],
+      [/ऑडियो\s*सहित/g, 'With Audio'],
+      [/मानक\s*ऑडियो/g, 'Standard Audio'],
+      [/तुरंत\s*AI\s*मूल्यांकन/g, 'Instant AI Evaluation'],
+    ];
+
+    for (const [rx, rep] of rules) {
+      out = out.replace(rx, rep);
+    }
+    return out;
+  }
+
   translateDOM(root = document.body, lang = this.currentLang) {
     if (!root) return;
     const isEn = (lang === 'en');
     const dict = window.STENO_UI_TRANSLATIONS || {};
+    if (!this._i18nOrigNodeText) this._i18nOrigNodeText = new WeakMap();
+    if (!this._i18nOrigAttrMap) this._i18nOrigAttrMap = new WeakMap();
 
     const isExcluded = (node) => {
       if (!node) return false;
       const el = (node.nodeType === Node.ELEMENT_NODE) ? node : node.parentElement;
       if (!el) return false;
       // Core Hindi passages & titles must NEVER be translated or modified!
-      // Core Hindi passages & titles must NEVER be translated or modified!
-      // Do NOT check [lang="hi"] on <html> or <body>!
       const langEl = el.closest('[lang="hi"]');
       if (langEl && langEl !== document.documentElement && langEl !== document.body) return true;
       if (el.closest('hindi-root, .notranslate, .skiptranslate, [translate="no"]')) return true;
@@ -1327,7 +1442,19 @@ class StenoApp {
     }
 
     for (const node of nodes) {
-      const originalText = node.nodeValue;
+      const currentVal = node.nodeValue;
+      if (!this._i18nOrigNodeText.has(node) && /[\u0900-\u097F]/.test(currentVal)) {
+        this._i18nOrigNodeText.set(node, currentVal);
+      }
+      if (!isEn) {
+        const origHi = this._i18nOrigNodeText.get(node);
+        if (origHi && origHi !== currentVal) {
+          node.nodeValue = origHi;
+          continue;
+        }
+      }
+
+      const originalText = currentVal;
       const trimmed = originalText.trim();
       if (!trimmed) continue;
 
@@ -1341,14 +1468,13 @@ class StenoApp {
       }
 
       // 1b. Symbol / Emoji / Arrow stripped matching
-      // Handles strings like "🚀 सबमिट करें" -> "🚀 Submit Practice" or "अभ्यास शुरू करें →" -> "Start Practice →"
-      const mLead = trimmed.match(/^([\p{Extended_Pictographic}\u2600-\u27bf\ufe0f\s*•—➔▶→←+]+)(.+)$/u);
+      const mLead = trimmed.match(/^([\p{Extended_Pictographic}\u2600-\u27bf\ufe0f\s*•—➔▶→←+✓✔⚡👑⏱️💳]+)(.+)$/u);
       if (mLead && mLead[2] && mLead[2].trim()) {
         const lead = mLead[1];
         const core = mLead[2].trim();
         if (dict[core]) {
           const rep = isEn ? dict[core].en : dict[core].hi;
-          if (rep) {
+          if (rep && rep !== core) {
             node.nodeValue = originalText.replace(trimmed, lead + rep);
             continue;
           }
@@ -1360,7 +1486,7 @@ class StenoApp {
         const trail = mTrail[2];
         if (dict[core]) {
           const rep = isEn ? dict[core].en : dict[core].hi;
-          if (rep) {
+          if (rep && rep !== core) {
             node.nodeValue = originalText.replace(trimmed, rep + ' ' + trail);
             continue;
           }
@@ -1369,19 +1495,16 @@ class StenoApp {
 
       // 2. Bilingual Pattern Matching
       if (isEn) {
-        // Pattern: "हिंदी (English)" -> "English" (remove bracketed Hindi / extract English)
         const mHiEn = trimmed.match(/^[\u0900-\u097F\s\d,.:;'"!?/\-+]+?\s*\(([\w\s/&+\-.:]+)\)$/);
         if (mHiEn) {
           node.nodeValue = originalText.replace(trimmed, mHiEn[1].trim());
           continue;
         }
-        // Pattern: "English (हिंदी)" -> "English" (remove bracketed Hindi)
         const mEnHi = trimmed.match(/^([\w\s/&+\-.:]+?)\s*\([\u0900-\u097F\s\d,.:;'"!?/\-+]+\)$/);
         if (mEnHi) {
           node.nodeValue = originalText.replace(trimmed, mEnHi[1].trim());
           continue;
         }
-        // Pattern: "हिंदी / English" -> "English"
         if (trimmed.includes('/') && /[\u0900-\u097F]/.test(trimmed) && /[a-zA-Z]/.test(trimmed)) {
           const parts = trimmed.split('/').map(p => p.trim());
           const eng = parts.find(p => /^[A-Za-z0-9\s&+\-.:]+$/.test(p));
@@ -1390,21 +1513,25 @@ class StenoApp {
             continue;
           }
         }
+        // 3. Dynamic Hindi -> English UI translator
+        if (/[\u0900-\u097F]/.test(trimmed)) {
+          const dynEn = this._translateDynamicHindiToEn(trimmed);
+          if (dynEn && dynEn !== trimmed) {
+            node.nodeValue = originalText.replace(trimmed, dynEn);
+            continue;
+          }
+        }
       } else {
-        // In Hindi Mode:
-        // Pattern: "हिंदी (English)" -> "हिंदी" (strip bracketed English)
         const mHiEn = trimmed.match(/^([\u0900-\u097F\s\d,.:;'"!?/\-+]+?)\s*\([\w\s/&+\-.:]+\)$/);
         if (mHiEn) {
           node.nodeValue = originalText.replace(trimmed, mHiEn[1].trim());
           continue;
         }
-        // Pattern: "English (हिंदी)" -> "हिंदी"
         const mEnHi = trimmed.match(/^[\w\s/&+\-.:]+?\s*\(([\u0900-\u097F\s\d,.:;'"!?/\-+]+)\)$/);
         if (mEnHi) {
           node.nodeValue = originalText.replace(trimmed, mEnHi[1].trim());
           continue;
         }
-        // Pattern: "हिंदी / English" -> "हिंदी"
         if (trimmed.includes('/') && /[\u0900-\u097F]/.test(trimmed) && /[a-zA-Z]/.test(trimmed)) {
           const parts = trimmed.split('/').map(p => p.trim());
           const hi = parts.find(p => /[\u0900-\u097F]/.test(p));
@@ -1417,36 +1544,42 @@ class StenoApp {
     }
 
     // Translate attributes: title, placeholder, aria-label
-    const interactiveEls = root.querySelectorAll ? root.querySelectorAll('button[title], a[title], input[title], div[title], select[title], input[placeholder], [aria-label]') : [];
+    const interactiveEls = root.querySelectorAll ? root.querySelectorAll('button[title], a[title], input[title], div[title], span[title], select[title], input[placeholder], textarea[placeholder], [aria-label]') : [];
     interactiveEls.forEach(el => {
       if (isExcluded(el)) return;
-      const title = el.getAttribute('title');
-      if (title) {
-        const tTrim = title.trim();
-        if (dict[tTrim]) {
-          el.setAttribute('title', isEn ? dict[tTrim].en : dict[tTrim].hi);
-        } else if (isEn) {
-          const m = tTrim.match(/^[\u0900-\u097F\s\d,.:;'"!?/\-+]+?\s*\(([\w\s/&+\-.:]+)\)$/);
-          if (m) el.setAttribute('title', m[1].trim());
-        } else {
-          const m = tTrim.match(/^([\u0900-\u097F\s\d,.:;'"!?/\-+]+?)\s*\([\w\s/&+\-.:]+\)$/);
-          if (m) el.setAttribute('title', m[1].trim());
-        }
+      let saved = this._i18nOrigAttrMap.get(el);
+      if (!saved) {
+        saved = {};
+        this._i18nOrigAttrMap.set(el, saved);
       }
-      const ph = el.getAttribute('placeholder');
-      if (ph) {
-        const pTrim = ph.trim();
-        if (dict[pTrim]) {
-          el.setAttribute('placeholder', isEn ? dict[pTrim].en : dict[pTrim].hi);
+
+      const transAttr = (attrName) => {
+        const cur = el.getAttribute(attrName);
+        if (!cur) return;
+        if (!saved[attrName] && /[\u0900-\u097F]/.test(cur)) saved[attrName] = cur;
+        if (!isEn) {
+          if (saved[attrName] && saved[attrName] !== cur) el.setAttribute(attrName, saved[attrName]);
+          return;
         }
-      }
-      const aria = el.getAttribute('aria-label');
-      if (aria) {
-        const aTrim = aria.trim();
-        if (dict[aTrim]) {
-          el.setAttribute('aria-label', isEn ? dict[aTrim].en : dict[aTrim].hi);
+        const tr = cur.trim();
+        if (dict[tr] && dict[tr].en) {
+          el.setAttribute(attrName, dict[tr].en);
+          return;
         }
-      }
+        const m = tr.match(/^[\u0900-\u097F\s\d,.:;'"!?/\-+]+?\s*\(([\w\s/&+\-.:]+)\)$/);
+        if (m) {
+          el.setAttribute(attrName, m[1].trim());
+          return;
+        }
+        if (/[\u0900-\u097F]/.test(tr)) {
+          const dyn = this._translateDynamicHindiToEn(tr);
+          if (dyn && dyn !== tr) el.setAttribute(attrName, dyn);
+        }
+      };
+
+      transAttr('title');
+      transAttr('placeholder');
+      transAttr('aria-label');
     });
   }
 
@@ -3169,14 +3302,15 @@ class StenoApp {
       }
 
       // Sync Mobile Sub-Toolbar Auth Button (Login for Guest, Logout for Logged-in User)
+      const isEnUi = this.currentLang === 'en';
       if (mobileSubAuthBtn) {
         if (isLogged) {
           if (mobileSubAuthText) mobileSubAuthText.textContent = '🚪 Logout';
-          mobileSubAuthBtn.title = 'लॉगआउट (Logout)';
+          mobileSubAuthBtn.title = isEnUi ? 'Logout' : 'लॉगआउट (Logout)';
           mobileSubAuthBtn.onclick = () => this.logout();
         } else {
-          if (mobileSubAuthText) mobileSubAuthText.textContent = '👤 लॉगिन';
-          mobileSubAuthBtn.title = 'लॉगिन / साइन-अप (Login)';
+          if (mobileSubAuthText) mobileSubAuthText.textContent = isEnUi ? '👤 Login' : '👤 लॉगिन';
+          mobileSubAuthBtn.title = isEnUi ? 'Login / Sign Up' : 'लॉगिन / साइन-अप (Login)';
           mobileSubAuthBtn.onclick = () => this.openModal('loginModal');
         }
       }
@@ -3215,7 +3349,7 @@ class StenoApp {
       const mwcProBadge = document.getElementById('mwcProBadge');
 
       if (isLogged && this.user) {
-        const displayName = this.user.display_name || this.user.username || 'विद्यार्थी';
+        const displayName = this.user.display_name || this.user.username || (isEnUi ? 'Student' : 'विद्यार्थी');
         const initial = (displayName.charAt(0) || 'S').toUpperCase();
         if (mwcStudentName) mwcStudentName.textContent = displayName;
         if (mwcAvatarInitial) mwcAvatarInitial.textContent = initial;
@@ -3224,10 +3358,10 @@ class StenoApp {
           mwcProBadge.innerHTML = isPro ? '<span>👑 PRO</span>' : '<span>⚡ FREE</span>';
         }
       } else {
-        if (mwcStudentName) mwcStudentName.textContent = 'विद्यार्थी';
+        if (mwcStudentName) mwcStudentName.textContent = isEnUi ? 'Student' : 'विद्यार्थी';
         if (mwcAvatarInitial) mwcAvatarInitial.textContent = 'S';
         if (mwcProBadge) {
-          mwcProBadge.innerHTML = '<span onclick="stenoApp.openModal(\'loginModal\')" style="cursor:pointer;">लॉगिन</span>';
+          mwcProBadge.innerHTML = '<span onclick="stenoApp.openModal(\'loginModal\')" style="cursor:pointer;">' + (isEnUi ? 'Login' : 'लॉगिन') + '</span>';
         }
       }
 
@@ -3316,15 +3450,15 @@ class StenoApp {
       </a>
       <a href="/80-wpm-hindi-steno-test" class="nav-item" title="80 WPM Hindi Steno Test">
         <div class="nav-item-icon-bubble" style="background:#e0f2fe; color:#0284c7;">⚡</div>
-        <span class="nav-item-title">80 WPM हिंदी टेस्ट</span>
+        <span class="nav-item-title">${isEn ? '80 WPM Hindi Test' : '80 WPM हिंदी टेस्ट'}</span>
       </a>
       <a href="/90-wpm-hindi-steno-test" class="nav-item" title="90 WPM Hindi Steno Test">
         <div class="nav-item-icon-bubble" style="background:#fef3c7; color:#d97706;">📰</div>
-        <span class="nav-item-title">90 WPM हिंदी टेस्ट</span>
+        <span class="nav-item-title">${isEn ? '90 WPM Hindi Test' : '90 WPM हिंदी टेस्ट'}</span>
       </a>
       <a href="/100-wpm-hindi-steno-test" class="nav-item" title="100 WPM Hindi Steno Test">
         <div class="nav-item-icon-bubble" style="background:#f3e8ff; color:#7c3aed;">🚀</div>
-        <span class="nav-item-title">100 WPM हिंदी टेस्ट</span>
+        <span class="nav-item-title">${isEn ? '100 WPM Hindi Test' : '100 WPM हिंदी टेस्ट'}</span>
       </a>
     `;
 
@@ -7327,10 +7461,10 @@ ${link}`;
             <div class="cat-middle-specs" style="display:flex; flex-direction:column; gap:6px;">
               <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
                 <span style="background:rgba(2,132,199,0.1); color:#0284c7; border:1px solid rgba(2,132,199,0.25); font-weight:800; font-size:0.8rem; padding:4px 10px; border-radius:8px; display:inline-flex; align-items:center; gap:4px;">
-                  ⚡ ${(String(cat.slug||'') === 'hindi-100wpm-special') ? '100 WPM (मानक ऑडियो)' : (Number(cat.id) === 130 || Number(cat.id) === 131) ? '90 WPM (मानक ऑडियो)' : (Number(cat.id) === 132 || String(cat.slug||'').includes('kailash')) ? '80 - 100 WPM (English)' : '80 - 100 WPM'}
+                  ⚡ ${(String(cat.slug||'') === 'hindi-100wpm-special') ? (isEn ? '100 WPM (Standard Audio)' : '100 WPM (मानक ऑडियो)') : (Number(cat.id) === 130 || Number(cat.id) === 131) ? (isEn ? '90 WPM (Standard Audio)' : '90 WPM (मानक ऑडियो)') : (Number(cat.id) === 132 || String(cat.slug||'').includes('kailash')) ? '80 - 100 WPM (English)' : '80 - 100 WPM'}
                 </span>
                 <span style="background:rgba(99,102,241,0.1); color:#4f46e5; border:1px solid rgba(99,102,241,0.25); font-weight:800; font-size:0.8rem; padding:4px 10px; border-radius:8px; display:inline-flex; align-items:center; gap:4px;">
-                  📝 ${(Number(cat.id) === 132 || String(cat.slug||'').includes('kailash')) ? (isEn ? '800 words • 24 Volumes' : '800 शब्द • 24 वॉल्यूम') : (String(cat.slug||'') === 'hindi-100wpm-special' ? '350-400 शब्द • 100 WPM' : (Number(cat.id) === 126 || Number(cat.id) === 129 ? '400 शब्द' : (Number(cat.id) === 130 ? '800 शब्द' : (Number(cat.id) === 131 ? '800-1000 शब्द' : '400 शब्द'))))}
+                  📝 ${(Number(cat.id) === 132 || String(cat.slug||'').includes('kailash')) ? (isEn ? '800 words • 24 Volumes' : '800 शब्द • 24 वॉल्यूम') : (String(cat.slug||'') === 'hindi-100wpm-special' ? (isEn ? '350-400 words • 100 WPM' : '350-400 शब्द • 100 WPM') : (Number(cat.id) === 126 || Number(cat.id) === 129 ? (isEn ? '400 words' : '400 शब्द') : (Number(cat.id) === 130 ? (isEn ? '800 words' : '800 शब्द') : (Number(cat.id) === 131 ? (isEn ? '800-1000 words' : '800-1000 शब्द') : (isEn ? '400 words' : '400 शब्द')))))}
                 </span>
                 <span style="background:rgba(16,185,129,0.1); color:#059669; border:1px solid rgba(16,185,129,0.25); font-weight:800; font-size:0.8rem; padding:4px 10px; border-radius:8px; display:inline-flex; align-items:center; gap:4px;">
                   🎙️ ${isEn ? 'Audio + Steno Notes' : 'ऑडियो + आउटलाइन'}
@@ -8127,7 +8261,13 @@ ${link}`;
 
   getCategoryDurationMeta(months = 1) {
     const m = Number(months) || 1;
-    const map = {
+    const isEn = this.currentLang === 'en';
+    const map = isEn ? {
+      1: { months: 1, days: 30, label: '1 Month (30 Days)', short: '1 Month', proId: '1m', proPrice: 100 },
+      3: { months: 3, days: 90, label: '3 Months (90 Days)', short: '3 Months', proId: '3m', proPrice: 250 },
+      6: { months: 6, days: 180, label: '6 Months (180 Days)', short: '6 Months', proId: '6m', proPrice: 450 },
+      12: { months: 12, days: 365, label: '1 Year (365 Days)', short: '1 Year', proId: '1y', proPrice: 800 }
+    } : {
       1: { months: 1, days: 30, label: '1 माह (30 दिन)', short: '1 माह', proId: '1m', proPrice: 100 },
       3: { months: 3, days: 90, label: '3 माह (90 दिन)', short: '3 माह', proId: '3m', proPrice: 250 },
       6: { months: 6, days: 180, label: '6 माह (180 दिन)', short: '6 माह', proId: '6m', proPrice: 450 },
@@ -8208,18 +8348,21 @@ ${link}`;
   renderCategorySubscriptionView() {
     const wrap = document.getElementById('subCategoryPlansWrap');
     if (!wrap) return;
+    const isEn = this.currentLang === 'en';
 
     const data = this.selectedCategoryCheckout;
     if (!data || !data.categories || data.categories.length === 0) {
       wrap.innerHTML = `
         <div style="background:var(--bg-card); border:2px dashed var(--border); border-radius:16px; padding:32px 20px; text-align:center;">
           <div style="font-size:2.4rem; margin-bottom:8px;">📚</div>
-          <h4 style="margin:0 0 6px 0; font-size:1.15rem; font-weight:800; color:var(--text-main);">कैटेगरी व अवधि अनुसार डिक्टेशन पैकेज (₹29/माह से शुरू)</h4>
+          <h4 style="margin:0 0 6px 0; font-size:1.15rem; font-weight:800; color:var(--text-main);">${isEn ? 'Category & Duration Dictation Packages (From ₹29/mo)' : 'कैटेगरी व अवधि अनुसार डिक्टेशन पैकेज (₹29/माह से शुरू)'}</h4>
           <p style="margin:0 auto 16px auto; max-width:520px; font-size:0.86rem; color:var(--text-muted); line-height:1.5;">
-            अपनी पसंदीदा किताब या वॉल्यूम चुनें और <strong>1 माह, 3 माह, 6 माह या 1 वर्ष</strong> की अवधि के अनुसार कीमत चुनकर तुरंत अनलॉक करें।
+            ${isEn
+              ? 'Choose your favorite book or volume and pick <strong>1 Month, 3 Months, 6 Months or 1 Year</strong> validity to unlock instantly.'
+              : 'अपनी पसंदीदा किताब या वॉल्यूम चुनें और <strong>1 माह, 3 माह, 6 माह या 1 वर्ष</strong> की अवधि के अनुसार कीमत चुनकर तुरंत अनलॉक करें।'}
           </p>
           <button type="button" class="btn-primary" onclick="stenoApp.openMultiCategoryCheckout()" style="padding:10px 24px; font-size:0.92rem; font-weight:800; border-radius:10px;">
-            🛒 कैटेगरीज व महीने चुनें (Select Categories) →
+            🛒 ${isEn ? 'Select Categories & Months' : 'कैटेगरीज व महीने चुनें'} →
           </button>
         </div>
       `;
@@ -8265,17 +8408,17 @@ ${link}`;
           <div>
             <div style="display:flex; align-items:center; gap:8px;">
               <span style="font-size:1.4rem;">📚</span>
-              <h4 style="margin:0; font-size:1.15rem; font-weight:800; color:var(--text-main);">चयनित कैटेगरीज (${data.categories.length})</h4>
+              <h4 style="margin:0; font-size:1.15rem; font-weight:800; color:var(--text-main);">${isEn ? ('Selected Categories (' + data.categories.length + ')') : ('चयनित कैटेगरीज (' + data.categories.length + ')')}</h4>
             </div>
-            <p style="margin:4px 0 0 0; font-size:0.78rem; color:#059669; font-weight:800;">✓ वैधता: ${durMeta.label}</p>
+            <p style="margin:4px 0 0 0; font-size:0.78rem; color:#059669; font-weight:800;">✓ ${isEn ? 'Validity:' : 'वैधता:'} ${durMeta.label}</p>
           </div>
           <button type="button" class="btn-secondary" onclick="stenoApp.openMultiCategoryCheckout()" style="padding:6px 14px; font-size:0.8rem; font-weight:700; border-radius:8px;">
-            ✏️ कैटेगरीज बदलें / और जोड़ें
+            ✏️ ${isEn ? 'Change / Add Categories' : 'कैटेगरीज बदलें / और जोड़ें'}
           </button>
         </div>
 
         <div style="margin-bottom:14px;">
-          <div style="font-size:0.76rem; font-weight:800; color:var(--text-muted); margin-bottom:6px;">⏱️ वैधता अवधि चुनें:</div>
+          <div style="font-size:0.76rem; font-weight:800; color:var(--text-muted); margin-bottom:6px;">⏱️ ${isEn ? 'Select Validity Duration:' : 'वैधता अवधि चुनें:'}</div>
           <div style="display:flex; flex-wrap:wrap; gap:8px;">${durPills}</div>
         </div>
 
@@ -8285,15 +8428,15 @@ ${link}`;
 
         ${showUpsell ? `
           <div style="background:#fffbeb; border:1px solid #fcd34d; border-radius:10px; padding:10px 14px; margin-bottom:14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; font-size:0.8rem; font-weight:700; color:#92400e;">
-            <span>💡 <strong>बेहतर विकल्प:</strong> ₹${durMeta.proPrice} में ${durMeta.short} के लिए <strong>सभी 822+ हिंदी व इंग्लिश टेस्ट (Pro Pass)</strong> मिल रहे हैं!</span>
-            <button type="button" onclick="stenoApp.openUpiCheckoutModal('${durMeta.proId}')" style="background:#d97706; color:#fff; border:none; border-radius:7px; padding:5px 12px; font-size:0.76rem; font-weight:800; cursor:pointer;">Pro Pass लें (₹${durMeta.proPrice}) →</button>
+            <span>${isEn ? ('💡 <strong>Better Value:</strong> Get <strong>all 822+ Hindi & English tests (Pro Pass)</strong> for ' + durMeta.short + ' at ₹' + durMeta.proPrice + '!') : ('💡 <strong>बेहतर विकल्प:</strong> ₹' + durMeta.proPrice + ' में ' + durMeta.short + ' के लिए <strong>सभी 822+ हिंदी व इंग्लिश टेस्ट (Pro Pass)</strong> मिल रहे हैं!')}</span>
+            <button type="button" onclick="stenoApp.openUpiCheckoutModal('${durMeta.proId}')" style="background:#d97706; color:#fff; border:none; border-radius:7px; padding:5px 12px; font-size:0.76rem; font-weight:800; cursor:pointer;">${isEn ? ('Get Pro Pass (₹' + durMeta.proPrice + ') →') : ('Pro Pass लें (₹' + durMeta.proPrice + ') →')}</button>
           </div>
         ` : ''}
 
         <div style="background:var(--bg-surface, #ffffff); border:1px solid var(--border); border-radius:12px; padding:14px 18px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:16px;">
           <div>
-            <div style="font-size:0.78rem; color:var(--text-muted);">कुल देय राशि (Total Amount):</div>
-            <div style="font-size:0.75rem; color:var(--text-secondary);">${data.categories.length} श्रेणी / वॉल्यूम • ${durMeta.label}</div>
+            <div style="font-size:0.78rem; color:var(--text-muted);">${isEn ? 'Total Amount:' : 'कुल देय राशि:'}</div>
+            <div style="font-size:0.75rem; color:var(--text-secondary);">${data.categories.length} ${isEn ? 'Category / Volume' : 'श्रेणी / वॉल्यूम'} • ${durMeta.label}</div>
           </div>
           <div style="font-size:1.8rem; font-weight:900; color:#0284c7;">
             ₹${data.totalAmount}
@@ -8302,7 +8445,7 @@ ${link}`;
 
         <div style="display:flex; flex-direction:column; gap:10px;">
           <button type="button" class="btn-primary" onclick="stenoApp.openUpiCheckoutModal('category')" style="width:100%; padding:14px; font-size:1.05rem; font-weight:800; border-radius:12px; background:linear-gradient(135deg, #0284c7, #0369a1); border:none; box-shadow:0 4px 16px rgba(2,132,199,0.35); display:flex; justify-content:center; align-items:center; gap:8px; cursor:pointer;">
-            <span>📱</span> <span class="notranslate">PhonePe, Google Pay, Paytm QR कोड से ₹${data.totalAmount} पे करें</span>
+            <span>📱</span> <span class="notranslate">${isEn ? ('Pay ₹' + data.totalAmount + ' via PhonePe, Google Pay, Paytm QR') : ('PhonePe, Google Pay, Paytm QR कोड से ₹' + data.totalAmount + ' पे करें')}</span>
             <span>→</span>
           </button>
         </div>
@@ -8328,7 +8471,7 @@ ${link}`;
     }
     if (qrCatChip) {
       qrCatChip.style.display = 'inline-block';
-      qrCatChip.textContent = `📚 चयनित (${durMeta.short} • ₹${data.totalAmount})`;
+      qrCatChip.textContent = `📚 ${isEn ? 'Selected' : 'चयनित'} (${durMeta.short} • ₹${data.totalAmount})`;
       qrCatChip.onclick = () => {
         this.setCategoryQr(data.totalAmount, data.categories.length, durMeta.days, durMeta.label);
         document.querySelectorAll('.qr-plan-chip').forEach(c => c.classList.remove('active'));
@@ -8429,6 +8572,7 @@ ${link}`;
     if (!modal || !container) return;
 
     this.selectedCategoryMonths = this.selectedCategoryMonths || 1;
+    const isEn = this.currentLang === 'en';
     const dur = this.getCategoryDurationMeta(this.selectedCategoryMonths);
     const cats = this.categories || [];
     container.innerHTML = cats.map(cat => {
@@ -8438,8 +8582,8 @@ ${link}`;
       const isSubVol = Number(cat.parent_id || 0) === 132;
       const isKcFull = Number(cat.id) === 132;
       const subMeta = isKcFull
-        ? `सभी 24 वॉल्यूम • ${cat.passage_count || 528} डिक्टेशन्स (संपूर्ण पैकेज)`
-        : (isSubVol ? `22 डिक्टेशन्स • सिंगल वॉल्यूम` : `${cat.passage_count || 0} डिक्टेशन्स • 80-100 WPM`);
+        ? (isEn ? ('All 24 Volumes • ' + (cat.passage_count || 528) + ' Dictations (Complete Pack)') : ('सभी 24 वॉल्यूम • ' + (cat.passage_count || 528) + ' डिक्टेशन्स (संपूर्ण पैकेज)'))
+        : (isSubVol ? (isEn ? '22 Dictations • Single Volume' : '22 डिक्टेशन्स • सिंगल वॉल्यूम') : (isEn ? ((cat.passage_count || 0) + ' Dictations • 80-100 WPM') : ((cat.passage_count || 0) + ' डिक्टेशन्स • 80-100 WPM')));
       const indentStyle = isSubVol ? 'margin-left:16px; border-left:3px solid rgba(37,99,235,0.35);' : '';
 
       return `
@@ -8453,7 +8597,7 @@ ${link}`;
           </div>
           <div style="text-align:right;" class="checkout-cat-price-cell">
             ${isAlreadyUnlocked 
-              ? '<span class="badge badge-success" style="font-size:0.65rem;">पहले से अनलॉक ✓</span>'
+              ? ('<span class="badge badge-success" style="font-size:0.65rem;">' + (isEn ? 'Already Unlocked ✓' : 'पहले से अनलॉक ✓') + '</span>')
               : `<span style="font-weight:800; color:${isKcFull ? '#059669' : '#0284c7'}; font-size:0.95rem;">₹${price}</span><span style="font-size:0.68rem; color:var(--text-muted);"> /${dur.short}</span>`
             }
           </div>
@@ -8471,6 +8615,7 @@ ${link}`;
 
   setCategoryCheckoutDuration(months) {
     const m = Number(months) || 1;
+    const isEn = this.currentLang === 'en';
     this.selectedCategoryMonths = m;
     const dur = this.getCategoryDurationMeta(m);
     const catsPool = this.categories || [];
@@ -8478,6 +8623,8 @@ ${link}`;
     document.querySelectorAll('#catDurationSelector .cat-dur-btn').forEach(btn => {
       const bm = Number(btn.getAttribute('data-months') || 1);
       const isAct = bm === m;
+      const bMeta = this.getCategoryDurationMeta(bm);
+      btn.textContent = bMeta.short + (bm === 3 ? ' 🔥' : '');
       btn.classList.toggle('active', isAct);
       btn.style.border = isAct ? '2px solid #0284c7' : '1.5px solid var(--border)';
       btn.style.background = isAct ? '#e0f2fe' : 'var(--bg-card)';
@@ -8490,7 +8637,9 @@ ${link}`;
     const proDescEl = document.getElementById('modalAllInOneDesc');
     if (proPriceEl) proPriceEl.textContent = `₹${dur.proPrice}`;
     if (proPeriodEl) proPeriodEl.textContent = `/ ${dur.short}`;
-    if (proDescEl) proDescEl.textContent = `सभी 822+ हिंदी व इंग्लिश डिक्टेशन्स ${dur.short} के लिए अनलॉक`;
+    if (proDescEl) proDescEl.textContent = isEn
+      ? ('Unlock all 822+ Hindi & English dictations for ' + dur.short)
+      : ('सभी 822+ हिंदी व इंग्लिश डिक्टेशन्स ' + dur.short + ' के लिए अनलॉक');
 
     const fullKcCb = document.querySelector('.cat-checkout-checkbox[value="132"]');
     const isFullKcChecked = Boolean(fullKcCb && fullKcCb.checked && fullKcCb.getAttribute('data-locked') !== '1');
@@ -8507,7 +8656,7 @@ ${link}`;
       if (isFullKcChecked && Number(cb.getAttribute('data-parent-id') || 0) === 132) {
         cb.checked = false;
         cb.disabled = true;
-        priceCell.innerHTML = `<span style="font-size:0.72rem; color:#059669; font-weight:700;">₹${fullKcPrice} पैक में शामिल ✓</span>`;
+        priceCell.innerHTML = `<span style="font-size:0.72rem; color:#059669; font-weight:700;">${isEn ? ('Included in ₹' + fullKcPrice + ' Pack ✓') : ('₹' + fullKcPrice + ' पैक में शामिल ✓')}</span>`;
       } else {
         cb.disabled = false;
         const isKcFull = cid === 132;
@@ -8520,6 +8669,7 @@ ${link}`;
 
   onCategoryCheckboxChange(cb) {
     const val = Number(cb ? cb.value : 0);
+    const isEn = this.currentLang === 'en';
     const m = this.selectedCategoryMonths || 1;
     const dur = this.getCategoryDurationMeta(m);
     const fullKcPrice = this.getCategoryPriceForMonths({ id: 132, price: 79 }, m);
@@ -8532,7 +8682,7 @@ ${link}`;
         if (parentChecked) {
           childCb.checked = false;
           childCb.disabled = true;
-          if (priceCell) priceCell.innerHTML = `<span style="font-size:0.72rem; color:#059669; font-weight:700;">₹${fullKcPrice} पैक में शामिल ✓</span>`;
+          if (priceCell) priceCell.innerHTML = `<span style="font-size:0.72rem; color:#059669; font-weight:700;">${isEn ? ('Included in ₹' + fullKcPrice + ' Pack ✓') : ('₹' + fullKcPrice + ' पैक में शामिल ✓')}</span>`;
         } else {
           childCb.disabled = false;
           const p = childCb.getAttribute('data-price') || '29';
@@ -8574,6 +8724,7 @@ ${link}`;
   }
 
   updateCheckoutTotal() {
+    const isEn = this.currentLang === 'en';
     const allInOneCheck = document.getElementById('checkAllInOnePass');
     const isAllInOne = allInOneCheck ? allInOneCheck.checked : false;
     const dur = this.getCategoryDurationMeta(this.selectedCategoryMonths || 1);
@@ -8584,10 +8735,10 @@ ${link}`;
     const upsellEl = document.getElementById('checkoutProUpsellHint');
     const payBtn = document.getElementById('checkoutProceedPayBtn');
 
-    if (valEl) valEl.textContent = `✓ ${dur.label} वैधता`;
+    if (valEl) valEl.textContent = isEn ? ('✓ ' + dur.label + ' Validity') : ('✓ ' + dur.label + ' वैधता');
 
     if (isAllInOne) {
-      if (countEl) countEl.textContent = 'सभी कैटेगरीज (All-In-One)';
+      if (countEl) countEl.textContent = isEn ? 'All Categories (All-In-One)' : 'सभी कैटेगरीज (All-In-One)';
       if (totalEl) totalEl.textContent = `₹${dur.proPrice}`;
       if (upsellEl) upsellEl.style.display = 'none';
       if (payBtn) {
@@ -8612,7 +8763,9 @@ ${link}`;
     if (upsellEl) {
       if (selectedCount > 0 && total >= (dur.proPrice - 25)) {
         upsellEl.style.display = 'block';
-        upsellEl.innerHTML = `💡 <strong>बेहतर विकल्प:</strong> सिर्फ ₹${dur.proPrice} में ${dur.short} के लिए <strong>सभी 822+ टेस्ट (Pro Pass)</strong> अनलॉक हो जाते हैं! ऊपर <strong>ऑल-इन-वन प्रो पास</strong> चुनें।`;
+        upsellEl.innerHTML = isEn
+          ? ('💡 <strong>Better Value:</strong> Unlock <strong>all 822+ tests (Pro Pass)</strong> for ' + dur.short + ' at just ₹' + dur.proPrice + '! Select <strong>All-in-One Complete Pass</strong> above.')
+          : ('💡 <strong>बेहतर विकल्प:</strong> सिर्फ ₹' + dur.proPrice + ' में ' + dur.short + ' के लिए <strong>सभी 822+ टेस्ट (Pro Pass)</strong> अनलॉक हो जाते हैं! ऊपर <strong>ऑल-इन-वन प्रो पास</strong> चुनें।');
       } else {
         upsellEl.style.display = 'none';
       }
@@ -9268,9 +9421,10 @@ ${link}`;
     let payableAmount;
     let oldPriceHtml = '';
     let note;
+    const isEn = this.currentLang === 'en';
 
     if (planId === 'category' || planId === 'categories') {
-      const data = this.selectedCategoryCheckout || { totalAmount: 49, categories: [{ name: 'डिक्टेशन श्रेणी' }] };
+      const data = this.selectedCategoryCheckout || { totalAmount: 49, categories: [{ name: isEn ? 'Dictation Category' : 'डिक्टेशन श्रेणी' }] };
       payableAmount = data.totalAmount || 49;
       const catsList = data.categories || [];
       const count = catsList.length || 1;
@@ -9279,16 +9433,21 @@ ${link}`;
       if (this.appliedDiscountPercent && this.appliedDiscountPercent > 0) {
         const baseCatAmt = payableAmount;
         payableAmount = Math.max(1, Math.round(baseCatAmt * (1 - this.appliedDiscountPercent / 100)));
-        oldPriceHtml = `<del style="color:#94a3b8; font-size:0.85rem; margin-right:4px;">₹${baseCatAmt}</del> <span style="background:#dcfce7; color:#15803d; font-size:0.7rem; font-weight:700; padding:1px 6px; border-radius:6px;">-${this.appliedDiscountPercent}% छूट</span>`;
+        oldPriceHtml = `<del style="color:#94a3b8; font-size:0.85rem; margin-right:4px;">₹${baseCatAmt}</del> <span style="background:#dcfce7; color:#15803d; font-size:0.7rem; font-weight:700; padding:1px 6px; border-radius:6px;">-${this.appliedDiscountPercent}% ${isEn ? 'OFF' : 'छूट'}</span>`;
       }
       plan = {
-        name: catNamesText ? `${catNamesText} [${durMeta.short}] (₹${payableAmount})` : `डिक्टेशन पैकेज (${count} श्रेणियां • ${durMeta.short})`,
+        name: catNamesText ? `${catNamesText} [${durMeta.short}] (₹${payableAmount})` : (isEn ? (`Dictation Pack (${count} Categories • ${durMeta.short})`) : (`डिक्टेशन पैकेज (${count} श्रेणियां • ${durMeta.short})`)),
         validity: data.validityLabel || durMeta.label,
         price: payableAmount
       };
       note = `StenoMaster_${count}_Categories_${durMeta.days}D`;
     } else {
-      const planDetails = {
+      const planDetails = isEn ? {
+        '1m': { name: 'Basic Steno Pass (1 Month)', validity: '30 Days', price: 100 },
+        '3m': { name: 'Silver Steno Pass (3 Months)', validity: '90 Days', price: 250 },
+        '6m': { name: 'Super Saver Pass (6 Months)', validity: '180 Days', price: 450 },
+        '1y': { name: 'Gold Pro Pass (1 Year VIP)', validity: '365 Days', price: 800 }
+      } : {
         '1m': { name: 'बेसिक स्टेनो पास (1 माह)', validity: '30 दिन', price: 100 },
         '3m': { name: 'सिल्वर स्टेनो पास (3 माह)', validity: '90 दिन', price: 250 },
         '6m': { name: 'सुपर सेवर पास (6 माह)', validity: '180 दिन', price: 450 },
@@ -9298,7 +9457,7 @@ ${link}`;
       payableAmount = plan.price;
       if (this.appliedDiscountPercent && this.appliedDiscountPercent > 0) {
         payableAmount = Math.round(plan.price * (1 - this.appliedDiscountPercent / 100));
-        oldPriceHtml = `<del style="color:#94a3b8; font-size:0.85rem; margin-right:4px;">₹${plan.price}</del> <span style="background:#dcfce7; color:#15803d; font-size:0.7rem; font-weight:700; padding:1px 6px; border-radius:6px;">-${this.appliedDiscountPercent}% छूट</span>`;
+        oldPriceHtml = `<del style="color:#94a3b8; font-size:0.85rem; margin-right:4px;">₹${plan.price}</del> <span style="background:#dcfce7; color:#15803d; font-size:0.7rem; font-weight:700; padding:1px 6px; border-radius:6px;">-${this.appliedDiscountPercent}% ${isEn ? 'OFF' : 'छूट'}</span>`;
       }
       note = `StenoMaster_${planId}_Pass`;
     }
@@ -9315,7 +9474,7 @@ ${link}`;
     const modalQrCaptionAmount = document.getElementById('modalQrCaptionAmount');
 
     if (modalPlanName) modalPlanName.textContent = plan.name;
-    if (modalPlanValidity) modalPlanValidity.textContent = `वैधता: ${plan.validity}`;
+    if (modalPlanValidity) modalPlanValidity.textContent = `${isEn ? 'Validity:' : 'वैधता:'} ${plan.validity}`;
     if (modalPlanOldPrice) modalPlanOldPrice.innerHTML = oldPriceHtml;
     if (modalPayableAmount) modalPayableAmount.textContent = `₹${payableAmount}`;
     if (modalQrCaptionAmount) modalQrCaptionAmount.textContent = `₹${payableAmount}`;
@@ -9331,7 +9490,7 @@ ${link}`;
     const directBtn = document.getElementById('modalDirectUpiAppBtn');
     if (directBtn) {
       directBtn.href = upiUri;
-      directBtn.innerHTML = `<span class="notranslate">🚀 PhonePe, GPay, Paytm से ₹${payableAmount} पे करें</span>`;
+      directBtn.innerHTML = `<span class="notranslate">${isEn ? ('🚀 Pay ₹' + payableAmount + ' via PhonePe, GPay, Paytm') : ('🚀 PhonePe, GPay, Paytm से ₹' + payableAmount + ' पे करें')}</span>`;
     }
 
     const utrInput = document.getElementById('modalUtrInput');
