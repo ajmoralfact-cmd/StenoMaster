@@ -8443,7 +8443,7 @@ ${link}`;
       const indentStyle = isSubVol ? 'margin-left:16px; border-left:3px solid rgba(37,99,235,0.35);' : '';
 
       return `
-        <label class="checkout-cat-item" style="display:flex; justify-content:space-between; align-items:center; padding:10px 14px; border:1px solid var(--border); border-radius:10px; background:var(--bg-card); cursor:${isAlreadyUnlocked ? 'default' : 'pointer'}; transition:background 0.15s; ${indentStyle}">
+        <label class="checkout-cat-item" style="display:flex; justify-content:space-between; align-items:center; padding:8px 12px; border:1px solid var(--border); border-radius:10px; background:var(--bg-card); cursor:${isAlreadyUnlocked ? 'default' : 'pointer'}; transition:background 0.15s; ${indentStyle}">
           <div style="display:flex; align-items:center; gap:10px;">
             <input type="checkbox" class="cat-checkout-checkbox" value="${cat.id}" data-parent-id="${cat.parent_id || ''}" data-price="${price}" data-locked="${isAlreadyUnlocked ? '1' : '0'}" ${isPre ? 'checked' : ''} ${isAlreadyUnlocked ? 'disabled checked' : ''} onchange="stenoApp.onCategoryCheckboxChange(this)" style="width:18px; height:18px; accent-color:#0284c7; cursor:pointer;">
             <div>
