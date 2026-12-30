@@ -631,23 +631,34 @@
       </div>
 
       <div style="padding:20px; overflow-y:auto; flex:1;">
+        <!-- Duration Selector (Month-wise Pricing) -->
+        <div style="margin-bottom:14px;">
+          <div style="font-size:0.78rem; font-weight:800; color:var(--text-muted); margin-bottom:7px;">⏱️ कितने महीने के लिए चाहिए? (अवधि चुनें):</div>
+          <div id="catDurationSelector" style="display:grid; grid-template-columns:repeat(4, 1fr); gap:6px;">
+            <button type="button" class="cat-dur-btn active" data-months="1" onclick="stenoApp.setCategoryCheckoutDuration(1)" style="padding:8px 4px; border-radius:10px; border:2px solid #0284c7; background:#e0f2fe; color:#0369a1; font-weight:800; font-size:0.78rem; cursor:pointer;">1 माह</button>
+            <button type="button" class="cat-dur-btn" data-months="3" onclick="stenoApp.setCategoryCheckoutDuration(3)" style="padding:8px 4px; border-radius:10px; border:1.5px solid var(--border); background:var(--bg-card); color:var(--text-main); font-weight:700; font-size:0.78rem; cursor:pointer;">3 माह 🔥</button>
+            <button type="button" class="cat-dur-btn" data-months="6" onclick="stenoApp.setCategoryCheckoutDuration(6)" style="padding:8px 4px; border-radius:10px; border:1.5px solid var(--border); background:var(--bg-card); color:var(--text-main); font-weight:700; font-size:0.78rem; cursor:pointer;">6 माह</button>
+            <button type="button" class="cat-dur-btn" data-months="12" onclick="stenoApp.setCategoryCheckoutDuration(12)" style="padding:8px 4px; border-radius:10px; border:1.5px solid var(--border); background:var(--bg-card); color:var(--text-main); font-weight:700; font-size:0.78rem; cursor:pointer;">1 वर्ष</button>
+          </div>
+        </div>
+
         <div style="background:linear-gradient(135deg, rgba(245,158,11,0.12), rgba(234,179,8,0.08)); border:1.5px solid #f59e0b; border-radius:12px; padding:12px 16px; margin-bottom:16px; display:flex; justify-content:space-between; align-items:center; cursor:pointer;" onclick="stenoApp.toggleAllInOnePass()">
           <div style="display:flex; align-items:center; gap:10px;">
             <input type="checkbox" id="checkAllInOnePass" style="width:20px; height:20px; accent-color:#f59e0b; cursor:pointer;" onclick="event.stopPropagation(); stenoApp.toggleAllInOnePass()">
             <div>
               <div style="font-weight:800; color:#b45309; font-size:0.95rem;">👑 ऑल-इन-वन प्रो पास (All-in-One Complete Pass)</div>
-              <div style="font-size:0.75rem; color:var(--text-muted);">सभी पुस्तकें, संपादकीय, विधिक व मॉडल टेस्ट 1 महीने हेतु अनलॉक</div>
+              <div id="modalAllInOneDesc" style="font-size:0.75rem; color:var(--text-muted);">सभी 822+ हिंदी व इंग्लिश डिक्टेशन्स 1 माह हेतु अनलॉक</div>
             </div>
           </div>
           <div style="text-align:right;">
-            <div style="font-size:1.15rem; font-weight:800; color:#b45309;">₹100</div>
-            <div style="font-size:0.68rem; color:var(--text-muted);">/ माह</div>
+            <div id="modalAllInOnePrice" style="font-size:1.15rem; font-weight:800; color:#b45309;">₹100</div>
+            <div id="modalAllInOnePeriod" style="font-size:0.68rem; color:var(--text-muted);">/ 1 माह</div>
           </div>
         </div>
 
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
           <label style="font-size:0.82rem; font-weight:700; color:var(--text-muted); text-transform:uppercase;">
-            अथवा व्यक्तिगत कैटेगरीज चुनें (₹49/श्रेणी):
+            अथवा व्यक्तिगत कैटेगरीज चुनें (₹29/माह से):
           </label>
           <span style="font-size:0.75rem; color:var(--primary); cursor:pointer; font-weight:600;" onclick="stenoApp.selectAllCategories()">सब चुनें (Select All)</span>
         </div>
@@ -656,10 +667,11 @@
       </div>
 
       <div style="background:var(--bg-subtle, #f8fafc); border-top:1px solid var(--border, #e2e8f0); padding:16px 22px;">
+        <div id="checkoutProUpsellHint" style="display:none; margin-bottom:10px; padding:8px 12px; border-radius:10px; background:#fffbeb; border:1px solid #fcd34d; color:#92400e; font-size:0.76rem; font-weight:700;"></div>
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
           <div>
             <div style="font-size:0.78rem; color:var(--text-muted);">चयनित कैटेगरीज: <span id="checkoutSelectedCount" style="font-weight:700; color:var(--text-main);">0</span></div>
-            <div style="font-size:0.75rem; color:#10b981;">✓ लाइफटाइम / वार्षिक एक्सेस</div>
+            <div id="checkoutValiditySummary" style="font-size:0.75rem; color:#10b981; font-weight:700;">✓ 1 माह (30 दिन) वैधता</div>
           </div>
           <div style="text-align:right;">
             <div style="font-size:0.78rem; color:var(--text-muted);">कुल देय राशि:</div>
@@ -775,7 +787,7 @@
   <script defer src="/js/keyboard_map.min.js?v=8.2"></script>
   <script defer src="/js/typing_engine.min.js?v=24.3"></script>
   <script defer src="/js/ocr_service.min.js?v=1.2"></script>
-  <script defer src="/js/app.min.js?v=34.8"></script>
+  <script defer src="/js/app.min.js?v=34.9"></script>
 
   <!-- Plans Page Bootstrap Script -->
   <script>

@@ -416,7 +416,7 @@ class StenoApp {
       }
     } catch(e) {}
     // Automated Cache Versioning & Stale Data Busting
-    const CURRENT_DATA_VERSION = 'v17.0_kc_pricing';
+    const CURRENT_DATA_VERSION = 'v17.1_month_pricing';
     try {
       if (localStorage.getItem('stenomaster_data_ver') !== CURRENT_DATA_VERSION) {
         localStorage.removeItem('stenomaster_cached_categories');
@@ -7312,7 +7312,7 @@ ${link}`;
                   <h4 class="notranslate skiptranslate" translate="no" lang="hi" style="margin:0; font-size:1.18rem; font-weight:800; color:var(--text-main); line-height:1.35;"><hindi-root text="${this.escapeHtml(cat.name)}"></hindi-root></h4>
                   ${isUnlocked 
                     ? `<span class="badge" style="background:#10b981; color:#fff; font-size:0.75rem; font-weight:800; padding:4px 10px; border-radius:6px;">✓ ${isEn ? 'UNLOCKED' : 'अनलॉक्ड'}</span>` 
-                    : `<span class="badge badge-paid" onclick="event.stopPropagation(); stenoApp.openCategoryDetail(${cat.id})" style="background:linear-gradient(135deg, #0284c7, #2563eb); color:#fff; font-weight:800; font-size:0.78rem; padding:4px 11px; border-radius:8px; box-shadow:0 2px 8px rgba(2,132,199,0.3); cursor:pointer; display:inline-flex; align-items:center; gap:5px;" title="${isEn ? 'Click to view classes & free demo' : 'कक्षाएं एवं फ्री डेमो देखने के लिए क्लिक करें'}">🎁 ${freeCount > 0 ? (isEn ? `${freeCount} Free Demos` : `${freeCount} फ्री डेमो`) : ''} • ₹${price} <span style="font-size:0.72rem; text-decoration:underline; opacity:0.95;">(${isEn ? 'View ➔' : 'देखें ➔'})</span></span>`
+                    : `<span class="badge badge-paid" onclick="event.stopPropagation(); stenoApp.openCategoryDetail(${cat.id})" style="background:linear-gradient(135deg, #0284c7, #2563eb); color:#fff; font-weight:800; font-size:0.78rem; padding:4px 11px; border-radius:8px; box-shadow:0 2px 8px rgba(2,132,199,0.3); cursor:pointer; display:inline-flex; align-items:center; gap:5px;" title="${isEn ? 'Click to view classes & free demo' : 'कक्षाएं एवं फ्री डेमो देखने के लिए क्लिक करें'}">🎁 ${freeCount > 0 ? (isEn ? freeCount + ' Free Demos' : freeCount + ' फ्री डेमो') : ''} • ₹${price}${isEn ? '/mo' : '/माह'} <span style="font-size:0.72rem; text-decoration:underline; opacity:0.95;">(${isEn ? 'View ➔' : 'देखें ➔'})</span></span>`
                   }
                 </div>
                 <div style="font-size:0.86rem; color:var(--text-muted); display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-top:3px;">
@@ -7355,8 +7355,8 @@ ${link}`;
                         <span>🎁 ${isEn ? `Free Demo (${freeCount})` : `फ्री डेमो (${freeCount})`}</span> <span style="font-size:1.05rem; line-height:1;">➔</span>
                       </button>
                     ` : ''}
-                    <button type="button" class="btn-secondary" style="padding:8px 15px; font-size:0.84rem; font-weight:800; border-radius:12px; background:rgba(16,185,129,0.08); color:#059669; border:1.5px solid #10b981; display:inline-flex; align-items:center; gap:5px; cursor:pointer; transition:all 0.15s ease;" onclick="event.stopPropagation(); stenoApp.openMultiCategoryCheckout(${cat.id})" title="${isEn ? `Unlock all ${passageCount} classes for ₹${price}` : `सभी ${passageCount} कक्षाएं ₹${price} में अनलॉक करें`}">
-                      <span>⚡ ${isEn ? `Unlock ₹${price}` : `₹${price} में खरीदें`}</span>
+                    <button type="button" class="btn-secondary" style="padding:8px 15px; font-size:0.84rem; font-weight:800; border-radius:12px; background:rgba(16,185,129,0.08); color:#059669; border:1.5px solid #10b981; display:inline-flex; align-items:center; gap:5px; cursor:pointer; transition:all 0.15s ease;" onclick="event.stopPropagation(); stenoApp.openMultiCategoryCheckout(${cat.id})" title="${isEn ? ('Unlock all ' + passageCount + ' classes from ₹' + price + '/mo') : ('सभी ' + passageCount + ' कक्षाएं ₹' + price + '/माह से अनलॉक करें')}">
+                      <span>⚡ ${isEn ? ('From ₹' + price + '/mo') : ('₹' + price + '/माह से')}</span>
                     </button>
                   </div>`
               }
@@ -7533,7 +7533,7 @@ ${link}`;
                 🎁 2 फ्री डेमो अनलॉक्ड
               </span>
               <button type="button" class="btn-primary" onclick="stenoApp.openMultiCategoryCheckout(${cat.id})" style="font-size:0.82rem; padding:7px 16px; font-weight:800; background:linear-gradient(135deg, #10b981, #059669); border:none; border-radius:10px; box-shadow:0 3px 10px rgba(16,185,129,0.3); cursor:pointer;">
-                ⚡ ${isEn ? ('Unlock All (' + totalCls + ' Classes) for ₹' + cPrice + ' ➔') : ('सभी ' + totalCls + ' कक्षाएं ₹' + cPrice + ' में अनलॉक करें ➔')}
+                ⚡ ${isEn ? ('Unlock All (' + totalCls + ' Classes) from ₹' + cPrice + '/mo ➔') : ('सभी ' + totalCls + ' कक्षाएं ₹' + cPrice + '/माह से अनलॉक करें ➔')}
               </button>
             </div>`;
       }
@@ -7545,10 +7545,10 @@ ${link}`;
           const cPrice = (cat.price !== undefined && cat.price !== null) ? cat.price : 49;
           stickyBar.style.display = 'block';
           const stickySubText = document.getElementById('catStickySub');
-          if (stickySubText) stickySubText.textContent = isEn ? `🎁 Class 1 & 2 are 100% Free Demos! Unlock all ${remCls} remaining classes:` : `🎁 क्लास 1 व 2 बिल्कुल फ्री डेमो हैं! बाकी सभी ${remCls} कक्षाएं अनलॉक करें:`;
-          if (stickyPrice) stickyPrice.textContent = `₹${cPrice} (${isEn ? 'Full Access' : 'एकमुश्त / Full Access'})`;
+          if (stickySubText) stickySubText.textContent = isEn ? ('🎁 Class 1 & 2 are 100% Free Demos! Unlock all ' + remCls + ' remaining classes:') : ('🎁 क्लास 1 व 2 बिल्कुल फ्री डेमो हैं! बाकी सभी ' + remCls + ' कक्षाएं अनलॉक करें:');
+          if (stickyPrice) stickyPrice.textContent = '₹' + cPrice + (isEn ? '/month onwards' : '/माह से शुरू');
           const enrollBtn = document.getElementById('catStickyEnrollBtn');
-          if (enrollBtn) enrollBtn.textContent = isEn ? `⚡ Unlock All (₹${cPrice}) →` : `⚡ पूरी श्रेणी अनलॉक करें (₹${cPrice}) →`;
+          if (enrollBtn) enrollBtn.textContent = isEn ? ('⚡ Choose Plan (₹' + cPrice + '/mo) →') : ('⚡ अवधि चुनकर अनलॉक करें (₹' + cPrice + '/माह से) →');
         } else {
           stickyBar.style.display = 'none';
         }
@@ -8072,7 +8072,7 @@ ${link}`;
                   ${btnText}
                 </button>`
               : `<button type="button" class="modern-btn-take-test" style="background:#1e293b; color:#fbbf24 !important;" onclick="stenoApp.openMultiCategoryCheckout(${pCatId})">
-                  🔒 ${isEn ? 'Unlock Series' : 'अनलॉक करें'} (₹${cardPrice})
+                  🔒 ${isEn ? 'Unlock Series' : 'अनलॉक करें'} (₹${cardPrice}/${isEn ? 'mo' : 'माह'})
                 </button>`
             }
           </div>
@@ -8125,11 +8125,48 @@ ${link}`;
     }
   }
 
-    setCategoryQr(amount, count = 1) {
+  getCategoryDurationMeta(months = 1) {
+    const m = Number(months) || 1;
+    const map = {
+      1: { months: 1, days: 30, label: '1 माह (30 दिन)', short: '1 माह', proId: '1m', proPrice: 100 },
+      3: { months: 3, days: 90, label: '3 माह (90 दिन)', short: '3 माह', proId: '3m', proPrice: 250 },
+      6: { months: 6, days: 180, label: '6 माह (180 दिन)', short: '6 माह', proId: '6m', proPrice: 450 },
+      12: { months: 12, days: 365, label: '1 वर्ष (365 दिन)', short: '1 वर्ष', proId: '1y', proPrice: 800 }
+    };
+    return map[m] || map[1];
+  }
+
+  getCategoryPriceForMonths(cat, months = 1) {
+    const m = Number(months) || 1;
+    if (cat && cat.prices && cat.prices[String(m)] !== undefined) {
+      return Number(cat.prices[String(m)]);
+    }
+    const id = Number(cat?.id || 0);
+    const parentId = Number(cat?.parent_id || 0);
+    let base1m = (cat && cat.price !== undefined && cat.price !== null) ? Number(cat.price) : null;
+    if (base1m === null || Number.isNaN(base1m)) {
+      if (id === 132) base1m = 79;
+      else if (parentId === 132 || id === 130 || id === 131 || id === 157) base1m = 29;
+      else base1m = 49;
+    }
+    if (base1m <= 0) return 0;
+    const tierTable = {
+      29: { 1: 29, 3: 69, 6: 119, 12: 199 },
+      49: { 1: 49, 3: 119, 6: 199, 12: 349 },
+      79: { 1: 79, 3: 199, 6: 349, 12: 599 }
+    };
+    if (tierTable[base1m] && tierTable[base1m][m] !== undefined) {
+      return tierTable[base1m][m];
+    }
+    const mult = { 1: 1, 3: 2.4, 6: 4.0, 12: 7.0 };
+    return Math.max(base1m, Math.round(base1m * (mult[m] || 1)));
+  }
+
+  setCategoryQr(amount, count = 1, planDays = 30, validityLabel = '1 माह (30 दिन)') {
     const finalPrice = Math.round(Number(amount) || 49);
     const bottomQrImg = document.getElementById('subActiveQrImg');
     if (bottomQrImg) {
-      const upiUri = `upi://pay?pa=8795622714harsh@ybl&pn=StenoMaster&am=${finalPrice}.00&cu=INR&tn=StenoMaster_${count}_Categories`;
+      const upiUri = `upi://pay?pa=8795622714harsh@ybl&pn=StenoMaster&am=${finalPrice}.00&cu=INR&tn=StenoMaster_${count}_Categories_${planDays}D`;
       bottomQrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=${encodeURIComponent(upiUri)}`;
     }
     const lbl = document.getElementById('qrPayAmountLabel');
@@ -8137,11 +8174,35 @@ ${link}`;
     const inp = document.getElementById('payAmountInput');
     if (inp) inp.value = finalPrice;
     const daysInp = document.getElementById('payPlanDaysInput');
-    if (daysInp) daysInp.value = 365;
+    if (daysInp) daysInp.value = Number(planDays) || 30;
     const planNameInp = document.getElementById('payPlanNameInput');
     if (planNameInp) {
-      planNameInp.value = `StenoMaster Categories Unlock (${count} श्रेणियां - ₹${finalPrice})`;
+      planNameInp.value = `StenoMaster Categories Unlock (${count} श्रेणियां • ${validityLabel} - ₹${finalPrice})`;
     }
+  }
+
+  changeSubscriptionCategoryDuration(months) {
+    const m = Number(months) || 1;
+    const dur = this.getCategoryDurationMeta(m);
+    const data = this.selectedCategoryCheckout;
+    if (!data || !Array.isArray(data.categories) || data.categories.length === 0) return;
+
+    const catsPool = this.categories || [];
+    let newTotal = 0;
+    data.categories = data.categories.map(item => {
+      const fullCat = catsPool.find(c => Number(c.id) === Number(item.id)) || item;
+      const p = this.getCategoryPriceForMonths(fullCat, m);
+      newTotal += p;
+      return { id: item.id, name: fullCat.name || item.name, price: p };
+    });
+    data.totalAmount = newTotal;
+    data.durationMonths = dur.months;
+    data.planDays = dur.days;
+    data.validityLabel = dur.label;
+    this.selectedCategoryMonths = dur.months;
+    this.selectedCategoryCheckout = data;
+    sessionStorage.setItem('stenomaster_category_checkout', JSON.stringify(data));
+    this.renderCategorySubscriptionView();
   }
 
   renderCategorySubscriptionView() {
@@ -8153,17 +8214,44 @@ ${link}`;
       wrap.innerHTML = `
         <div style="background:var(--bg-card); border:2px dashed var(--border); border-radius:16px; padding:32px 20px; text-align:center;">
           <div style="font-size:2.4rem; margin-bottom:8px;">📚</div>
-          <h4 style="margin:0 0 6px 0; font-size:1.15rem; font-weight:800; color:var(--text-main);">कैटेगरी अनुसार डिक्टेशन पैकेज (₹49 प्रति श्रेणी)</h4>
-          <p style="margin:0 auto 16px auto; max-width:500px; font-size:0.86rem; color:var(--text-muted); line-height:1.5;">
-            यदि आप पूरे 1 माह के प्लान के बजाय केवल अपनी विशेष पसंदीदा कैटेगरीज लेना चाहते हैं, तो नीचे बटन पर क्लिक करके कैटेगरीज चुनें।
+          <h4 style="margin:0 0 6px 0; font-size:1.15rem; font-weight:800; color:var(--text-main);">कैटेगरी व अवधि अनुसार डिक्टेशन पैकेज (₹29/माह से शुरू)</h4>
+          <p style="margin:0 auto 16px auto; max-width:520px; font-size:0.86rem; color:var(--text-muted); line-height:1.5;">
+            अपनी पसंदीदा किताब या वॉल्यूम चुनें और <strong>1 माह, 3 माह, 6 माह या 1 वर्ष</strong> की अवधि के अनुसार कीमत चुनकर तुरंत अनलॉक करें।
           </p>
           <button type="button" class="btn-primary" onclick="stenoApp.openMultiCategoryCheckout()" style="padding:10px 24px; font-size:0.92rem; font-weight:800; border-radius:10px;">
-            🛒 कैटेगरीज चुनें (Select Categories) →
+            🛒 कैटेगरीज व महीने चुनें (Select Categories) →
           </button>
         </div>
       `;
       return;
     }
+
+    const durMonths = Number(data.durationMonths || this.selectedCategoryMonths || 1);
+    const durMeta = this.getCategoryDurationMeta(durMonths);
+    const catsPool = this.categories || [];
+    let recomputedTotal = 0;
+    const normalizedCats = data.categories.map(c => {
+      const fullCat = catsPool.find(x => Number(x.id) === Number(c.id)) || c;
+      const p = this.getCategoryPriceForMonths(fullCat, durMeta.months);
+      recomputedTotal += p;
+      return { id: c.id, name: fullCat.name || c.name, price: p };
+    });
+    if (recomputedTotal > 0) {
+      data.categories = normalizedCats;
+      data.totalAmount = recomputedTotal;
+      data.durationMonths = durMeta.months;
+      data.planDays = durMeta.days;
+      data.validityLabel = durMeta.label;
+      sessionStorage.setItem('stenomaster_category_checkout', JSON.stringify(data));
+    }
+
+    const durPills = [1, 3, 6, 12].map(m => {
+      const dm = this.getCategoryDurationMeta(m);
+      const isAct = m === durMeta.months;
+      return `<button type="button" onclick="stenoApp.changeSubscriptionCategoryDuration(${m})" style="padding:7px 10px; border-radius:9px; font-size:0.78rem; font-weight:800; cursor:pointer; border:${isAct ? '2px solid #0284c7' : '1.5px solid var(--border)'}; background:${isAct ? '#e0f2fe' : 'var(--bg-card)'}; color:${isAct ? '#0369a1' : 'var(--text-main)'};">${dm.short}${m === 3 ? ' 🔥' : ''}</button>`;
+    }).join('');
+
+    const showUpsell = data.totalAmount >= (durMeta.proPrice - 25);
 
     const catBadges = data.categories.map(c => `
       <span style="display:inline-flex; align-items:center; gap:6px; background:rgba(37,99,235,0.1); border:1px solid rgba(37,99,235,0.25); color:var(--primary); padding:6px 12px; border-radius:8px; font-size:0.85rem; font-weight:700;">
@@ -8173,27 +8261,39 @@ ${link}`;
 
     wrap.innerHTML = `
       <div style="background:linear-gradient(135deg, rgba(2,132,199,0.06), rgba(16,185,129,0.06)); border:2px solid #0284c7; border-radius:18px; padding:22px; margin-bottom:20px; box-shadow:0 8px 24px rgba(2,132,199,0.08);">
-        <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:12px; margin-bottom:16px;">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:12px; margin-bottom:14px;">
           <div>
             <div style="display:flex; align-items:center; gap:8px;">
               <span style="font-size:1.4rem;">📚</span>
-              <h4 style="margin:0; font-size:1.15rem; font-weight:800; color:var(--text-main);">चयनित कैटेगरीज (Selected Categories - ${data.categories.length})</h4>
+              <h4 style="margin:0; font-size:1.15rem; font-weight:800; color:var(--text-main);">चयनित कैटेगरीज (${data.categories.length})</h4>
             </div>
-            <p style="margin:4px 0 0 0; font-size:0.78rem; color:#10b981; font-weight:700;">✓ लाइफटाइम / वार्षिक डिक्टेशन एक्सेस</p>
+            <p style="margin:4px 0 0 0; font-size:0.78rem; color:#059669; font-weight:800;">✓ वैधता: ${durMeta.label}</p>
           </div>
           <button type="button" class="btn-secondary" onclick="stenoApp.openMultiCategoryCheckout()" style="padding:6px 14px; font-size:0.8rem; font-weight:700; border-radius:8px;">
             ✏️ कैटेगरीज बदलें / और जोड़ें
           </button>
         </div>
 
-        <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:18px;">
+        <div style="margin-bottom:14px;">
+          <div style="font-size:0.76rem; font-weight:800; color:var(--text-muted); margin-bottom:6px;">⏱️ वैधता अवधि चुनें:</div>
+          <div style="display:flex; flex-wrap:wrap; gap:8px;">${durPills}</div>
+        </div>
+
+        <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:16px;">
           ${catBadges}
         </div>
+
+        ${showUpsell ? `
+          <div style="background:#fffbeb; border:1px solid #fcd34d; border-radius:10px; padding:10px 14px; margin-bottom:14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; font-size:0.8rem; font-weight:700; color:#92400e;">
+            <span>💡 <strong>बेहतर विकल्प:</strong> ₹${durMeta.proPrice} में ${durMeta.short} के लिए <strong>सभी 822+ हिंदी व इंग्लिश टेस्ट (Pro Pass)</strong> मिल रहे हैं!</span>
+            <button type="button" onclick="stenoApp.openUpiCheckoutModal('${durMeta.proId}')" style="background:#d97706; color:#fff; border:none; border-radius:7px; padding:5px 12px; font-size:0.76rem; font-weight:800; cursor:pointer;">Pro Pass लें (₹${durMeta.proPrice}) →</button>
+          </div>
+        ` : ''}
 
         <div style="background:var(--bg-surface, #ffffff); border:1px solid var(--border); border-radius:12px; padding:14px 18px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:16px;">
           <div>
             <div style="font-size:0.78rem; color:var(--text-muted);">कुल देय राशि (Total Amount):</div>
-            <div style="font-size:0.75rem; color:var(--text-secondary);">${data.categories.length} चयनित श्रेणी / वॉल्यूम</div>
+            <div style="font-size:0.75rem; color:var(--text-secondary);">${data.categories.length} श्रेणी / वॉल्यूम • ${durMeta.label}</div>
           </div>
           <div style="font-size:1.8rem; font-weight:900; color:#0284c7;">
             ₹${data.totalAmount}
@@ -8209,11 +8309,11 @@ ${link}`;
       </div>
     `;
 
-    // Dynamically generate QR code with the exact total category amount!
-    this.setCategoryQr(data.totalAmount, data.categories.length);
+    // Dynamically generate QR code with the exact total category amount & duration!
+    this.setCategoryQr(data.totalAmount, data.categories.length, durMeta.days, durMeta.label);
 
     const payDaysInput = document.getElementById('payPlanDaysInput');
-    if (payDaysInput) payDaysInput.value = 365;
+    if (payDaysInput) payDaysInput.value = durMeta.days;
 
     let qrCatChip = document.getElementById('qrChipCategory');
     const chipContainer = document.getElementById('qrPlanChipsContainer') || document.querySelector('.qr-plan-chip')?.parentElement;
@@ -8228,9 +8328,9 @@ ${link}`;
     }
     if (qrCatChip) {
       qrCatChip.style.display = 'inline-block';
-      qrCatChip.textContent = `📚 चयनित कैटेगरीज (₹${data.totalAmount})`;
+      qrCatChip.textContent = `📚 चयनित (${durMeta.short} • ₹${data.totalAmount})`;
       qrCatChip.onclick = () => {
-        this.setCategoryQr(data.totalAmount, data.categories.length);
+        this.setCategoryQr(data.totalAmount, data.categories.length, durMeta.days, durMeta.label);
         document.querySelectorAll('.qr-plan-chip').forEach(c => c.classList.remove('active'));
         qrCatChip.classList.add('active');
       };
@@ -8328,10 +8428,12 @@ ${link}`;
 
     if (!modal || !container) return;
 
+    this.selectedCategoryMonths = this.selectedCategoryMonths || 1;
+    const dur = this.getCategoryDurationMeta(this.selectedCategoryMonths);
     const cats = this.categories || [];
     container.innerHTML = cats.map(cat => {
       const isPre = preSelectedCatId && (cat.id === preSelectedCatId || cat.id === Number(preSelectedCatId));
-      const price = (cat.price !== undefined && cat.price !== null) ? cat.price : (cat.id === 132 ? 249 : (cat.parent_id === 132 ? 29 : 49));
+      const price = this.getCategoryPriceForMonths(cat, dur.months);
       const isAlreadyUnlocked = Boolean(cat.is_unlocked);
       const isSubVol = Number(cat.parent_id || 0) === 132;
       const isKcFull = Number(cat.id) === 132;
@@ -8352,7 +8454,7 @@ ${link}`;
           <div style="text-align:right;" class="checkout-cat-price-cell">
             ${isAlreadyUnlocked 
               ? '<span class="badge badge-success" style="font-size:0.65rem;">पहले से अनलॉक ✓</span>'
-              : `<span style="font-weight:800; color:${isKcFull ? '#059669' : '#0284c7'}; font-size:0.95rem;">₹${price}</span>`
+              : `<span style="font-weight:800; color:${isKcFull ? '#059669' : '#0284c7'}; font-size:0.95rem;">₹${price}</span><span style="font-size:0.68rem; color:var(--text-muted);"> /${dur.short}</span>`
             }
           </div>
         </label>
@@ -8363,13 +8465,65 @@ ${link}`;
     modal.style.display = 'flex';
     document.body.style.overflow = 'hidden';
     const preCb = preSelectedCatId ? document.querySelector(`.cat-checkout-checkbox[value="${Number(preSelectedCatId)}"]`) : null;
+    this.setCategoryCheckoutDuration(this.selectedCategoryMonths);
     if (preCb) this.onCategoryCheckboxChange(preCb);
-    else this.updateCheckoutTotal();
+  }
+
+  setCategoryCheckoutDuration(months) {
+    const m = Number(months) || 1;
+    this.selectedCategoryMonths = m;
+    const dur = this.getCategoryDurationMeta(m);
+    const catsPool = this.categories || [];
+
+    document.querySelectorAll('#catDurationSelector .cat-dur-btn').forEach(btn => {
+      const bm = Number(btn.getAttribute('data-months') || 1);
+      const isAct = bm === m;
+      btn.classList.toggle('active', isAct);
+      btn.style.border = isAct ? '2px solid #0284c7' : '1.5px solid var(--border)';
+      btn.style.background = isAct ? '#e0f2fe' : 'var(--bg-card)';
+      btn.style.color = isAct ? '#0369a1' : 'var(--text-main)';
+      btn.style.fontWeight = isAct ? '800' : '700';
+    });
+
+    const proPriceEl = document.getElementById('modalAllInOnePrice');
+    const proPeriodEl = document.getElementById('modalAllInOnePeriod');
+    const proDescEl = document.getElementById('modalAllInOneDesc');
+    if (proPriceEl) proPriceEl.textContent = `₹${dur.proPrice}`;
+    if (proPeriodEl) proPeriodEl.textContent = `/ ${dur.short}`;
+    if (proDescEl) proDescEl.textContent = `सभी 822+ हिंदी व इंग्लिश डिक्टेशन्स ${dur.short} के लिए अनलॉक`;
+
+    const fullKcCb = document.querySelector('.cat-checkout-checkbox[value="132"]');
+    const isFullKcChecked = Boolean(fullKcCb && fullKcCb.checked && fullKcCb.getAttribute('data-locked') !== '1');
+    const fullKcPrice = this.getCategoryPriceForMonths({ id: 132, price: 79 }, m);
+
+    document.querySelectorAll('.cat-checkout-checkbox').forEach(cb => {
+      if (cb.getAttribute('data-locked') === '1') return;
+      const cid = Number(cb.value);
+      const catObj = catsPool.find(c => Number(c.id) === cid) || { id: cid, parent_id: Number(cb.getAttribute('data-parent-id') || 0) || null };
+      const p = this.getCategoryPriceForMonths(catObj, m);
+      cb.setAttribute('data-price', String(p));
+      const priceCell = cb.closest('.checkout-cat-item')?.querySelector('.checkout-cat-price-cell');
+      if (!priceCell) return;
+      if (isFullKcChecked && Number(cb.getAttribute('data-parent-id') || 0) === 132) {
+        cb.checked = false;
+        cb.disabled = true;
+        priceCell.innerHTML = `<span style="font-size:0.72rem; color:#059669; font-weight:700;">₹${fullKcPrice} पैक में शामिल ✓</span>`;
+      } else {
+        cb.disabled = false;
+        const isKcFull = cid === 132;
+        priceCell.innerHTML = `<span style="font-weight:800; color:${isKcFull ? '#059669' : '#0284c7'}; font-size:0.95rem;">₹${p}</span><span style="font-size:0.68rem; color:var(--text-muted);"> /${dur.short}</span>`;
+      }
+    });
+
+    this.updateCheckoutTotal();
   }
 
   onCategoryCheckboxChange(cb) {
     const val = Number(cb ? cb.value : 0);
-    // When full Kailash Chandra (132, ₹249) is checked, auto-uncheck & mark child volumes (133..156) as included
+    const m = this.selectedCategoryMonths || 1;
+    const dur = this.getCategoryDurationMeta(m);
+    const fullKcPrice = this.getCategoryPriceForMonths({ id: 132, price: 79 }, m);
+    // When full Kailash Chandra (132) is checked, auto-uncheck & mark child volumes (133..156) as included
     if (val === 132) {
       const parentChecked = cb.checked;
       document.querySelectorAll('.cat-checkout-checkbox[data-parent-id="132"]').forEach(childCb => {
@@ -8378,11 +8532,11 @@ ${link}`;
         if (parentChecked) {
           childCb.checked = false;
           childCb.disabled = true;
-          if (priceCell) priceCell.innerHTML = '<span style="font-size:0.72rem; color:#059669; font-weight:700;">₹249 पैक में शामिल ✓</span>';
+          if (priceCell) priceCell.innerHTML = `<span style="font-size:0.72rem; color:#059669; font-weight:700;">₹${fullKcPrice} पैक में शामिल ✓</span>`;
         } else {
           childCb.disabled = false;
           const p = childCb.getAttribute('data-price') || '29';
-          if (priceCell) priceCell.innerHTML = `<span style="font-weight:800; color:#0284c7; font-size:0.95rem;">₹${p}</span>`;
+          if (priceCell) priceCell.innerHTML = `<span style="font-weight:800; color:#0284c7; font-size:0.95rem;">₹${p}</span><span style="font-size:0.68rem; color:var(--text-muted);"> /${dur.short}</span>`;
         }
       });
     }
@@ -8422,14 +8576,20 @@ ${link}`;
   updateCheckoutTotal() {
     const allInOneCheck = document.getElementById('checkAllInOnePass');
     const isAllInOne = allInOneCheck ? allInOneCheck.checked : false;
+    const dur = this.getCategoryDurationMeta(this.selectedCategoryMonths || 1);
 
     const countEl = document.getElementById('checkoutSelectedCount');
     const totalEl = document.getElementById('checkoutTotalPrice');
+    const valEl = document.getElementById('checkoutValiditySummary');
+    const upsellEl = document.getElementById('checkoutProUpsellHint');
     const payBtn = document.getElementById('checkoutProceedPayBtn');
+
+    if (valEl) valEl.textContent = `✓ ${dur.label} वैधता`;
 
     if (isAllInOne) {
       if (countEl) countEl.textContent = 'सभी कैटेगरीज (All-In-One)';
-      if (totalEl) totalEl.textContent = '₹100';
+      if (totalEl) totalEl.textContent = `₹${dur.proPrice}`;
+      if (upsellEl) upsellEl.style.display = 'none';
       if (payBtn) {
         payBtn.disabled = false;
         payBtn.style.opacity = '1';
@@ -8448,6 +8608,15 @@ ${link}`;
 
     if (countEl) countEl.textContent = `${selectedCount}`;
     if (totalEl) totalEl.textContent = `₹${total}`;
+
+    if (upsellEl) {
+      if (selectedCount > 0 && total >= (dur.proPrice - 25)) {
+        upsellEl.style.display = 'block';
+        upsellEl.innerHTML = `💡 <strong>बेहतर विकल्प:</strong> सिर्फ ₹${dur.proPrice} में ${dur.short} के लिए <strong>सभी 822+ टेस्ट (Pro Pass)</strong> अनलॉक हो जाते हैं! ऊपर <strong>ऑल-इन-वन प्रो पास</strong> चुनें।`;
+      } else {
+        upsellEl.style.display = 'none';
+      }
+    }
 
     if (payBtn) {
       payBtn.disabled = total <= 0;
@@ -8472,6 +8641,9 @@ ${link}`;
         categories: selectedCats,
         category_ids: selectedCats.map(c => c.id),
         totalAmount: total,
+        durationMonths: dur.months,
+        planDays: dur.days,
+        validityLabel: dur.label,
         all_in_one: false
       };
       sessionStorage.setItem('stenomaster_category_checkout', JSON.stringify(this.selectedCategoryCheckout));
@@ -8484,6 +8656,7 @@ ${link}`;
       this.showAuthGateway('student', 'भुगतान जारी रखने के लिए कृपया पहले लॉगिन करें।');
       return;
     }
+    const dur = this.getCategoryDurationMeta(this.selectedCategoryMonths || 1);
     const allInOneCheck = document.getElementById('checkAllInOnePass');
     const isAllInOne = allInOneCheck ? allInOneCheck.checked : false;
 
@@ -8507,7 +8680,11 @@ ${link}`;
 
     if (isAllInOne) {
       this.closeCategoryCheckoutModal();
-      window.location.href = '/plans?plan=1m';
+      if (window.location.pathname.includes('plans') || window.location.pathname.includes('subscription')) {
+        this.openUpiCheckoutModal(dur.proId);
+      } else {
+        window.location.href = `/plans?plan=${dur.proId}`;
+      }
       return;
     }
 
@@ -8518,6 +8695,9 @@ ${link}`;
       categories: selectedCats,
       category_ids: selectedCats.map(c => c.id),
       totalAmount: total,
+      durationMonths: dur.months,
+      planDays: dur.days,
+      validityLabel: dur.label,
       all_in_one: false
     };
 
@@ -9095,12 +9275,18 @@ ${link}`;
       const catsList = data.categories || [];
       const count = catsList.length || 1;
       const catNamesText = catsList.map(c => c.name).filter(Boolean).join(', ');
+      const durMeta = this.getCategoryDurationMeta(data.durationMonths || this.selectedCategoryMonths || 1);
+      if (this.appliedDiscountPercent && this.appliedDiscountPercent > 0) {
+        const baseCatAmt = payableAmount;
+        payableAmount = Math.max(1, Math.round(baseCatAmt * (1 - this.appliedDiscountPercent / 100)));
+        oldPriceHtml = `<del style="color:#94a3b8; font-size:0.85rem; margin-right:4px;">₹${baseCatAmt}</del> <span style="background:#dcfce7; color:#15803d; font-size:0.7rem; font-weight:700; padding:1px 6px; border-radius:6px;">-${this.appliedDiscountPercent}% छूट</span>`;
+      }
       plan = {
-        name: catNamesText ? `${catNamesText} (₹${payableAmount})` : `डिक्टेशन पैकेज (${count} श्रेणियां)`,
-        validity: '365 दिन (वार्षिक एक्सेस)',
+        name: catNamesText ? `${catNamesText} [${durMeta.short}] (₹${payableAmount})` : `डिक्टेशन पैकेज (${count} श्रेणियां • ${durMeta.short})`,
+        validity: data.validityLabel || durMeta.label,
         price: payableAmount
       };
-      note = `StenoMaster_${count}_Categories`;
+      note = `StenoMaster_${count}_Categories_${durMeta.days}D`;
     } else {
       const planDetails = {
         '1m': { name: 'बेसिक स्टेनो पास (1 माह)', validity: '30 दिन', price: 100 },
@@ -9166,14 +9352,17 @@ ${link}`;
     const catIds = isCatMode && this.selectedCategoryCheckout && Array.isArray(this.selectedCategoryCheckout.category_ids)
       ? this.selectedCategoryCheckout.category_ids
       : null;
-    const planDaysMap = { '1m': 30, '3m': 90, '6m': 180, '1y': 365, 'category': 365, 'categories': 365 };
+    const durMonths = isCatMode ? Number(this.selectedCategoryCheckout?.durationMonths || this.selectedCategoryMonths || 1) : null;
+    const catDays = isCatMode ? Number(this.selectedCategoryCheckout?.planDays || this.getCategoryDurationMeta(durMonths).days) : null;
+    const planDaysMap = { '1m': 30, '3m': 90, '6m': 180, '1y': 365 };
     return {
       transaction_id: utr,
       intent_ref: this.activeUpiIntentRef || '',
       plan_name: planName,
       amount: amount,
       category_ids: catIds,
-      plan_days: planDaysMap[this.currentCheckoutPlanId] || null,
+      duration_months: durMonths,
+      plan_days: isCatMode ? catDays : (planDaysMap[this.currentCheckoutPlanId] || null),
       promo_code: this.appliedPromoCode || null
     };
   }
@@ -9304,11 +9493,13 @@ ${link}`;
     }
 
     try {
+      const durMonths = isCatPlan ? Number(this.selectedCategoryCheckout?.durationMonths || this.selectedCategoryMonths || 1) : null;
       const res = await this.apiCall('/api/subscription/request-payment', 'POST', {
         transaction_id: utr,
         plan_name: planName,
         amount: amount,
         category_ids: catIds,
+        duration_months: durMonths,
         plan_days: planDays,
         promo_code: this.appliedPromoCode || null
       });

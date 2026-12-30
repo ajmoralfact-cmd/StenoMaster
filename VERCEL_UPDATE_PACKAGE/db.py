@@ -3560,6 +3560,112 @@ def normalize_utr(utr: str) -> str:
     return re.sub(r'\s+', '', str(utr or '')).upper()
 
 
+CATEGORY_DURATION_CONFIG = {
+    1: {"months": 1, "days": 30, "label_hi": "1 माह (30 दिन)", "label_en": "1 Month (30 Days)"},
+    3: {"months": 3, "days": 90, "label_hi": "3 माह (90 दिन)", "label_en": "3 Months (90 Days)"},
+    6: {"months": 6, "days": 180, "label_hi": "6 माह (180 दिन)", "label_en": "6 Months (180 Days)"},
+    12: {"months": 12, "days": 365, "label_hi": "1 वर्ष (365 दिन)", "label_en": "1 Year (365 Days)"},
+}
+
+CATEGORY_TIER_PRICES = {
+    29: {1: 29, 3: 69, 6: 119, 12: 199},
+    49: {1: 49, 3: 119, 6: 199, 12: 349},
+    79: {1: 79, 3: 199, 6: 349, 12: 599},
+}
+
+
+def normalize_category_months(duration_months: Any = None, plan_days: Any = None) -> int:
+    """Normalize requested duration (months or days) to supported 1, 3, 6, or 12 months."""
+    try:
+        if duration_months is not None and str(duration_months).strip() != "":
+            m = int(float(duration_months))
+            if m in CATEGORY_DURATION_CONFIG:
+                return m
+            if m >= 10:
+                return 12
+            if m >= 5:
+                return 6
+            if m >= 2:
+                return 3
+            return 1
+    except Exception:
+        pass
+    try:
+        if plan_days is not None and str(plan_days).strip() != "":
+            d = int(float(plan_days))
+            if d >= 300:
+                return 12
+            if d >= 150:
+                return 6
+            if d >= 75:
+                return 3
+            return 1
+    except Exception:
+        pass
+    return 1
+
+
+def get_category_tier_prices(base_price_1m: Any) -> Dict[str, int]:
+    """Return 1m/3m/6m/1y pricing dict for a category's 1-month base price."""
+    try:
+        p1 = int(round(float(base_price_1m if base_price_1m is not None else 49)))
+    except Exception:
+        p1 = 49
+    if p1 <= 0:
+        return {"1": 0, "3": 0, "6": 0, "12": 0}
+    if p1 in CATEGORY_TIER_PRICES:
+        tier = CATEGORY_TIER_PRICES[p1]
+        return {str(k): int(v) for k, v in tier.items()}
+    return {
+        "1": p1,
+        "3": max(p1, int(round(p1 * 2.4))),
+        "6": max(p1, int(round(p1 * 4.0))),
+        "12": max(p1, int(round(p1 * 7.0))),
+    }
+
+
+def calculate_categories_checkout_amount(
+    category_ids: List[int],
+    duration_months: Any = None,
+    plan_days: Any = None,
+    discount_percent: float = 0.0
+) -> Dict[str, Any]:
+    """Compute authoritative server-side checkout total for category selection + duration."""
+    months = normalize_category_months(duration_months, plan_days)
+    dur_cfg = CATEGORY_DURATION_CONFIG[months]
+    clean_ids = _clean_cat_ids(category_ids)
+    if not clean_ids:
+        return {"months": months, "days": dur_cfg["days"], "base_total": 0.0, "final_amount": 0.0, "effective_ids": []}
+
+    conn = get_db()
+    c = conn.cursor()
+    placeholders = ','.join(['?'] * len(clean_ids))
+    c.execute(f"SELECT id, parent_id, price FROM categories WHERE id IN ({placeholders})", clean_ids)
+    rows = [dict(r) for r in c.fetchall()]
+    conn.close()
+
+    selected_id_set = {int(r["id"]) for r in rows}
+    effective_rows = [r for r in rows if not (r.get("parent_id") and int(r["parent_id"]) in selected_id_set)]
+
+    total = 0
+    for r in effective_rows:
+        tier = get_category_tier_prices(r.get("price"))
+        total += int(tier.get(str(months), r.get("price") or 49))
+
+    final_amt = float(total)
+    if discount_percent and discount_percent > 0:
+        final_amt = max(1.0, float(round(total * (1.0 - float(discount_percent) / 100.0))))
+
+    return {
+        "months": months,
+        "days": dur_cfg["days"],
+        "label_hi": dur_cfg["label_hi"],
+        "base_total": float(total),
+        "final_amount": final_amt,
+        "effective_ids": [int(r["id"]) for r in effective_rows],
+    }
+
+
 def _clean_cat_ids(category_ids: Optional[List[int]]) -> List[int]:
     clean = []
     if isinstance(category_ids, (list, tuple)):
@@ -3588,7 +3694,7 @@ def _duplicate_utr_response(ex_dict: Dict[str, Any]) -> Dict[str, Any]:
     }
 
 
-def _enrich_category_plan_name(c, clean_cats: List[int], plan_name: str, amount: float) -> str:
+def _enrich_category_plan_name(c, clean_cats: List[int], plan_name: str, amount: float, plan_days: Optional[int] = None) -> str:
     if not clean_cats:
         return plan_name
     try:
@@ -3596,7 +3702,9 @@ def _enrich_category_plan_name(c, clean_cats: List[int], plan_name: str, amount:
         c.execute(f"SELECT name FROM categories WHERE id IN ({placeholders}) ORDER BY id ASC", clean_cats)
         names = [dict(r).get('name') for r in c.fetchall() if dict(r).get('name')]
         if names:
-            return f"{', '.join(names)} (₹{int(round(float(amount or 0)))})"
+            m = normalize_category_months(None, plan_days)
+            dur_label = CATEGORY_DURATION_CONFIG[m]["label_hi"]
+            return f"{', '.join(names)} [{dur_label}] (₹{int(round(float(amount or 0)))})"
     except Exception:
         pass
     return plan_name
@@ -3619,6 +3727,7 @@ def create_or_update_upi_intent(
     """
     clean_cats = _clean_cat_ids(category_ids)
     cat_ids_json = json.dumps(clean_cats) if clean_cats else None
+    final_plan_days = int(plan_days) if plan_days else (CATEGORY_DURATION_CONFIG[1]["days"] if clean_cats else None)
     norm_utr = normalize_utr(utr)
     norm_ref = normalize_utr(intent_ref)
 
@@ -3632,7 +3741,7 @@ def create_or_update_upi_intent(
     conn = get_db()
     c = conn.cursor()
     try:
-        final_plan_name = _enrich_category_plan_name(c, clean_cats, plan_name, amount)
+        final_plan_name = _enrich_category_plan_name(c, clean_cats, plan_name, amount, final_plan_days)
         now_iso = datetime.now().isoformat()
 
         # Find any existing pending intent row for this user
@@ -3657,14 +3766,14 @@ def create_or_update_upi_intent(
                     UPDATE payment_requests
                     SET plan_name = ?, amount = ?, transaction_id = ?, screenshot_url = ?, category_ids_json = ?, plan_days = ?
                     WHERE id = ?
-                """, (final_plan_name, float(amount or 0), norm_utr, (screenshot_url or "").strip(), cat_ids_json, int(plan_days) if plan_days else None, intent_row["id"]))
+                """, (final_plan_name, float(amount or 0), norm_utr, (screenshot_url or "").strip(), cat_ids_json, final_plan_days, intent_row["id"]))
                 conn.commit()
                 return {"success": True, "request_id": intent_row["id"], "intent_ref": norm_utr, "upgraded": True}
 
             c.execute("""
                 INSERT INTO payment_requests (user_id, plan_name, amount, transaction_id, screenshot_url, status, admin_notes, category_ids_json, plan_days, created_at)
                 VALUES (?, ?, ?, ?, ?, 'pending', ?, ?, ?, ?)
-            """, (user_id, final_plan_name, float(amount or 0), norm_utr, (screenshot_url or "").strip(), admin_notes or None, cat_ids_json, int(plan_days) if plan_days else None, now_iso))
+            """, (user_id, final_plan_name, float(amount or 0), norm_utr, (screenshot_url or "").strip(), admin_notes or None, cat_ids_json, final_plan_days, now_iso))
             req_id = c.lastrowid
             conn.commit()
             return {"success": True, "request_id": req_id, "intent_ref": norm_utr}
@@ -3686,7 +3795,7 @@ def create_or_update_upi_intent(
                 UPDATE payment_requests
                 SET plan_name = ?, amount = ?, category_ids_json = ?, plan_days = ?
                 WHERE id = ?
-            """, (final_plan_name, float(amount or 0), cat_ids_json, int(plan_days) if plan_days else None, intent_row["id"]))
+            """, (final_plan_name, float(amount or 0), cat_ids_json, final_plan_days, intent_row["id"]))
             conn.commit()
             return {"success": True, "request_id": intent_row["id"], "intent_ref": intent_row["transaction_id"], "reused": True}
 
@@ -3694,7 +3803,7 @@ def create_or_update_upi_intent(
         c.execute("""
             INSERT INTO payment_requests (user_id, plan_name, amount, transaction_id, screenshot_url, status, admin_notes, category_ids_json, plan_days, created_at)
             VALUES (?, ?, ?, ?, '', 'pending', ?, ?, ?, ?)
-        """, (user_id, final_plan_name, float(amount or 0), new_ref, admin_notes or None, cat_ids_json, int(plan_days) if plan_days else None, now_iso))
+        """, (user_id, final_plan_name, float(amount or 0), new_ref, admin_notes or None, cat_ids_json, final_plan_days, now_iso))
         req_id = c.lastrowid
         conn.commit()
         return {"success": True, "request_id": req_id, "intent_ref": new_ref}
@@ -4179,7 +4288,7 @@ def admin_review_payment(request_id: int, action: str, admin_id: int, notes: str
 
         is_category_purchase = bool(cat_ids)
         if is_category_purchase:
-            cat_days = int(req.get("plan_days") or 365)
+            cat_days = int(req.get("plan_days") or 30)
             unlock_res = unlock_categories_for_user(
                 user_id=uid,
                 category_ids=cat_ids,
@@ -5664,7 +5773,7 @@ def get_user_unlocked_category_ids(user_id: Optional[int]) -> List[int]:
         return []
 
 
-def unlock_categories_for_user(user_id: int, category_ids: List[int], order_id: Optional[str] = None, duration_days: int = 365) -> Dict[str, Any]:
+def unlock_categories_for_user(user_id: int, category_ids: List[int], order_id: Optional[str] = None, duration_days: int = 30) -> Dict[str, Any]:
     invalidate_categories_cache()
     if not user_id or not category_ids:
         return {"success": False, "error": "User ID and category IDs required"}
@@ -5672,12 +5781,24 @@ def unlock_categories_for_user(user_id: int, category_ids: List[int], order_id: 
     c = conn.cursor()
     now = datetime.now()
     now_iso = now.isoformat()
-    expires_iso = (now + timedelta(days=duration_days)).isoformat()
+    add_days = max(1, int(duration_days or 30))
     unlocked_count = 0
 
     for cat_id in category_ids:
         try:
             cat_id_int = int(cat_id)
+            base_dt = now
+            c.execute(
+                "SELECT expires_at FROM user_unlocked_categories WHERE user_id = ? AND category_id = ? LIMIT 1",
+                (user_id, cat_id_int)
+            )
+            prev_row = c.fetchone()
+            if prev_row:
+                prev_exp = dict(prev_row).get("expires_at")
+                prev_dt = parse_db_datetime(prev_exp) if prev_exp else None
+                if prev_dt and prev_dt > now:
+                    base_dt = prev_dt
+            expires_iso = (base_dt + timedelta(days=add_days)).isoformat()
             c.execute("""
                 INSERT INTO user_unlocked_categories (user_id, category_id, order_id, expires_at, created_at)
                 VALUES (?, ?, ?, ?, ?)
@@ -5774,6 +5895,7 @@ def get_categories_with_user_status(user_id: Optional[int] = None) -> List[Dict[
     result = []
     for cat in base_cats:
         c_copy = dict(cat)
+        c_copy['prices'] = get_category_tier_prices(c_copy.get('price'))
         c_copy['is_unlocked'] = bool(
             has_full_access
             or c_copy['id'] in unlocked_ids
@@ -5831,6 +5953,7 @@ def get_passages_by_category(category_id: Any, user_id: Optional[int] = None) ->
 
         cat_dict = dict(cat_row)
         cat_dict['price'] = int(cat_dict.get('price')) if cat_dict.get('price') is not None else 49
+        cat_dict['prices'] = get_category_tier_prices(cat_dict['price'])
 
         # Check for subcategories (e.g. 24 Volumes for Kailash Chandra)
         c.execute("""
@@ -5847,6 +5970,7 @@ def get_passages_by_category(category_id: Any, user_id: Optional[int] = None) ->
         for s in sub_rows:
             s['icon_emoji'] = '📖'
             s['price'] = int(s.get('price')) if s.get('price') is not None else 49
+            s['prices'] = get_category_tier_prices(s['price'])
         cat_dict['subcategories'] = sub_rows
 
         c.execute("""

@@ -1316,10 +1316,28 @@ class StenoMasterHandler(http.server.SimpleHTTPRequestHandler):
             plan_name = data.get('plan_name', 'StenoMaster Pro')
             amount = float(data.get('amount') or 100)
             category_ids = data.get('category_ids') if isinstance(data.get('category_ids'), list) else None
+            duration_months = data.get('duration_months')
             plan_days = data.get('plan_days')
             intent_ref = str(data.get('intent_ref') or '').strip()
             utr = str(data.get('transaction_id') or data.get('utr') or '').strip()
             promo_code = str(data.get('promo_code') or '').strip().upper()
+
+            if category_ids:
+                discount_pct = 0.0
+                if promo_code:
+                    promo_info = validate_promo_code(promo_code)
+                    if promo_info.get('valid'):
+                        discount_pct = float(promo_info.get('discount_percent') or 0)
+                calc = db.calculate_categories_checkout_amount(
+                    category_ids,
+                    duration_months=duration_months,
+                    plan_days=plan_days,
+                    discount_percent=discount_pct
+                )
+                if calc.get("effective_ids"):
+                    category_ids = calc["effective_ids"]
+                    amount = calc["final_amount"]
+                    plan_days = calc["days"]
 
             res = db.create_or_update_upi_intent(
                 user_id=user['user_id'],
@@ -1358,6 +1376,7 @@ class StenoMasterHandler(http.server.SimpleHTTPRequestHandler):
             amount = float(data.get('amount', 100))
             screenshot_url = data.get('screenshot_url', '')
             category_ids = data.get('category_ids') if isinstance(data.get('category_ids'), list) else None
+            duration_months = data.get('duration_months')
             plan_days = data.get('plan_days')
             intent_ref = str(data.get('intent_ref') or '').strip()
             promo_code = str(data.get('promo_code') or '').strip().upper()
@@ -1369,6 +1388,23 @@ class StenoMasterHandler(http.server.SimpleHTTPRequestHandler):
             if not txn_id:
                 self._send_json(400, {"error": "यूटीआर / ट्रांजेक्शन आईडी आवश्यक है (Transaction ID is required)"})
                 return
+
+            if category_ids:
+                discount_pct = 0.0
+                if promo_code:
+                    promo_info = validate_promo_code(promo_code)
+                    if promo_info.get('valid'):
+                        discount_pct = float(promo_info.get('discount_percent') or 0)
+                calc = db.calculate_categories_checkout_amount(
+                    category_ids,
+                    duration_months=duration_months,
+                    plan_days=plan_days,
+                    discount_percent=discount_pct
+                )
+                if calc.get("effective_ids"):
+                    category_ids = calc["effective_ids"]
+                    amount = calc["final_amount"]
+                    plan_days = calc["days"]
 
             pay_res = db.create_payment_request(
                 user['user_id'],
@@ -1611,6 +1647,8 @@ class StenoMasterHandler(http.server.SimpleHTTPRequestHandler):
             order_id = data.get('order_id', '')
             cat_ids = data.get('category_ids', [])
             all_in_one = bool(data.get('all_in_one', False))
+            duration_months = data.get('duration_months')
+            plan_days_req = data.get('plan_days')
             utr = data.get('utr_number', '').strip()
             amount = data.get('amount', 0)
             receipt_url = data.get('receipt_url', '')
@@ -1619,9 +1657,25 @@ class StenoMasterHandler(http.server.SimpleHTTPRequestHandler):
                 self._send_json(400, {"error": "कृपया UPI UTR / Transaction Reference Number दर्ज करें।"})
                 return
 
+            plan_days_val = 30
+            if not all_in_one and cat_ids:
+                calc = db.calculate_categories_checkout_amount(
+                    cat_ids,
+                    duration_months=duration_months,
+                    plan_days=plan_days_req
+                )
+                if calc.get("effective_ids"):
+                    cat_ids = calc["effective_ids"]
+                    amount = calc["final_amount"]
+                    plan_days_val = calc["days"]
+                    plan_str = f"Categories Unlock ({len(cat_ids)} श्रेणियां • {calc['label_hi']})"
+                else:
+                    plan_str = f"Categories Unlock ({len(cat_ids)} श्रेणियां)"
+            else:
+                plan_str = "All-In-One Pass" if all_in_one else f"Categories Unlock ({len(cat_ids)} श्रेणियां)"
+
             import json
-            cat_notes = json.dumps({"category_ids": cat_ids, "all_in_one": all_in_one, "order_id": order_id})
-            plan_str = "All-In-One Pass" if all_in_one else f"Categories Unlock ({len(cat_ids)} श्रेणियां)"
+            cat_notes = json.dumps({"category_ids": cat_ids, "all_in_one": all_in_one, "order_id": order_id, "plan_days": plan_days_val})
             pay_res = db.create_payment_request(
                 user_id=user['user_id'],
                 plan_name=plan_str,
@@ -1629,7 +1683,7 @@ class StenoMasterHandler(http.server.SimpleHTTPRequestHandler):
                 transaction_id=utr,
                 screenshot_url=receipt_url,
                 category_ids=[] if all_in_one else cat_ids,
-                plan_days=30 if all_in_one else 365,
+                plan_days=plan_days_val,
                 admin_notes=cat_notes
             )
             if not pay_res.get("success"):
