@@ -1051,7 +1051,7 @@ class StenoApp {
   async ensureTranslations() {
     if (window.STENO_UI_TRANSLATIONS) return window.STENO_UI_TRANSLATIONS;
     if (this._translationsPromise) return this._translationsPromise;
-    this._translationsPromise = this.loadScript('/js/i18n_translations.min.js?v=2.2')
+    this._translationsPromise = this.loadScript('/js/i18n_translations.min.js?v=2.3')
       .catch(e => {
         console.warn('Failed to load i18n translations:', e);
       });
@@ -1169,8 +1169,8 @@ class StenoApp {
       const fFree = document.getElementById('catFilterFree');
       if (fFree) fFree.textContent = isEn ? '🎁 Free Demo' : '🎁 फ्री डेमो';
     }
-    if ((this.activeView === 'categories' || this.activeView === 'classes' || this.activeView === 'home') && this.categories && this.categories.length) {
-      this.renderCategories();
+    if (this.categories && this.categories.length && typeof this.renderHorizontalCategories === 'function') {
+      try { this.renderHorizontalCategories(); } catch (e) {}
     }
     const catCheckoutModal = document.getElementById('categoryCheckoutModal');
     if (catCheckoutModal && catCheckoutModal.style.display === 'flex' && typeof this.setCategoryCheckoutDuration === 'function') {
