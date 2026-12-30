@@ -8128,8 +8128,7 @@ ${link}`;
     const inp = document.getElementById('payAmountInput');
     if (inp) inp.value = finalPrice;
     const daysInp = document.getElementById('payPlanDaysInput');
-    const planDaysMap = { '1m': 30, '3m': 90, '6m': 180, '1y': 365 };
-    if (daysInp) daysInp.value = planDaysMap[planId] || 30;
+    if (daysInp) daysInp.value = 365;
     const planNameInp = document.getElementById('payPlanNameInput');
     if (planNameInp) {
       planNameInp.value = `StenoMaster Categories Unlock (${count} श्रेणियां - ₹${finalPrice})`;
@@ -8194,7 +8193,7 @@ ${link}`;
 
         <div style="display:flex; flex-direction:column; gap:10px;">
           <button type="button" class="btn-primary" onclick="stenoApp.openUpiCheckoutModal('category')" style="width:100%; padding:14px; font-size:1.05rem; font-weight:800; border-radius:12px; background:linear-gradient(135deg, #0284c7, #0369a1); border:none; box-shadow:0 4px 16px rgba(2,132,199,0.35); display:flex; justify-content:center; align-items:center; gap:8px; cursor:pointer;">
-            <span>📱</span> <span>PhonePe / Google Pay / Paytm QR कोड से ₹${data.totalAmount} पे करें</span>
+            <span>📱</span> <span class="notranslate">PhonePe, Google Pay, Paytm QR कोड से ₹${data.totalAmount} पे करें</span>
             <span>→</span>
           </button>
         </div>
@@ -8487,14 +8486,10 @@ ${link}`;
     sessionStorage.setItem('stenomaster_category_checkout', JSON.stringify(data));
     this.closeCategoryCheckoutModal();
 
-    // If currently on plans page or container exists, switch tab and update QR instantly!
-    if (window.location.pathname.includes('plans') || document.getElementById('subCategoryPlansWrap')) {
+    // If currently on plans/subscription page, switch tab and open UPI checkout directly in 1 click!
+    if (window.location.pathname.includes('plans') || window.location.pathname.includes('subscription') || document.getElementById('subCategoryPlansWrap')) {
       this.switchSubPlanTab('category');
-      const catCard = document.getElementById('subCategoryPlansWrap');
-      if (catCard) {
-        catCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-      }
-      this.showToast(`✓ चयनित ${selectedCats.length} कैटेगरीज (₹${total}) सुरक्षित हो गई हैं!`, 'success');
+      this.openUpiCheckoutModal('category');
     } else {
       window.location.href = '/plans?tab=category';
     }
@@ -8996,8 +8991,7 @@ ${link}`;
     const inp = document.getElementById('payAmountInput');
     if (inp) inp.value = finalPrice;
     const daysInp = document.getElementById('payPlanDaysInput');
-    const planDaysMap = { '1m': 30, '3m': 90, '6m': 180, '1y': 365 };
-    if (daysInp) daysInp.value = planDaysMap[planId] || 30;
+    if (daysInp) daysInp.value = 365;
 
     const planNameInp = document.getElementById('payPlanNameInput');
     const planNames = {
@@ -9112,7 +9106,7 @@ ${link}`;
     const directBtn = document.getElementById('modalDirectUpiAppBtn');
     if (directBtn) {
       directBtn.href = upiUri;
-      directBtn.innerHTML = `<span>🚀 PhonePe / GPay / Paytm से ₹${payableAmount} पे करें</span>`;
+      directBtn.innerHTML = `<span class="notranslate">🚀 PhonePe, GPay, Paytm से ₹${payableAmount} पे करें</span>`;
     }
 
     const utrInput = document.getElementById('modalUtrInput');
