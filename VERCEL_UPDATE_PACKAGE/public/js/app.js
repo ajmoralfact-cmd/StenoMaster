@@ -9059,10 +9059,12 @@ ${link}`;
     if (planId === 'category' || planId === 'categories') {
       const data = this.selectedCategoryCheckout || { totalAmount: 49, categories: [{ name: 'डिक्टेशन श्रेणी' }] };
       payableAmount = data.totalAmount || 49;
-      const count = (data.categories || []).length || 1;
+      const catsList = data.categories || [];
+      const count = catsList.length || 1;
+      const catNamesText = catsList.map(c => c.name).filter(Boolean).join(', ');
       plan = {
-        name: `डिक्टेशन पैकेज (${count} श्रेणियां)`,
-        validity: 'लाइफटाइम / 1 वर्ष',
+        name: catNamesText ? `${catNamesText} (₹${payableAmount})` : `डिक्टेशन पैकेज (${count} श्रेणियां)`,
+        validity: '365 दिन (वार्षिक एक्सेस)',
         price: payableAmount
       };
       note = `StenoMaster_${count}_Categories`;
@@ -9085,6 +9087,7 @@ ${link}`;
     this.currentCheckoutPlanId = planId;
     this.currentCheckoutPlan = plan;
     this.currentCheckoutPayableAmount = payableAmount;
+    this.activeUpiIntentRef = null;
 
     const modalPlanName = document.getElementById('modalPlanName');
     const modalPlanValidity = document.getElementById('modalPlanValidity');
@@ -9093,7 +9096,7 @@ ${link}`;
     const modalQrCaptionAmount = document.getElementById('modalQrCaptionAmount');
 
     if (modalPlanName) modalPlanName.textContent = plan.name;
-    if (modalPlanValidity) modalPlanValidity.textContent = `वैधता: ${plan.validity} • कक्षाएं अनलॉक`;
+    if (modalPlanValidity) modalPlanValidity.textContent = `वैधता: ${plan.validity}`;
     if (modalPlanOldPrice) modalPlanOldPrice.innerHTML = oldPriceHtml;
     if (modalPayableAmount) modalPayableAmount.textContent = `₹${payableAmount}`;
     if (modalQrCaptionAmount) modalQrCaptionAmount.textContent = `₹${payableAmount}`;
@@ -9109,7 +9112,7 @@ ${link}`;
     const directBtn = document.getElementById('modalDirectUpiAppBtn');
     if (directBtn) {
       directBtn.href = upiUri;
-      directBtn.innerHTML = `<span>🚀 PhonePe / GPay / Paytm से सीधे पे करें (₹${payableAmount})</span>`;
+      directBtn.innerHTML = `<span>🚀 PhonePe / GPay / Paytm से ₹${payableAmount} पे करें</span>`;
     }
 
     const utrInput = document.getElementById('modalUtrInput');
@@ -9118,6 +9121,51 @@ ${link}`;
     if (utrMsg) utrMsg.style.display = 'none';
 
     this.openModal('directUpiPaymentModal');
+  }
+
+  _buildCheckoutPayload(utr = '') {
+    let planName = this.currentCheckoutPlan ? this.currentCheckoutPlan.name : 'StenoMaster Pro Pass';
+    if (this.appliedPromoCode) {
+      planName += ` [Promo: ${this.appliedPromoCode}]`;
+    }
+    const amount = this.currentCheckoutPayableAmount || 100;
+    const isCatMode = this.currentCheckoutPlanId === 'category' || this.currentCheckoutPlanId === 'categories';
+    const catIds = isCatMode && this.selectedCategoryCheckout && Array.isArray(this.selectedCategoryCheckout.category_ids)
+      ? this.selectedCategoryCheckout.category_ids
+      : null;
+    const planDaysMap = { '1m': 30, '3m': 90, '6m': 180, '1y': 365, 'category': 365, 'categories': 365 };
+    return {
+      transaction_id: utr,
+      intent_ref: this.activeUpiIntentRef || '',
+      plan_name: planName,
+      amount: amount,
+      category_ids: catIds,
+      plan_days: planDaysMap[this.currentCheckoutPlanId] || null,
+      promo_code: this.appliedPromoCode || null
+    };
+  }
+
+  logUpiPaymentIntent(keepAlive = true) {
+    if (!this.user || !this.token) return;
+    const payload = this._buildCheckoutPayload('');
+    try {
+      fetch('/api/subscription/upi-intent', {
+        method: 'POST',
+        keepalive: Boolean(keepAlive),
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${this.token}`
+        },
+        body: JSON.stringify(payload)
+      })
+        .then(r => r.json())
+        .then(res => {
+          if (res && res.intent_ref) {
+            this.activeUpiIntentRef = res.intent_ref;
+          }
+        })
+        .catch(() => {});
+    } catch (e) {}
   }
 
   async submitModalUtr() {
@@ -9131,8 +9179,8 @@ ${link}`;
     const utr = (utrInput ? utrInput.value : '').replace(/\s+/g, '').toUpperCase();
     const utrMsg = document.getElementById('modalUtrMsg');
 
-    if (!utr || utr.length < 8) {
-      this.showToast('कृपया वैध 12-अंकीय UPI UTR / Transaction ID दर्ज करें।', 'warning');
+    if (utr && utr.length < 8) {
+      this.showToast('सही UTR नंबर लिखें या खाली छोड़ें।', 'warning');
       if (utrInput) utrInput.focus();
       return;
     }
@@ -9141,47 +9189,30 @@ ${link}`;
     this._submittingUtr = true;
     if (btn) {
       btn.disabled = true;
-      btn.textContent = 'सत्यापित हो रहा है...';
+      btn.textContent = 'दर्ज हो रहा है...';
     }
 
     try {
-      let planName = this.currentCheckoutPlan ? this.currentCheckoutPlan.name : 'StenoMaster Pro Pass';
-      if (this.appliedPromoCode) {
-        planName += ` [Promo: ${this.appliedPromoCode}]`;
-      }
-      const amount = this.currentCheckoutPayableAmount || 100;
-      const isCatMode = this.currentCheckoutPlanId === 'category' || this.currentCheckoutPlanId === 'categories';
-      const catIds = isCatMode && this.selectedCategoryCheckout && Array.isArray(this.selectedCategoryCheckout.category_ids)
-        ? this.selectedCategoryCheckout.category_ids
-        : null;
-      const planDaysMap = { '1m': 30, '3m': 90, '6m': 180, '1y': 365, 'category': 365, 'categories': 365 };
-      const planDays = planDaysMap[this.currentCheckoutPlanId] || null;
-
-      const res = await this.apiCall('/api/subscription/request-payment', 'POST', {
-        transaction_id: utr,
-        plan_name: planName,
-        amount: amount,
-        category_ids: catIds,
-        plan_days: planDays,
-        promo_code: this.appliedPromoCode || null
-      });
+      const payload = this._buildCheckoutPayload(utr);
+      const res = await this.apiCall('/api/subscription/upi-intent', 'POST', payload);
 
       if (res && res.success) {
+        if (res.intent_ref) this.activeUpiIntentRef = res.intent_ref;
         if (utrInput) utrInput.value = '';
         if (utrMsg) {
           utrMsg.style.display = 'block';
           utrMsg.style.color = '#15803d';
-          utrMsg.innerHTML = '✅ <strong>अनुरोध प्राप्त हुआ!</strong> आपका भुगतान सत्यापित होते ही प्रो सदस्यता/कैटेगरी तुरंत चालू कर दी जाएगी।';
+          utrMsg.textContent = '✅ पेमेंट दर्ज हो गया! स्वीकृति मिलते ही कोर्स खुल जाएगा।';
         }
-        this.showToast('🎉 भुगतान अनुरोध जमा हो गया! सत्यापन के बाद आपका प्लान सक्रिय हो जाएगा।', 'success');
+        this.showToast('✅ पेमेंट सत्यापन में दर्ज हो गया!', 'success');
         setTimeout(() => {
           this.closeModal('directUpiPaymentModal');
-        }, 2500);
+        }, 2000);
       } else {
-        throw new Error((res && res.error) || 'सबमिट करने में त्रुटि आई। कृपया पुनः प्रयास करें।');
+        throw new Error((res && res.error) || 'सबमिट नहीं हो सका।');
       }
     } catch (e) {
-      const errMsg = (e && e.message) || 'नेटवर्क त्रुटि। कृपया पुनः प्रयास करें।';
+      const errMsg = (e && e.message) || 'नेटवर्क त्रुटि।';
       if (utrMsg) {
         utrMsg.style.display = 'block';
         utrMsg.style.color = '#dc2626';
@@ -9192,7 +9223,7 @@ ${link}`;
       this._submittingUtr = false;
       if (btn) {
         btn.disabled = false;
-        btn.textContent = 'सबमिट करें ✓';
+        btn.textContent = '✅ मैंने पेमेंट कर दिया है';
       }
     }
   }

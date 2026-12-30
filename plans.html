@@ -935,93 +935,51 @@
     </div>
   </div>
 
-  <!-- Modal: Instant Dynamic UPI Checkout (Exact Amount Pre-filled) -->
+  <!-- Modal: Simple Dynamic UPI Checkout -->
   <div id="directUpiPaymentModal" class="modal-overlay" onclick="if(event.target===this) stenoApp.closeModal('directUpiPaymentModal')" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.8); backdrop-filter:blur(6px); z-index:999999; justify-content:center; align-items:center; padding:16px;">
-    <div class="modal-card" style="background:var(--bg-card, #ffffff); width:100%; max-width:500px; border-radius:22px; box-shadow:0 25px 50px -12px rgba(0,0,0,0.5); overflow:hidden; border:1.5px solid #86efac; animation:scaleUp 0.25s cubic-bezier(0.16, 1, 0.3, 1); max-height:92vh; display:flex; flex-direction:column; padding:0 !important;">
-      
-      <!-- Modal Header -->
-      <div style="background:linear-gradient(135deg, #065f46 0%, #047857 50%, #0f172a 100%); color:#ffffff; padding:18px 22px; display:flex; align-items:center; justify-content:space-between; border-bottom:2px solid #10b981;">
-        <div style="display:flex; align-items:center; gap:10px;">
-          <span style="font-size:1.8rem; background:rgba(255,255,255,0.15); padding:6px 10px; border-radius:12px;">🛡️ ⚡</span>
-          <div>
-            <h3 style="margin:0; font-size:1.15rem; font-weight:800; color:#ffffff;">सुरक्षित UPI भुगतान (Instant Checkout)</h3>
-            <p style="margin:2px 0 0 0; font-size:0.75rem; color:#a7f3d0;">स्कैन करते ही सटीक राशि अपने आप आ जाएगी</p>
-          </div>
-        </div>
-        <button type="button" onclick="stenoApp.closeModal('directUpiPaymentModal')" style="background:rgba(255,255,255,0.15); border:none; color:#ffffff; width:34px; height:34px; border-radius:50%; font-size:1.2rem; cursor:pointer; display:flex; align-items:center; justify-content:center;" title="बंद करें">✕</button>
+    <div class="modal-card" style="background:var(--bg-card, #ffffff); width:100%; max-width:460px; border-radius:20px; box-shadow:0 25px 50px -12px rgba(0,0,0,0.5); overflow:hidden; border:1.5px solid #86efac; animation:scaleUp 0.2s ease; max-height:92vh; display:flex; flex-direction:column; padding:0 !important;">
+      <div style="background:linear-gradient(135deg, #065f46 0%, #047857 100%); color:#ffffff; padding:14px 20px; display:flex; align-items:center; justify-content:space-between;">
+        <h3 style="margin:0; font-size:1.1rem; font-weight:800; color:#ffffff;">⚡ UPI भुगतान</h3>
+        <button type="button" onclick="stenoApp.closeModal('directUpiPaymentModal')" style="background:rgba(255,255,255,0.18); border:none; color:#ffffff; width:32px; height:32px; border-radius:50%; font-size:1.1rem; cursor:pointer; display:flex; align-items:center; justify-content:center;" title="बंद करें">✕</button>
       </div>
 
-      <!-- Modal Body (Scrollable) -->
-      <div style="padding:20px 22px; overflow-y:auto; flex:1; text-align:center;">
-        
-        <!-- Selected Plan & Price Summary -->
-        <div style="background:#f0fdf4; border:1.5px solid #86efac; border-radius:14px; padding:14px 18px; margin-bottom:16px; text-align:left; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-          <div>
-            <span style="font-size:0.75rem; font-weight:700; color:#15803d; text-transform:uppercase; letter-spacing:0.5px;" id="modalPlanBadge">प्लान विवरण</span>
-            <div style="font-weight:800; font-size:1.02rem; color:#0f172a; margin-top:2px;" id="modalPlanName">बेसिक स्टेनो पास (1 माह)</div>
-            <div style="font-size:0.76rem; color:#475569;" id="modalPlanValidity">वैधता: 30 दिन • सभी सुविधाएं अनलॉक</div>
+      <div style="padding:18px 20px; overflow-y:auto; flex:1; text-align:center;">
+        <div style="background:#f0fdf4; border:1.5px solid #86efac; border-radius:12px; padding:12px 16px; margin-bottom:14px; text-align:left; display:flex; justify-content:space-between; align-items:center; gap:10px;">
+          <div style="min-width:0;">
+            <div style="font-weight:800; font-size:0.96rem; color:#0f172a;" id="modalPlanName">बेसिक स्टेनो पास (1 माह)</div>
+            <div style="font-size:0.76rem; color:#475569; margin-top:2px;" id="modalPlanValidity">वैधता: 30 दिन</div>
           </div>
-          <div style="text-align:right;">
-            <div style="font-size:0.75rem; color:#64748b;" id="modalPlanOldPrice"></div>
-            <div style="font-size:1.6rem; font-weight:900; color:#059669;" id="modalPayableAmount">₹100</div>
+          <div style="text-align:right; flex-shrink:0;">
+            <div style="font-size:0.72rem; color:#64748b;" id="modalPlanOldPrice"></div>
+            <div style="font-size:1.45rem; font-weight:900; color:#059669;" id="modalPayableAmount">₹100</div>
           </div>
         </div>
 
-        <!-- Dynamic QR Code Card -->
-        <div style="background:#ffffff; border:2px dashed #10b981; border-radius:18px; padding:16px; margin-bottom:14px; display:inline-block; box-shadow:0 8px 24px rgba(16,185,129,0.12);">
-          <img id="modalDynamicQrImg" src="" width="200" height="200" alt="UPI QR Code" style="width:200px; height:200px; object-fit:contain; border-radius:10px; display:block; margin:0 auto; background:#ffffff;" />
-          <div style="margin-top:10px; font-size:0.78rem; font-weight:700; color:#065f46;">
-            ✓ स्कैन करते ही <strong id="modalQrCaptionAmount" style="color:#059669; font-size:0.92rem;">₹100</strong> स्वतः भरा हुआ आ जाएगा
+        <div style="background:#ffffff; border:2px dashed #10b981; border-radius:14px; padding:12px; margin-bottom:12px; display:inline-block;">
+          <img id="modalDynamicQrImg" src="" width="180" height="180" alt="UPI QR Code" style="width:180px; height:180px; object-fit:contain; border-radius:8px; display:block; margin:0 auto; background:#ffffff;" />
+          <div style="margin-top:6px; font-size:0.76rem; font-weight:700; color:#065f46;">
+            स्कैन कर <strong id="modalQrCaptionAmount" style="color:#059669;">₹100</strong> पे करें
           </div>
         </div>
 
-        <!-- Mobile Direct Pay Button -->
-        <div style="margin-bottom:14px;">
-          <a id="modalDirectUpiAppBtn" href="#" class="btn-primary" style="display:inline-flex; align-items:center; justify-content:center; gap:8px; width:100%; padding:12px; font-size:0.95rem; font-weight:800; border-radius:12px; background:linear-gradient(135deg, #10b981 0%, #059669 100%); color:#ffffff; text-decoration:none; box-shadow:0 4px 15px rgba(16,185,129,0.35);">
-            <span>🚀 PhonePe / GPay / Paytm से सीधे पे करें</span>
+        <div style="margin-bottom:12px;">
+          <a id="modalDirectUpiAppBtn" href="#" class="btn-primary" onclick="stenoApp.logUpiPaymentIntent(true)" style="display:inline-flex; align-items:center; justify-content:center; gap:8px; width:100%; padding:11px; font-size:0.94rem; font-weight:800; border-radius:10px; background:linear-gradient(135deg, #10b981 0%, #059669 100%); color:#ffffff; text-decoration:none;">
+            <span>🚀 PhonePe / GPay / Paytm से पे करें</span>
           </a>
-          <div style="font-size:0.72rem; color:#64748b; margin-top:4px;">(मोबाइल यूज़र्स बटन दबाकर सीधे UPI ऐप खोल सकते हैं)</div>
         </div>
 
-        <!-- Copy UPI ID Strip -->
-        <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:8px 12px; display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
-          <div style="font-size:0.8rem; color:#475569;">
-            <span style="font-weight:700;">UPI ID:</span>
-            <code style="font-weight:800; color:#0f172a; margin-left:6px; font-size:0.88rem;">8795622714harsh@ybl</code>
-          </div>
-          <button type="button" class="btn-secondary" onclick="navigator.clipboard.writeText('8795622714harsh@ybl'); stenoApp.showToast('UPI ID कॉपी हो गई!', 'success');" style="padding:4px 10px; font-size:0.75rem; font-weight:700;">
-            📋 कॉपी
+        <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:7px 12px; display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+          <span style="font-size:0.78rem; color:#475569;"><strong>UPI:</strong> <code style="color:#0f172a; font-weight:800;">8795622714harsh@ybl</code></span>
+          <button type="button" class="btn-secondary" onclick="navigator.clipboard.writeText('8795622714harsh@ybl'); stenoApp.showToast('कॉपी हो गया!', 'success');" style="padding:3px 10px; font-size:0.74rem; font-weight:700;">📋 कॉपी</button>
+        </div>
+
+        <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:12px; text-align:left;">
+          <input type="text" id="modalUtrInput" placeholder="UTR नंबर लिखें (वैकल्पिक)" style="width:100%; box-sizing:border-box; padding:9px 12px; border-radius:8px; border:1.5px solid #cbd5e1; font-size:0.84rem; font-weight:600; margin-bottom:8px;" />
+          <button type="button" id="modalSubmitUtrBtn" onclick="stenoApp.submitModalUtr()" style="width:100%; background:#0f172a; color:#ffffff; font-weight:800; padding:10px 16px; border-radius:8px; border:none; cursor:pointer; font-size:0.9rem;">
+            ✅ मैंने पेमेंट कर दिया है
           </button>
+          <div id="modalUtrMsg" style="display:none; font-size:0.8rem; margin-top:8px;"></div>
         </div>
-
-        <!-- Verification / UTR Section -->
-        <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:14px; padding:14px; text-align:left;">
-          <div style="font-weight:800; font-size:0.86rem; color:#0f172a; margin-bottom:6px; display:flex; align-items:center; gap:6px;">
-            <span>✍️ भुगतान के बाद 12-अंकीय UTR दर्ज करें:</span>
-          </div>
-          <div style="display:flex; gap:8px; margin-bottom:8px;">
-            <input type="text" id="modalUtrInput" placeholder="जैसे 328409182736" style="flex:1; padding:9px 12px; border-radius:8px; border:1.5px solid #cbd5e1; font-size:0.86rem; font-weight:600;" pattern="[0-9A-Za-z]{8,24}" />
-            <button type="button" id="modalSubmitUtrBtn" onclick="stenoApp.submitModalUtr()" style="background:#0f172a; color:#ffffff; font-weight:800; padding:9px 16px; border-radius:8px; border:none; cursor:pointer; font-size:0.84rem;">
-              सबमिट करें ✓
-            </button>
-          </div>
-          <div id="modalUtrMsg" style="display:none; font-size:0.8rem; margin-bottom:8px;"></div>
-          
-          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; font-size:0.76rem; color:#64748b; margin-top:8px;">
-            <span>अथवा स्क्रीनशॉट Telegram पर भेजें:</span>
-            <a href="https://t.me/+Flh4wmJt6lA1MGE1" target="_blank" rel="noopener noreferrer" style="color:#0088cc; font-weight:800; text-decoration:none; display:inline-flex; align-items:center; gap:4px;">
-              <span>✈️ Telegram सपोर्ट</span> ↗
-            </a>
-          </div>
-        </div>
-
-        <!-- Fallback to Cashfree Card/Netbanking Option -->
-        <div style="margin-top:14px; text-align:center;">
-          <a href="javascript:void(0)" onclick="stenoApp.proceedToCashfreePg()" style="font-size:0.78rem; color:#64748b; text-decoration:underline;">
-            कार्ड या नेटबैंकिंग (Cashfree Gateway) से भुगतान करना चाहते हैं? यहाँ क्लिक करें
-          </a>
-        </div>
-
       </div>
     </div>
   </div>
@@ -1184,7 +1142,7 @@
   <script defer src="/js/audio_player.min.js?v=24.2"></script>
   <script defer src="/js/keyboard_map.min.js?v=8.2"></script>
   <script defer src="/js/typing_engine.min.js?v=24.3"></script>
-  <script defer src="/js/app.min.js?v=34.5"></script>
+  <script defer src="/js/app.min.js?v=34.6"></script>
 
   <!-- Plans Page Bootstrap Script -->
   <script>

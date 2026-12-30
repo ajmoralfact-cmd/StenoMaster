@@ -1307,6 +1307,46 @@ class StenoMasterHandler(http.server.SimpleHTTPRequestHandler):
                 self._send_json(200, res)
             return
 
+        # Auto UPI Intent & Easy Checkout Verification Entry
+        if path == '/api/subscription/upi-intent':
+            if not user:
+                self._send_auth_required()
+                return
+            data = self._read_json_body() or {}
+            plan_name = data.get('plan_name', 'StenoMaster Pro')
+            amount = float(data.get('amount') or 100)
+            category_ids = data.get('category_ids') if isinstance(data.get('category_ids'), list) else None
+            plan_days = data.get('plan_days')
+            intent_ref = str(data.get('intent_ref') or '').strip()
+            utr = str(data.get('transaction_id') or data.get('utr') or '').strip()
+            promo_code = str(data.get('promo_code') or '').strip().upper()
+
+            res = db.create_or_update_upi_intent(
+                user_id=user['user_id'],
+                plan_name=plan_name,
+                amount=amount,
+                category_ids=category_ids,
+                plan_days=plan_days,
+                intent_ref=intent_ref,
+                utr=utr
+            )
+            if not res.get("success"):
+                code = 409 if res.get("duplicate") else 400
+                self._send_json(code, res)
+                return
+            if promo_code:
+                try:
+                    db.set_user_promo_code(user['user_id'], promo_code)
+                except Exception:
+                    pass
+            self._send_json(200, {
+                "success": True,
+                "request_id": res["request_id"],
+                "intent_ref": res.get("intent_ref", ""),
+                "message": "पेमेंट विवरण सत्यापन में दर्ज हो गया है। स्वीकृति मिलते ही कोर्स तुरंत खुल जाएगा।"
+            })
+            return
+
         # Phase 3: Subscription Payment Request Submission
         if path == '/api/subscription/request-payment':
             if not user:
@@ -1319,6 +1359,7 @@ class StenoMasterHandler(http.server.SimpleHTTPRequestHandler):
             screenshot_url = data.get('screenshot_url', '')
             category_ids = data.get('category_ids') if isinstance(data.get('category_ids'), list) else None
             plan_days = data.get('plan_days')
+            intent_ref = str(data.get('intent_ref') or '').strip()
             promo_code = str(data.get('promo_code') or '').strip().upper()
             if not promo_code and '[Promo:' in plan_name:
                 m = re.search(r'\[Promo:\s*([^\]]+)\]', plan_name, re.IGNORECASE)
@@ -1336,7 +1377,8 @@ class StenoMasterHandler(http.server.SimpleHTTPRequestHandler):
                 txn_id,
                 screenshot_url,
                 category_ids=category_ids,
-                plan_days=plan_days
+                plan_days=plan_days,
+                intent_ref=intent_ref
             )
             if not pay_res.get("success"):
                 code = 409 if pay_res.get("duplicate") else 400
@@ -1352,7 +1394,7 @@ class StenoMasterHandler(http.server.SimpleHTTPRequestHandler):
             self._send_json(201, {
                 "success": True,
                 "request_id": req_id,
-                "message": "भुगतान अनुरोध सफलतापूर्वक जमा किया गया। एडमिन सत्यापन के बाद सदस्यता तुरंत सक्रिय होगी।"
+                "message": "भुगतान अनुरोध दर्ज हो गया। सत्यापन के बाद कोर्स तुरंत सक्रिय होगा।"
             })
             return
 

@@ -2884,6 +2884,11 @@ class StenoAdmin {
           </div>
         ` : `<span style="font-size:0.8rem; color:var(--text-muted);">सत्यापित</span>`;
 
+        const isIntentRef = String(p.transaction_id || '').startsWith('UPI-ORD-');
+        const utrCellHtml = isIntentRef
+          ? `<code>${this.escapeHtml(p.transaction_id)}</code><div style="font-size:0.7rem; color:#b45309; font-weight:700;">📱 बिना UTR (UPI ऐप)</div>`
+          : `<code>${this.escapeHtml(p.transaction_id)}</code>`;
+
         return `
           <tr>
             <td style="font-weight:700;">#${p.id}</td>
@@ -2897,7 +2902,7 @@ class StenoAdmin {
             </td>
             <td><span class="badge badge-primary">${this.escapeHtml(p.plan_name)}</span></td>
             <td><strong style="color:var(--primary);">₹${p.amount}</strong></td>
-            <td><code>${this.escapeHtml(p.transaction_id)}</code></td>
+            <td>${utrCellHtml}</td>
             <td>${statusBadge}</td>
             <td style="font-size:0.8rem; color:var(--text-muted);">${dt}</td>
             <td>${actionBtns}</td>

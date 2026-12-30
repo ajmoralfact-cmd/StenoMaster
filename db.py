@@ -3560,6 +3560,153 @@ def normalize_utr(utr: str) -> str:
     return re.sub(r'\s+', '', str(utr or '')).upper()
 
 
+def _clean_cat_ids(category_ids: Optional[List[int]]) -> List[int]:
+    clean = []
+    if isinstance(category_ids, (list, tuple)):
+        for cid in category_ids:
+            try:
+                clean.append(int(cid))
+            except Exception:
+                pass
+    return clean
+
+
+def _duplicate_utr_response(ex_dict: Dict[str, Any]) -> Dict[str, Any]:
+    st = ex_dict.get("status", "pending")
+    if st == "approved":
+        msg = "यह UTR नंबर पहले ही स्वीकृत (Approved) हो चुका है। एक UTR नंबर से केवल एक ही अनुरोध किया जा सकता है।"
+    elif st == "rejected":
+        msg = "यह UTR नंबर पहले ही अस्वीकृत किया जा चुका है। एक UTR नंबर की केवल एक ही एंट्री मान्य है।"
+    else:
+        msg = "यह UTR नंबर पहले से सत्यापन में जमा है। कृपया दोबारा अनुरोध न भेजें।"
+    return {
+        "success": False,
+        "duplicate": True,
+        "existing_id": ex_dict.get("id"),
+        "existing_status": st,
+        "error": msg
+    }
+
+
+def _enrich_category_plan_name(c, clean_cats: List[int], plan_name: str, amount: float) -> str:
+    if not clean_cats:
+        return plan_name
+    try:
+        placeholders = ','.join(['?'] * len(clean_cats))
+        c.execute(f"SELECT name FROM categories WHERE id IN ({placeholders}) ORDER BY id ASC", clean_cats)
+        names = [dict(r).get('name') for r in c.fetchall() if dict(r).get('name')]
+        if names:
+            return f"{', '.join(names)} (₹{int(round(float(amount or 0)))})"
+    except Exception:
+        pass
+    return plan_name
+
+
+def create_or_update_upi_intent(
+    user_id: int,
+    plan_name: str,
+    amount: float,
+    category_ids: Optional[List[int]] = None,
+    plan_days: Optional[int] = None,
+    intent_ref: str = "",
+    utr: str = "",
+    screenshot_url: str = "",
+    admin_notes: str = ""
+) -> Dict[str, Any]:
+    """
+    Auto-creates or updates a pending payment verification entry when a student starts/confirms UPI checkout.
+    If `utr` is provided, strictly enforces 1 UTR = 1 Entry globally and upgrades the active pending intent row.
+    """
+    clean_cats = _clean_cat_ids(category_ids)
+    cat_ids_json = json.dumps(clean_cats) if clean_cats else None
+    norm_utr = normalize_utr(utr)
+    norm_ref = normalize_utr(intent_ref)
+
+    if norm_utr and (len(norm_utr) < 8 or norm_utr.startswith("UPI-ORD-")):
+        return {
+            "success": False,
+            "duplicate": False,
+            "error": "कृपया वैध 12-अंकीय UPI UTR / Transaction ID दर्ज करें।"
+        }
+
+    conn = get_db()
+    c = conn.cursor()
+    try:
+        final_plan_name = _enrich_category_plan_name(c, clean_cats, plan_name, amount)
+        now_iso = datetime.now().isoformat()
+
+        # Find any existing pending intent row for this user
+        intent_row = None
+        if norm_ref.startswith("UPI-ORD-"):
+            c.execute(
+                "SELECT id, transaction_id, status FROM payment_requests WHERE user_id = ? AND UPPER(TRIM(transaction_id)) = ? AND status = 'pending' LIMIT 1",
+                (user_id, norm_ref)
+            )
+            r = c.fetchone()
+            if r:
+                intent_row = dict(r)
+
+        if norm_utr:
+            c.execute("SELECT id, user_id, status FROM payment_requests WHERE UPPER(TRIM(transaction_id)) = ? LIMIT 1", (norm_utr,))
+            existing = c.fetchone()
+            if existing:
+                return _duplicate_utr_response(dict(existing))
+
+            if intent_row:
+                c.execute("""
+                    UPDATE payment_requests
+                    SET plan_name = ?, amount = ?, transaction_id = ?, screenshot_url = ?, category_ids_json = ?, plan_days = ?
+                    WHERE id = ?
+                """, (final_plan_name, float(amount or 0), norm_utr, (screenshot_url or "").strip(), cat_ids_json, int(plan_days) if plan_days else None, intent_row["id"]))
+                conn.commit()
+                return {"success": True, "request_id": intent_row["id"], "intent_ref": norm_utr, "upgraded": True}
+
+            c.execute("""
+                INSERT INTO payment_requests (user_id, plan_name, amount, transaction_id, screenshot_url, status, admin_notes, category_ids_json, plan_days, created_at)
+                VALUES (?, ?, ?, ?, ?, 'pending', ?, ?, ?, ?)
+            """, (user_id, final_plan_name, float(amount or 0), norm_utr, (screenshot_url or "").strip(), admin_notes or None, cat_ids_json, int(plan_days) if plan_days else None, now_iso))
+            req_id = c.lastrowid
+            conn.commit()
+            return {"success": True, "request_id": req_id, "intent_ref": norm_utr}
+
+        # No UTR yet: reuse existing matching pending UPI-ORD row to avoid spamming Admin
+        if not intent_row:
+            c.execute("""
+                SELECT id, transaction_id FROM payment_requests
+                WHERE user_id = ? AND status = 'pending' AND transaction_id LIKE 'UPI-ORD-%'
+                  AND amount = ? AND COALESCE(category_ids_json, '') = ?
+                ORDER BY id DESC LIMIT 1
+            """, (user_id, float(amount or 0), cat_ids_json or ""))
+            r_same = c.fetchone()
+            if r_same:
+                intent_row = dict(r_same)
+
+        if intent_row:
+            c.execute("""
+                UPDATE payment_requests
+                SET plan_name = ?, amount = ?, category_ids_json = ?, plan_days = ?
+                WHERE id = ?
+            """, (final_plan_name, float(amount or 0), cat_ids_json, int(plan_days) if plan_days else None, intent_row["id"]))
+            conn.commit()
+            return {"success": True, "request_id": intent_row["id"], "intent_ref": intent_row["transaction_id"], "reused": True}
+
+        new_ref = f"UPI-ORD-{user_id}-{int(time.time()) % 1000000}-{secrets.token_hex(2).upper()}"
+        c.execute("""
+            INSERT INTO payment_requests (user_id, plan_name, amount, transaction_id, screenshot_url, status, admin_notes, category_ids_json, plan_days, created_at)
+            VALUES (?, ?, ?, ?, '', 'pending', ?, ?, ?, ?)
+        """, (user_id, final_plan_name, float(amount or 0), new_ref, admin_notes or None, cat_ids_json, int(plan_days) if plan_days else None, now_iso))
+        req_id = c.lastrowid
+        conn.commit()
+        return {"success": True, "request_id": req_id, "intent_ref": new_ref}
+    except Exception as e:
+        conn.rollback()
+        if "unique" in str(e).lower() or "duplicate" in str(e).lower():
+            return {"success": False, "duplicate": True, "error": "यह UTR नंबर पहले ही दर्ज किया जा चुका है।"}
+        raise
+    finally:
+        conn.close()
+
+
 def create_payment_request(
     user_id: int,
     plan_name: str,
@@ -3568,68 +3715,21 @@ def create_payment_request(
     screenshot_url: str = "",
     category_ids: Optional[List[int]] = None,
     plan_days: Optional[int] = None,
-    admin_notes: str = ""
+    admin_notes: str = "",
+    intent_ref: str = ""
 ) -> Dict[str, Any]:
     """Submits a student payment proof for admin approval. Strictly enforces 1 UTR = 1 entry globally."""
-    norm_utr = normalize_utr(transaction_id)
-    if len(norm_utr) < 8:
-        return {
-            "success": False,
-            "duplicate": False,
-            "error": "कृपया कम से कम 8 से 12 अंकों का वैध UPI UTR / Transaction ID दर्ज करें।"
-        }
-
-    clean_cats = []
-    if isinstance(category_ids, (list, tuple)):
-        for cid in category_ids:
-            try:
-                clean_cats.append(int(cid))
-            except Exception:
-                pass
-    cat_ids_json = json.dumps(clean_cats) if clean_cats else None
-
-    conn = get_db()
-    c = conn.cursor()
-    try:
-        c.execute("SELECT id, user_id, status FROM payment_requests WHERE UPPER(TRIM(transaction_id)) = ? LIMIT 1", (norm_utr,))
-        existing = c.fetchone()
-        if existing:
-            ex_dict = dict(existing)
-            st = ex_dict.get("status", "pending")
-            if st == "approved":
-                msg = "यह UTR नंबर पहले ही स्वीकृत (Approved) हो चुका है। एक UTR नंबर से केवल एक ही अनुरोध किया जा सकता है।"
-            elif st == "rejected":
-                msg = "यह UTR नंबर पहले ही अस्वीकृत किया जा चुका है। एक UTR नंबर की केवल एक ही एंट्री मान्य है — कृपया सहायता के लिए Telegram पर संपर्क करें।"
-            else:
-                msg = "यह UTR नंबर पहले से सत्यापन (Pending) में जमा है। कृपया दोबारा अनुरोध न भेजें, एडमिन सत्यापन के बाद प्लान स्वतः सक्रिय होगा।"
-            return {
-                "success": False,
-                "duplicate": True,
-                "existing_id": ex_dict.get("id"),
-                "existing_status": st,
-                "error": msg
-            }
-
-        now_iso = datetime.now().isoformat()
-        c.execute("""
-            INSERT INTO payment_requests (user_id, plan_name, amount, transaction_id, screenshot_url, status, admin_notes, category_ids_json, plan_days, created_at)
-            VALUES (?, ?, ?, ?, ?, 'pending', ?, ?, ?, ?)
-        """, (user_id, plan_name, float(amount or 0), norm_utr, (screenshot_url or "").strip(), admin_notes or None, cat_ids_json, int(plan_days) if plan_days else None, now_iso))
-        req_id = c.lastrowid
-        conn.commit()
-        return {"success": True, "request_id": req_id}
-    except Exception as e:
-        conn.rollback()
-        err_l = str(e).lower()
-        if "unique" in err_l or "duplicate" in err_l:
-            return {
-                "success": False,
-                "duplicate": True,
-                "error": "यह UTR नंबर पहले ही दर्ज किया जा चुका है। एक UTR नंबर से केवल एक ही अनुरोध किया जा सकता है।"
-            }
-        raise
-    finally:
-        conn.close()
+    return create_or_update_upi_intent(
+        user_id=user_id,
+        plan_name=plan_name,
+        amount=amount,
+        category_ids=category_ids,
+        plan_days=plan_days,
+        intent_ref=intent_ref,
+        utr=transaction_id,
+        screenshot_url=screenshot_url,
+        admin_notes=admin_notes
+    )
 
 
 def get_user_payment_requests(user_id: int) -> List[Dict[str, Any]]:
@@ -4077,7 +4177,7 @@ def admin_review_payment(request_id: int, action: str, admin_id: int, notes: str
             except Exception:
                 pass
 
-        is_category_purchase = bool(cat_ids) and ("Categories Unlock" in plan_str or "डिक्टेशन पैकेज" in plan_str or "श्रेणियां" in plan_str)
+        is_category_purchase = bool(cat_ids)
         if is_category_purchase:
             cat_days = int(req.get("plan_days") or 365)
             unlock_res = unlock_categories_for_user(
