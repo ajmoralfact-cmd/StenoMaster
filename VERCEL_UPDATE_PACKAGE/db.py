@@ -2114,7 +2114,7 @@ def get_passages(
         result = []
         for p in filtered:
             pid_i = p['id']
-            is_cat_unlocked = user_has_pro or (p['category_id'] in unlocked_category_ids)
+            is_cat_unlocked = user_has_pro or (p['category_id'] in unlocked_category_ids) or (p.get('category_parent_id') in unlocked_category_ids)
             is_locked = not (is_cat_unlocked or p['is_free_tier'])
             best_pair = attempts_map.get(pid_i, (None, None))
             result.append({
@@ -5774,7 +5774,12 @@ def get_categories_with_user_status(user_id: Optional[int] = None) -> List[Dict[
     result = []
     for cat in base_cats:
         c_copy = dict(cat)
-        c_copy['is_unlocked'] = bool(has_full_access or c_copy['id'] in unlocked_ids or c_copy.get('price') == 0)
+        c_copy['is_unlocked'] = bool(
+            has_full_access
+            or c_copy['id'] in unlocked_ids
+            or (c_copy.get('parent_id') in unlocked_ids)
+            or c_copy.get('price') == 0
+        )
         result.append(c_copy)
     return result
 

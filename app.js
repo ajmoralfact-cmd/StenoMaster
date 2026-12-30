@@ -416,7 +416,7 @@ class StenoApp {
       }
     } catch(e) {}
     // Automated Cache Versioning & Stale Data Busting
-    const CURRENT_DATA_VERSION = 'v16.6_word_counts';
+    const CURRENT_DATA_VERSION = 'v17.0_kc_pricing';
     try {
       if (localStorage.getItem('stenomaster_data_ver') !== CURRENT_DATA_VERSION) {
         localStorage.removeItem('stenomaster_cached_categories');
@@ -7524,6 +7524,8 @@ ${link}`;
       }
 
       if (badgeEl) {
+        const totalCls = cat.passage_count || this.currentCategoryPassages.length || 0;
+        const cPrice = (cat.price !== undefined && cat.price !== null) ? cat.price : 49;
         badgeEl.innerHTML = isUnlocked
           ? `<span class="badge badge-success" style="font-size:0.78rem; padding:5px 12px; font-weight:800;">${isEn ? '🟢 FULLY UNLOCKED' : '🟢 पूर्ण अनलॉक्ड'}</span>`
           : `<div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
@@ -7531,19 +7533,22 @@ ${link}`;
                 🎁 2 फ्री डेमो अनलॉक्ड
               </span>
               <button type="button" class="btn-primary" onclick="stenoApp.openMultiCategoryCheckout(${cat.id})" style="font-size:0.82rem; padding:7px 16px; font-weight:800; background:linear-gradient(135deg, #10b981, #059669); border:none; border-radius:10px; box-shadow:0 3px 10px rgba(16,185,129,0.3); cursor:pointer;">
-                ⚡ ${isEn ? `Unlock All (${cat.passage_count || 150} Classes) for ₹${cat.price || 49} ➔` : `सभी 150 कक्षाएं ₹${cat.price || 49} में अनलॉक करें ➔`}
+                ⚡ ${isEn ? ('Unlock All (' + totalCls + ' Classes) for ₹' + cPrice + ' ➔') : ('सभी ' + totalCls + ' कक्षाएं ₹' + cPrice + ' में अनलॉक करें ➔')}
               </button>
             </div>`;
       }
 
       if (stickyBar) {
         if (!isUnlocked) {
+          const totalCls = cat.passage_count || this.currentCategoryPassages.length || 0;
+          const remCls = Math.max(0, totalCls - 2);
+          const cPrice = (cat.price !== undefined && cat.price !== null) ? cat.price : 49;
           stickyBar.style.display = 'block';
           const stickySubText = document.getElementById('catStickySub');
-          if (stickySubText) stickySubText.textContent = isEn ? '🎁 Class 1 & 2 are 100% Free Demos! Unlock all remaining classes:' : '🎁 क्लास 1 व 2 बिल्कुल फ्री डेमो हैं! बाकी सभी 148 कक्षाएं अनलॉक करें:';
-          if (stickyPrice) stickyPrice.textContent = `₹${cat.price || 49} (${isEn ? 'Full Access' : 'एकमुश्त / Full Access'})`;
+          if (stickySubText) stickySubText.textContent = isEn ? `🎁 Class 1 & 2 are 100% Free Demos! Unlock all ${remCls} remaining classes:` : `🎁 क्लास 1 व 2 बिल्कुल फ्री डेमो हैं! बाकी सभी ${remCls} कक्षाएं अनलॉक करें:`;
+          if (stickyPrice) stickyPrice.textContent = `₹${cPrice} (${isEn ? 'Full Access' : 'एकमुश्त / Full Access'})`;
           const enrollBtn = document.getElementById('catStickyEnrollBtn');
-          if (enrollBtn) enrollBtn.textContent = isEn ? '⚡ Unlock All Classes →' : '⚡ पूरी श्रेणी अनलॉक करें (₹49) →';
+          if (enrollBtn) enrollBtn.textContent = isEn ? `⚡ Unlock All (₹${cPrice}) →` : `⚡ पूरी श्रेणी अनलॉक करें (₹${cPrice}) →`;
         } else {
           stickyBar.style.display = 'none';
         }
@@ -7940,10 +7945,14 @@ ${link}`;
 
     const isEn = this.currentLang === 'en';
     const catId = Number(this.currentCategoryId || (this.currentCategoryData && this.currentCategoryData.id));
-    const userHasAccess = this.isUserProOrUnlocked(catId);
-    const catPrice = (this.currentCategoryData && this.currentCategoryData.price) || 49;
+    const catPriceFallback = (this.currentCategoryData && this.currentCategoryData.price) || 49;
 
     container.innerHTML = passages.map((p, idx) => {
+      const pCatId = Number(p.category_id || catId);
+      const userHasAccess = this.isUserProOrUnlocked(pCatId) || this.isUserProOrUnlocked(catId);
+      const subCatObj = (this.subcategoriesCache || []).find(s => Number(s.id) === pCatId)
+        || (this.categories || []).find(c => Number(c.id) === pCatId);
+      const cardPrice = (subCatObj && subCatObj.price !== undefined && subCatObj.price !== null) ? subCatObj.price : catPriceFallback;
       // Free demo is ONLY for top 2 tests (idx < 2) AND ONLY when the student does NOT have pro/pass/unlocked
       const isTopTwoDemo = !userHasAccess && (idx < 2);
       const isAcc = Boolean(userHasAccess || isTopTwoDemo);
@@ -8062,8 +8071,8 @@ ${link}`;
               ? `<button type="button" class="modern-btn-take-test" onclick="stenoApp.openPractice(${p.id})">
                   ${btnText}
                 </button>`
-              : `<button type="button" class="modern-btn-take-test" style="background:#1e293b; color:#fbbf24 !important;" onclick="stenoApp.openMultiCategoryCheckout(${p.category_id || catId})">
-                  🔒 ${isEn ? 'Unlock Series' : 'अनलॉक करें'} (₹${catPrice})
+              : `<button type="button" class="modern-btn-take-test" style="background:#1e293b; color:#fbbf24 !important;" onclick="stenoApp.openMultiCategoryCheckout(${pCatId})">
+                  🔒 ${isEn ? 'Unlock Series' : 'अनलॉक करें'} (₹${cardPrice})
                 </button>`
             }
           </div>
@@ -8184,7 +8193,7 @@ ${link}`;
         <div style="background:var(--bg-surface, #ffffff); border:1px solid var(--border); border-radius:12px; padding:14px 18px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:16px;">
           <div>
             <div style="font-size:0.78rem; color:var(--text-muted);">कुल देय राशि (Total Amount):</div>
-            <div style="font-size:0.75rem; color:var(--text-secondary);">${data.categories.length} श्रेणी × ₹49 प्रति श्रेणी</div>
+            <div style="font-size:0.75rem; color:var(--text-secondary);">${data.categories.length} चयनित श्रेणी / वॉल्यूम</div>
           </div>
           <div style="font-size:1.8rem; font-weight:900; color:#0284c7;">
             ₹${data.totalAmount}
@@ -8322,22 +8331,28 @@ ${link}`;
     const cats = this.categories || [];
     container.innerHTML = cats.map(cat => {
       const isPre = preSelectedCatId && (cat.id === preSelectedCatId || cat.id === Number(preSelectedCatId));
-      const price = cat.price || 49;
+      const price = (cat.price !== undefined && cat.price !== null) ? cat.price : (cat.id === 132 ? 249 : (cat.parent_id === 132 ? 29 : 49));
       const isAlreadyUnlocked = Boolean(cat.is_unlocked);
+      const isSubVol = Number(cat.parent_id || 0) === 132;
+      const isKcFull = Number(cat.id) === 132;
+      const subMeta = isKcFull
+        ? `सभी 24 वॉल्यूम • ${cat.passage_count || 528} डिक्टेशन्स (संपूर्ण पैकेज)`
+        : (isSubVol ? `22 डिक्टेशन्स • सिंगल वॉल्यूम` : `${cat.passage_count || 0} डिक्टेशन्स • 80-100 WPM`);
+      const indentStyle = isSubVol ? 'margin-left:16px; border-left:3px solid rgba(37,99,235,0.35);' : '';
 
       return `
-        <label class="checkout-cat-item" style="display:flex; justify-content:space-between; align-items:center; padding:10px 14px; border:1px solid var(--border); border-radius:10px; background:var(--bg-card); cursor:${isAlreadyUnlocked ? 'default' : 'pointer'}; transition:background 0.15s;">
+        <label class="checkout-cat-item" style="display:flex; justify-content:space-between; align-items:center; padding:10px 14px; border:1px solid var(--border); border-radius:10px; background:var(--bg-card); cursor:${isAlreadyUnlocked ? 'default' : 'pointer'}; transition:background 0.15s; ${indentStyle}">
           <div style="display:flex; align-items:center; gap:10px;">
-            <input type="checkbox" class="cat-checkout-checkbox" value="${cat.id}" data-price="${price}" ${isPre ? 'checked' : ''} ${isAlreadyUnlocked ? 'disabled checked' : ''} onchange="stenoApp.updateCheckoutTotal()" style="width:18px; height:18px; accent-color:#0284c7; cursor:pointer;">
+            <input type="checkbox" class="cat-checkout-checkbox" value="${cat.id}" data-parent-id="${cat.parent_id || ''}" data-price="${price}" data-locked="${isAlreadyUnlocked ? '1' : '0'}" ${isPre ? 'checked' : ''} ${isAlreadyUnlocked ? 'disabled checked' : ''} onchange="stenoApp.onCategoryCheckboxChange(this)" style="width:18px; height:18px; accent-color:#0284c7; cursor:pointer;">
             <div>
               <div style="font-weight:700; font-size:0.88rem; color:var(--text-main);"><hindi-root text="${this.escapeHtml(cat.name)}"></hindi-root></div>
-              <div style="font-size:0.72rem; color:var(--text-muted);">${cat.passage_count || 0} डिक्टेशन्स • 80-100 WPM</div>
+              <div style="font-size:0.72rem; color:var(--text-muted);">${subMeta}</div>
             </div>
           </div>
-          <div style="text-align:right;">
+          <div style="text-align:right;" class="checkout-cat-price-cell">
             ${isAlreadyUnlocked 
               ? '<span class="badge badge-success" style="font-size:0.65rem;">पहले से अनलॉक ✓</span>'
-              : `<span style="font-weight:800; color:#0284c7; font-size:0.95rem;">₹${price}</span>`
+              : `<span style="font-weight:800; color:${isKcFull ? '#059669' : '#0284c7'}; font-size:0.95rem;">₹${price}</span>`
             }
           </div>
         </label>
@@ -8347,6 +8362,30 @@ ${link}`;
     modal.classList.add('active');
     modal.style.display = 'flex';
     document.body.style.overflow = 'hidden';
+    const preCb = preSelectedCatId ? document.querySelector(`.cat-checkout-checkbox[value="${Number(preSelectedCatId)}"]`) : null;
+    if (preCb) this.onCategoryCheckboxChange(preCb);
+    else this.updateCheckoutTotal();
+  }
+
+  onCategoryCheckboxChange(cb) {
+    const val = Number(cb ? cb.value : 0);
+    // When full Kailash Chandra (132, ₹249) is checked, auto-uncheck & mark child volumes (133..156) as included
+    if (val === 132) {
+      const parentChecked = cb.checked;
+      document.querySelectorAll('.cat-checkout-checkbox[data-parent-id="132"]').forEach(childCb => {
+        if (childCb.getAttribute('data-locked') === '1') return;
+        const priceCell = childCb.closest('.checkout-cat-item')?.querySelector('.checkout-cat-price-cell');
+        if (parentChecked) {
+          childCb.checked = false;
+          childCb.disabled = true;
+          if (priceCell) priceCell.innerHTML = '<span style="font-size:0.72rem; color:#059669; font-weight:700;">₹249 पैक में शामिल ✓</span>';
+        } else {
+          childCb.disabled = false;
+          const p = childCb.getAttribute('data-price') || '29';
+          if (priceCell) priceCell.innerHTML = `<span style="font-weight:800; color:#0284c7; font-size:0.95rem;">₹${p}</span>`;
+        }
+      });
+    }
     this.updateCheckoutTotal();
   }
 
