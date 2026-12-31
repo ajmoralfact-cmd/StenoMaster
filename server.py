@@ -969,17 +969,15 @@ class StenoMasterHandler(http.server.SimpleHTTPRequestHandler):
             if path == '/api/admin/users':
                 view = params.get('view', [None])[0] or params.get('status', [None])[0]
                 only_deleted = (view == 'deleted' or params.get('deleted', [None])[0] in ('1', 'true'))
-                all_users = db.get_admin_users(only_deleted=only_deleted)
-                students = [u for u in all_users if u.get('role') != 'admin']
-                # Count deleted users for UI badge
-                deleted_users = db.get_admin_users(only_deleted=True)
-                deleted_count = len([u for u in deleted_users if u.get('role') != 'admin'])
-                active_users = db.get_admin_users(only_deleted=False)
-                active_count = len([u for u in active_users if u.get('role') != 'admin'])
+                all_users = db.get_admin_users(include_deleted=True)
+                non_admins = [u for u in all_users if u.get('role') != 'admin']
+                deleted_users = [u for u in non_admins if u.get('is_deleted')]
+                active_users = [u for u in non_admins if not u.get('is_deleted')]
+                students = deleted_users if only_deleted else active_users
                 self._send_json(200, {
                     "users": students,
-                    "deleted_count": deleted_count,
-                    "active_count": active_count,
+                    "deleted_count": len(deleted_users),
+                    "active_count": len(active_users),
                     "view": "deleted" if only_deleted else "active"
                 })
                 return

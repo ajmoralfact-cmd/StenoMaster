@@ -754,7 +754,7 @@
                   </div>
                 </div>
 
-                <!-- Subscribers Filter Pills -->
+                <!-- Subscribers Filter Pills + Corner Sort Filter -->
                 <div class="subscribers-toolbar" style="margin-bottom:10px;">
                   <div class="sub-filter-pills" id="subscribersFilterPills">
                     <button type="button" class="sub-filter-pill active" id="subFilterPillAll" onclick="stenoAdmin.filterSubscribers('all', this)">सभी छात्र</button>
@@ -762,6 +762,13 @@
                     <button type="button" class="sub-filter-pill" id="subFilterPillFreeAccess" onclick="stenoAdmin.filterSubscribers('free_access', this)">🎁 30D फ्री</button>
                     <button type="button" class="sub-filter-pill" id="subFilterPillFree" onclick="stenoAdmin.filterSubscribers('free', this)">🆓 फ्री टियर</button>
                     <button type="button" class="sub-filter-pill" id="subFilterPillExpired" onclick="stenoAdmin.filterSubscribers('expired', this)">⏳ समाप्त</button>
+                  </div>
+                  <div style="display:flex; align-items:center; gap:6px; margin-left:auto;">
+                    <select id="subSortSelect" class="sub-page-select" onchange="stenoAdmin.changeSubscribersSort(this.value)" title="लिस्ट का क्रम बदलें" style="padding:5px 10px; font-size:0.76rem; font-weight:700;">
+                      <option value="newest" selected>🔽 नवीनतम पहले (Latest → Oldest)</option>
+                      <option value="oldest">🔼 पुराने पहले (Oldest → Latest)</option>
+                      <option value="attempts">🎯 सर्वाधिक अभ्यास पहले</option>
+                    </select>
                   </div>
                 </div>
 
@@ -2431,7 +2438,7 @@
   <script defer src="/js/charts.min.js?v=12.6"></script>
   <script defer src="/js/comparison_view.min.js?v=22.0"></script>
   <script defer src="/js/ocr_service.min.js?v=1.2"></script>
-  <script defer src="/js/admin.min.js?v=23.9"></script>
+  <script defer src="/js/admin.min.js?v=24.0"></script>
 
   <!-- Standalone In-Page Admin Login Modal (Never redirects away) -->
   <div id="adminStandaloneAuthModal" class="modal-overlay" style="display:none; pointer-events:none; z-index:999999; background:rgba(15, 23, 42, 0.85); backdrop-filter:blur(8px);" onclick="if(event.target === this) window.closeAdminStandaloneAuthModal()">

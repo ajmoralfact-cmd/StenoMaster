@@ -3482,13 +3482,23 @@ def get_admin_users(include_deleted: bool = False, only_deleted: bool = False) -
                u.deleted_at,
                u.used_promo_code,
                p.display_name, p.target_exam, p.preferred_language, p.target_wpm, p.points, p.streak_days,
-               (SELECT COUNT(*) FROM practice_attempts WHERE user_id = u.id) as attempts_count,
-               (SELECT COUNT(*) FROM referrals WHERE referrer_user_id = u.id) as referrals_count,
-               (SELECT COALESCE(SUM(reward_points), 0) FROM referrals WHERE referrer_user_id = u.id) as referral_points_earned
+               COALESCE(pa.attempts_count, 0) as attempts_count,
+               COALESCE(rf.referrals_count, 0) as referrals_count,
+               COALESCE(rf.referral_points_earned, 0) as referral_points_earned
         FROM users u
         LEFT JOIN profiles p ON u.id = p.user_id
+        LEFT JOIN (
+            SELECT user_id, COUNT(*) as attempts_count
+            FROM practice_attempts
+            GROUP BY user_id
+        ) pa ON pa.user_id = u.id
+        LEFT JOIN (
+            SELECT referrer_user_id, COUNT(*) as referrals_count, COALESCE(SUM(reward_points), 0) as referral_points_earned
+            FROM referrals
+            GROUP BY referrer_user_id
+        ) rf ON rf.referrer_user_id = u.id
         WHERE {where_cond}
-        ORDER BY u.id ASC
+        ORDER BY u.id DESC
     """)
     rows = [dict(r) for r in c.fetchall()]
 

@@ -18,6 +18,7 @@ class StenoAdmin {
     this.subscribersList = [];
     this.currentSubFilter = 'all';
     this.currentSubView = 'active';
+    this.currentSubSort = 'newest';
     this.currentSubPage = 1;
     this.subPageSize = 15;
     this.settings = {};
@@ -46,7 +47,7 @@ class StenoAdmin {
       } else {
         this.stopSubscribersLiveSync();
       }
-    }, 10000);
+    }, 30000);
   }
 
   stopSubscribersLiveSync() {
@@ -1786,6 +1787,12 @@ class StenoAdmin {
     this.renderSubscribersTable(query);
   }
 
+  changeSubscribersSort(sortVal) {
+    this.currentSubSort = sortVal || 'newest';
+    this.currentSubPage = 1;
+    this.renderSubscribersTable();
+  }
+
   changeSubscribersPageSize(val) {
     this.subPageSize = (val === 'all') ? 999999 : (parseInt(val, 10) || 15);
     this.currentSubPage = 1;
@@ -1843,6 +1850,24 @@ class StenoAdmin {
         }
       }
       return true;
+    });
+
+    const sortMode = this.currentSubSort || 'newest';
+    filtered.sort((a, b) => {
+      if (sortMode === 'oldest') {
+        const ta = a.created_at ? new Date(a.created_at).getTime() : 0;
+        const tb = b.created_at ? new Date(b.created_at).getTime() : 0;
+        if (!isNaN(ta) && !isNaN(tb) && ta !== tb) return ta - tb;
+        return (Number(a.id) || 0) - (Number(b.id) || 0);
+      }
+      if (sortMode === 'attempts') {
+        const diff = (Number(b.attempts_count) || 0) - (Number(a.attempts_count) || 0);
+        if (diff !== 0) return diff;
+      }
+      const ta = a.created_at ? new Date(a.created_at).getTime() : 0;
+      const tb = b.created_at ? new Date(b.created_at).getTime() : 0;
+      if (!isNaN(ta) && !isNaN(tb) && tb !== ta) return tb - ta;
+      return (Number(b.id) || 0) - (Number(a.id) || 0);
     });
 
     if (filtered.length === 0) {
