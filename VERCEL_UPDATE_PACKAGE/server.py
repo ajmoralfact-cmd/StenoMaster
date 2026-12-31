@@ -819,6 +819,13 @@ class StenoMasterHandler(http.server.SimpleHTTPRequestHandler):
                 "days_left": 0
             }
             cf_cfg = CashfreeService.get_config()
+            share_status = db.get_user_share_summary(user['user_id']) if user else {
+                "enabled": True,
+                "share_balance_inr": 0,
+                "share_count": 0,
+                "share_reward_per_visit": int(admin_settings.get('coins_per_share', 5) or 5),
+                "share_visits_count": 0
+            }
             self._send_json(200, {
                 "plan_name": admin_settings.get('subscription_plan_name', 'StenoMaster Pro — 1 Month (₹100/माह)'),
                 "plan_price": admin_settings.get('subscription_plan_price', '100'),
@@ -833,6 +840,7 @@ class StenoMasterHandler(http.server.SimpleHTTPRequestHandler):
                 "subscription_days_left": sub_info.get("days_left", 0),
                 "is_premium": sub_info.get("is_premium", False),
                 "free_passages_count": 2,
+                "share_status": share_status,
                 "cashfree_configured": CashfreeService.is_configured(),
                 "cashfree_env": cf_cfg.get("env", "SANDBOX")
             })
@@ -1259,16 +1267,63 @@ class StenoMasterHandler(http.server.SimpleHTTPRequestHandler):
             self._send_json(200, {"is_bookmarked": is_bookmarked})
             return
 
+        # Unique Referral Link Visit Tracking (+₹5 per genuine unique visitor)
         if path == '/api/referral/track-visit':
-            self._send_json(410, {"success": False, "awarded": False, "error": "कॉइन्स सिस्टम बंद कर दिया गया है।"})
+            data = self._read_json_body() or {}
+            ref_code = str(data.get('ref_code') or '').strip().upper()
+            visitor_uid = str(data.get('visitor_uid') or '').strip()
+            landing_path = str(data.get('landing_path') or '/').strip()
+            client_ip = self._get_client_ip()
+            logged_uid = user['user_id'] if user else None
+            res = db.record_referral_visit(
+                ref_code=ref_code,
+                visitor_ip=client_ip,
+                visitor_uid=visitor_uid,
+                logged_in_user_id=logged_uid,
+                landing_path=landing_path
+            )
+            self._send_json(200, res)
             return
 
+        # Share Reward (1st-share starter boost + visit tracking guidance)
         if path == '/api/wallet/share-reward':
-            self._send_json(410, {"success": False, "earned": 0, "error": "कॉइन्स सिस्टम बंद कर दिया गया है।"})
+            if not user:
+                self._send_auth_required()
+                return
+            data = self._read_json_body() or {}
+            platform = data.get('platform', 'share')
+            res = db.award_share_gold_coin(user['user_id'], platform)
+            self._send_json(200, res)
             return
 
-        if path == '/api/wallet/purchase-with-coins':
-            self._send_json(410, {"success": False, "error": "कॉइन्स से अनलॉक सिस्टम बंद कर दिया गया है।"})
+        # Share Unlock Endpoint (10 Shares = 1 Category ₹49 Free)
+        if path in ('/api/share/unlock', '/api/wallet/purchase-with-coins'):
+            if not user:
+                self._send_auth_required()
+                return
+            data = self._read_json_body() or {}
+            plan_id = data.get('plan_id') or '1m'
+            category_ids = data.get('category_ids') if isinstance(data.get('category_ids'), list) else None
+            duration_months = data.get('duration_months')
+            plan_days = data.get('plan_days')
+            promo_code = str(data.get('promo_code') or '').strip().upper()
+            discount_pct = 0.0
+            if promo_code:
+                promo_info = validate_promo_code(promo_code)
+                if promo_info.get('valid'):
+                    discount_pct = float(promo_info.get('discount_percent') or 0)
+            res = db.purchase_course_with_gold_coins(
+                user['user_id'],
+                plan_id=plan_id,
+                category_ids=category_ids,
+                duration_months=duration_months,
+                plan_days=plan_days,
+                discount_percent=discount_pct
+            )
+            if not res.get('success'):
+                self._send_json(400, res)
+            else:
+                self._send_json(200, res)
             return
 
         # Dual-Wallet: Cash Commission Withdrawal to UPI
@@ -1309,7 +1364,7 @@ class StenoMasterHandler(http.server.SimpleHTTPRequestHandler):
             intent_ref = str(data.get('intent_ref') or '').strip()
             utr = str(data.get('transaction_id') or data.get('utr') or '').strip()
             promo_code = str(data.get('promo_code') or '').strip().upper()
-            use_coins = False
+            use_coins = bool(data.get('use_share_credit', False) or data.get('use_coins', False))
 
             discount_pct = 0.0
             if promo_code:
@@ -1382,7 +1437,7 @@ class StenoMasterHandler(http.server.SimpleHTTPRequestHandler):
             plan_days = data.get('plan_days')
             intent_ref = str(data.get('intent_ref') or '').strip()
             promo_code = str(data.get('promo_code') or '').strip().upper()
-            use_coins = False
+            use_coins = bool(data.get('use_share_credit', False) or data.get('use_coins', False))
             if not promo_code and '[Promo:' in plan_name:
                 m = re.search(r'\[Promo:\s*([^\]]+)\]', plan_name, re.IGNORECASE)
                 if m:
@@ -1698,7 +1753,7 @@ class StenoMasterHandler(http.server.SimpleHTTPRequestHandler):
                 category_ids=[] if all_in_one else cat_ids,
                 plan_days=plan_days_val,
                 admin_notes=cat_notes,
-                use_coins=False
+                use_coins=bool(data.get('use_share_credit', False) or data.get('use_coins', False))
             )
             if not pay_res.get("success"):
                 code = 409 if pay_res.get("duplicate") else 400

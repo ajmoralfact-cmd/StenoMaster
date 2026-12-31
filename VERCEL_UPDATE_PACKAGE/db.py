@@ -3375,9 +3375,9 @@ def get_admin_settings() -> Dict[str, str]:
     
     # Wallet & Referral Dynamic Settings Defaults
     defaults = {
-        'gold_coins_enabled': '0',
-        'coins_per_share': '0',
-        'max_daily_shares': '0',
+        'gold_coins_enabled': '1',
+        'coins_per_share': '5',
+        'max_daily_shares': '25',
         'coins_per_signup_referrer': '0',
         'coins_welcome_bonus': '0',
         'coin_value_inr': '1.0',
@@ -6343,6 +6343,29 @@ def change_user_password(user_id: int, current_password: str, new_password: str)
 # -----------------------------------------------------------------------------
 # DUAL-WALLET SYSTEM: GOLD COINS (1 COIN = ₹1) & 10% CASH COMMISSION
 # -----------------------------------------------------------------------------
+def get_user_share_summary(user_id: int) -> Dict[str, Any]:
+    """Returns pure Share Credit balance (₹5 per unique visit) without Coin terminology."""
+    settings = get_admin_settings()
+    enabled = settings.get('gold_coins_enabled', '1') == '1'
+    per_share = int(settings.get('coins_per_share', 5) or 5)
+    conn = get_db()
+    c = conn.cursor()
+    c.execute("SELECT gold_coins FROM profiles WHERE user_id = ?", (user_id,))
+    pr = c.fetchone()
+    bal_inr = int((pr['gold_coins'] if isinstance(pr, dict) else pr[0]) or 0) if pr else 0
+    c.execute("SELECT COUNT(*) FROM referral_visit_rewards WHERE referrer_user_id = ?", (user_id,))
+    visits_total = _row_count(c.fetchone())
+    conn.close()
+    share_count = int(bal_inr // per_share) if per_share > 0 else 0
+    return {
+        "enabled": enabled,
+        "share_balance_inr": bal_inr,
+        "share_count": share_count,
+        "share_reward_per_visit": per_share,
+        "share_visits_count": visits_total
+    }
+
+
 def _row_count(row) -> int:
     """Safely extract integer COUNT(*) from either PostgreSQL RealDictRow or SQLite sqlite3.Row."""
     if not row:
@@ -6451,8 +6474,8 @@ def record_referral_visit(
             VALUES (?, ?, 'share_visit_reward', ?, ?)
         """, (referrer_id, coins_to_award, f"🔗 शेयर लिंक विज़िट रिवॉर्ड (+₹{coins_to_award}): 1 नए व्यक्ति ने आपका लिंक खोला", now_iso))
 
-        notif_t = f"🪙 +₹{coins_to_award} शेयर रिवॉर्ड मिला!"
-        notif_m = f"किसी नए छात्र ने आपका शेयर लिंक खोला — आपके खाते में +{coins_to_award} गोल्ड कॉइन्स (₹{coins_to_award}) जुड़ गए!"
+        notif_t = f"🎁 +₹{coins_to_award} शेयर रिवॉर्ड मिला!"
+        notif_m = f"किसी नए छात्र ने आपका शेयर लिंक खोला — आपके शेयर खाते में +₹{coins_to_award} छूट जुड़ गई! (10 शेयर = ₹49 क्लास FREE)"
         c.execute("""
             INSERT INTO notifications (user_id, title, message, type, is_read, created_at)
             VALUES (?, ?, ?, 'reward', 0, ?)
@@ -6515,7 +6538,7 @@ def award_share_gold_coin(user_id: int, platform: str = "whatsapp") -> Dict[str,
             "shares_today": visits_today,
             "max_daily_shares": max_shares,
             "gold_coins": curr_coins,
-            "message": f"लिंक शेयर किया गया! जब भी कोई नया छात्र इस लिंक को खोलेगा, हर बार +₹{coins_to_award} ({coins_to_award} 🪙) जुड़ेंगे! 🔗"
+            "message": f"लिंक शेयर किया गया! जब भी कोई नया छात्र इस लिंक को खोलेगा, हर बार +₹{coins_to_award} शेयर छूट जुड़ेगी! 🔗"
         }
 
     c.execute("""
@@ -6535,8 +6558,8 @@ def award_share_gold_coin(user_id: int, platform: str = "whatsapp") -> Dict[str,
         VALUES (?, ?, ?)
     """, (user_id, platform, now_iso))
 
-    first_t = f"🪙 +₹{coins_to_award} पहला शेयर बोनस!"
-    first_m = f"पहली बार शेयर करने पर +₹{coins_to_award} मिले! अब हर नए लिंक विज़िट पर +₹{coins_to_award} मिलेंगे।"
+    first_t = f"🎁 +₹{coins_to_award} पहला शेयर बोनस!"
+    first_m = f"पहली बार शेयर करने पर +₹{coins_to_award} शेयर छूट मिली! अब हर नए लिंक विज़िट पर +₹{coins_to_award} जुड़ेंगे (10 शेयर = ₹49 क्लास FREE)।"
     c.execute("""
         INSERT INTO notifications (user_id, title, message, type, is_read, created_at)
         VALUES (?, ?, ?, 'reward', 0, ?)
@@ -6552,7 +6575,7 @@ def award_share_gold_coin(user_id: int, platform: str = "whatsapp") -> Dict[str,
         "shares_today": visits_today,
         "max_daily_shares": max_shares,
         "gold_coins": curr_coins + coins_to_award,
-        "message": f"🎉 पहला शेयर बोनस +₹{coins_to_award} ({coins_to_award} 🪙) मिला! अब हर नए दोस्त के लिंक खोलने पर +₹{coins_to_award} जुड़ेंगे!"
+        "message": f"🎉 पहला शेयर बोनस +₹{coins_to_award} मिला! अब हर नए दोस्त के लिंक खोलने पर +₹{coins_to_award} जुड़ेंगे!"
     }
 
 
@@ -6686,7 +6709,7 @@ def purchase_course_with_gold_coins(
         return {
             "success": False,
             "fully_paid": False,
-            "error": f"अपर्याप्त शेयर/गोल्ड कॉइन्स! इस अनलॉक हेतु {required_coins} कॉइन्स (₹{int(round(target_inr))}) चाहिए, आपके पास {user_coins} कॉइन्स हैं।",
+            "error": f"अपर्याप्त शेयर बैलेंस! इस अनलॉक हेतु ₹{int(round(target_inr))} शेयर बैलेंस चाहिए, आपके पास ₹{user_coins} उपलब्ध हैं।",
             "available_coins": user_coins,
             "required_coins": required_coins,
             "shortfall": required_coins - user_coins
@@ -6698,12 +6721,12 @@ def purchase_course_with_gold_coins(
     )
     if getattr(c, 'rowcount', 1) == 0:
         conn.close()
-        return {"success": False, "fully_paid": False, "error": "कॉइन बैलेंस अपर्याप्त है, कृपया पेज रिफ्रेश करें।"}
+        return {"success": False, "fully_paid": False, "error": "शेयर बैलेंस अपर्याप्त है, कृपया पेज रिफ्रेश करें।"}
 
     c.execute("""
         INSERT INTO gold_coin_transactions (user_id, amount, type, description, created_at)
         VALUES (?, ?, 'course_purchase_full', ?, ?)
-    """, (user_id, -required_coins, f"🎉 {plan_name} 100% फ्री अनलॉक ({required_coins} शेयर/गोल्ड कॉइन्स)", now_iso))
+    """, (user_id, -required_coins, f"🎉 {plan_name} 100% फ्री अनलॉक (₹{required_coins} शेयर रिवॉर्ड से)", now_iso))
 
     if is_category_unlock:
         conn.commit()
@@ -6711,7 +6734,7 @@ def purchase_course_with_gold_coins(
         unlock_categories_for_user(
             user_id=user_id,
             category_ids=eff_ids,
-            order_id=f"COINS_{user_id}_{int(time.time())}",
+            order_id=f"SHARE_{user_id}_{int(time.time())}",
             duration_days=unlock_days
         )
         invalidate_categories_cache()
@@ -6722,7 +6745,7 @@ def purchase_course_with_gold_coins(
             cn.execute("""
                 INSERT INTO notifications (user_id, title, message, type, is_read, created_at)
                 VALUES (?, '🎉 श्रेणी ₹0 में अनलॉक!', ?, 'subscription', 0, ?)
-            """, (user_id, f"बधाई! आपके {required_coins} शेयर/गोल्ड कॉइन्स से '{plan_name}' 100% मुफ़्त सक्रिय हो गया!", now_iso))
+            """, (user_id, f"बधाई! आपके ₹{required_coins} शेयर रिवॉर्ड से '{plan_name}' ₹0 में सक्रिय हो गया!", now_iso))
             conn_n.commit()
             conn_n.close()
         except Exception:
@@ -6735,7 +6758,7 @@ def purchase_course_with_gold_coins(
             "plan_name": plan_name,
             "category_ids": eff_ids,
             "plan_days": unlock_days,
-            "message": f"🎉 बधाई! {required_coins} शेयर कॉइन्स से '{plan_name}' बिना किसी पेमेंट के तुरंत अनलॉक हो गया!"
+            "message": f"🎉 बधाई! आपके शेयर रिवॉर्ड (₹{required_coins}) से '{plan_name}' ₹0 में तुरंत अनलॉक हो गया!"
         }
 
     now_dt = datetime.now()
