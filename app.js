@@ -6399,7 +6399,7 @@ class StenoApp {
       const subCoinsInrEl = document.getElementById('subAvailableCoinsInr');
       if (subCoinsInrEl) subCoinsInrEl.textContent = goldCoins;
       const subCoinsBanner = document.getElementById('subGoldCoinsBanner');
-      if (subCoinsBanner) subCoinsBanner.style.display = Number(goldCoins) > 0 ? 'flex' : 'none';
+      if (subCoinsBanner) subCoinsBanner.style.display = 'flex';
 
       // Today's unique link visits quota
       const goldHistory = (walletRes && walletRes.gold_history) || [];
@@ -9337,7 +9337,7 @@ class StenoApp {
         const subCoinsInrEl = document.getElementById('subAvailableCoinsInr');
         if (subCoinsInrEl) subCoinsInrEl.textContent = walletRes.gold_coins;
         const subCoinsBanner = document.getElementById('subGoldCoinsBanner');
-        if (subCoinsBanner) subCoinsBanner.style.display = Number(walletRes.gold_coins) > 0 ? 'flex' : 'none';
+        if (subCoinsBanner) subCoinsBanner.style.display = 'flex';
         const modalCoinsEl = document.getElementById('modalRedeemAvailableCoins');
         if (modalCoinsEl) modalCoinsEl.textContent = `${walletRes.gold_coins} 🪙`;
         if (typeof this.renderCategorySubscriptionView === 'function') {
