@@ -740,7 +740,7 @@ class StenoApp {
     }
 
     if (path === 'refer' || path === 'wallet') {
-      window.location.href = '/wallet' + (queryStr ? `?${queryStr}` : '');
+      window.location.href = '/';
       return;
     }
 
@@ -3412,7 +3412,6 @@ class StenoApp {
       { id: 'progress', icon: '📊', label: 'Progress Graph', iconBg: '#ede9fe', iconColor: '#6d28d9' },
       { id: 'rules', icon: '📋', label: 'Exam Rules', iconBg: '#fff1f2', iconColor: '#e11d48' },
       { id: 'blog-guides', icon: '📚', label: 'Steno Guides & Blog', iconBg: '#eff6ff', iconColor: '#2563eb', url: '/blog' },
-      { id: 'refer', icon: '🎁', label: 'Wallet & Refer', iconBg: '#ecfdf5', iconColor: '#10b981', url: '/wallet' },
       { id: 'download-app', icon: '📲', label: 'Mobile App', iconBg: '#eff6ff', iconColor: '#2563eb', badge: 'APP', badgeClass: 'badge-app', action: 'installPwa' },
       { id: 'lang-toggle', icon: '🌐', label: 'Switch Language (हिंदी)', iconBg: '#e0f2fe', iconColor: '#0284c7', action: 'toggleLang' },
       { id: 'theme-toggle', icon: '🌙', label: 'Dark / Light Theme', iconBg: '#fef3c7', iconColor: '#d97706', action: 'toggleTheme' },
@@ -3428,7 +3427,6 @@ class StenoApp {
       { id: 'progress', icon: '📊', label: 'प्रगति विश्लेषण', iconBg: '#ede9fe', iconColor: '#6d28d9' },
       { id: 'rules', icon: '📋', label: 'परीक्षा नियम', iconBg: '#fff1f2', iconColor: '#e11d48' },
       { id: 'blog-guides', icon: '📚', label: 'स्टेनो ब्लॉग व गाइड', iconBg: '#eff6ff', iconColor: '#2563eb', url: '/blog' },
-      { id: 'refer', icon: '🎁', label: 'वॉलेट व रेफरल', iconBg: '#ecfdf5', iconColor: '#10b981', url: '/wallet' },
       { id: 'download-app', icon: '📲', label: 'मोबाइल ऐप', iconBg: '#eff6ff', iconColor: '#2563eb', badge: 'APP', badgeClass: 'badge-app', action: 'installPwa' },
       { id: 'lang-toggle', icon: '🌐', label: 'भाषा बदलें (English)', iconBg: '#e0f2fe', iconColor: '#0284c7', action: 'toggleLang' },
       { id: 'theme-toggle', icon: '🌙', label: 'थीम बदलें (Dark/Light)', iconBg: '#fef3c7', iconColor: '#d97706', action: 'toggleTheme' },
@@ -3737,8 +3735,8 @@ class StenoApp {
       window.location.href = '/plans';
       return;
     }
-    if (viewId === 'refer') {
-      window.location.href = '/wallet';
+    if (viewId === 'refer' || viewId === 'wallet') {
+      window.location.href = '/';
       return;
     }
     if (viewId === 'profile' || viewId === 'settings') {
@@ -6252,19 +6250,6 @@ class StenoApp {
     }
   }
 
-  _getVisitorUid() {
-    try {
-      let uid = localStorage.getItem('sm_visitor_uid');
-      if (!uid || uid.length < 8) {
-        uid = 'v_' + Math.random().toString(36).slice(2) + '_' + Date.now().toString(36);
-        localStorage.setItem('sm_visitor_uid', uid);
-      }
-      return uid;
-    } catch (e) {
-      return 'v_' + Date.now().toString(36);
-    }
-  }
-
   captureReferralParam() {
     try {
       const urlParams = new URLSearchParams(window.location.search);
@@ -6272,48 +6257,9 @@ class StenoApp {
         const refCode = (urlParams.get('ref') || '').trim().toUpperCase();
         if (refCode) {
           localStorage.setItem('stenomaster_pending_referral', refCode);
-          console.log('[Referral] Auto-captured referral code:', refCode);
           setTimeout(() => {
             this.applyPendingReferralUI(refCode);
-            if (!this.token) {
-              this.switchStudentAuthMode('signup');
-              this.showToast(`🎉 रेफरल कोड '${refCode}' सक्रिय! पंजीकरण पर आपको 50 वेलकम बोनस अंक मिलेंगे।`, 'success', 6000);
-            }
           }, 400);
-
-          // Unique Visitor Share Tracking (+₹5 per genuine unique visitor after 4s on page)
-          setTimeout(() => {
-            try {
-              if (this.user && this.user.referral_code && this.user.referral_code.toUpperCase() === refCode) {
-                return;
-              }
-              const trackedRaw = localStorage.getItem('sm_tracked_refs') || '[]';
-              let tracked = [];
-              try { tracked = JSON.parse(trackedRaw); } catch (_) { tracked = []; }
-              if (Array.isArray(tracked) && tracked.includes(refCode)) return;
-              const visitorUid = this._getVisitorUid();
-              const headers = { 'Content-Type': 'application/json' };
-              if (this.token) headers['Authorization'] = `Bearer ${this.token}`;
-              fetch('/api/referral/track-visit', {
-                method: 'POST',
-                headers,
-                body: JSON.stringify({
-                  ref_code: refCode,
-                  visitor_uid: visitorUid,
-                  landing_path: window.location.pathname || '/'
-                })
-              })
-                .then(r => r.json())
-                .then(res => {
-                  if (res && res.success) {
-                    const nextTracked = Array.isArray(tracked) ? tracked : [];
-                    if (!nextTracked.includes(refCode)) nextTracked.push(refCode);
-                    localStorage.setItem('sm_tracked_refs', JSON.stringify(nextTracked.slice(-20)));
-                  }
-                })
-                .catch(() => {});
-            } catch (err) {}
-          }, 4000);
         }
       } else {
         const stored = localStorage.getItem('stenomaster_pending_referral');
@@ -8470,17 +8416,8 @@ class StenoApp {
       return `<button type="button" onclick="stenoApp.changeSubscriptionCategoryDuration(${m})" style="padding:7px 10px; border-radius:9px; font-size:0.78rem; font-weight:800; cursor:pointer; border:${isAct ? '2px solid #0284c7' : '1.5px solid var(--border)'}; background:${isAct ? '#e0f2fe' : 'var(--bg-card)'}; color:${isAct ? '#0369a1' : 'var(--text-main)'};">${dm.short}${m === 3 ? ' 🔥' : ''}</button>`;
     }).join('');
 
-    const shareVal = Number(this.shareRewardPerVisit || 5);
-    const coins = Number(this.currentGoldCoins || 0);
     const promoPct = Number(this.appliedDiscountPercent || 0);
-    const baseTotal = promoPct > 0 ? Math.max(1, Math.round(data.totalAmount * (1 - promoPct / 100))) : Number(data.totalAmount || 0);
-    const useCoins = this.useShareCoinsForCheckout !== false && coins > 0;
-    const coinsUsed = useCoins ? (coins >= baseTotal ? baseTotal : Math.min(coins, Math.max(0, baseTotal - 1))) : 0;
-    const cashPayable = Math.max(0, baseTotal - coinsUsed);
-    const totalSharesNeeded = Math.max(1, Math.ceil(baseTotal / shareVal));
-    const sharesDone = Math.min(totalSharesNeeded, Math.floor(coins / shareVal));
-    const sharesLeft = Math.max(0, Math.ceil(Math.max(0, baseTotal - coins) / shareVal));
-    const progressPct = Math.min(100, Math.round((Math.min(coins, baseTotal) / Math.max(1, baseTotal)) * 100));
+    const payableTotal = promoPct > 0 ? Math.max(1, Math.round(data.totalAmount * (1 - promoPct / 100))) : Number(data.totalAmount || 0);
 
     wrap.innerHTML = `
       <div style="background:linear-gradient(135deg, rgba(2,132,199,0.06), rgba(16,185,129,0.06)); border:2px solid #0284c7; border-radius:14px; padding:14px 18px; margin-bottom:14px; box-shadow:0 6px 20px rgba(2,132,199,0.08);">
@@ -8513,63 +8450,21 @@ class StenoApp {
           </div>
         ` : ''}
 
-        <!-- Pay OR Share Progress Box -->
-        <div style="background:#fffbeb; border:1.5px solid #fcd34d; border-radius:11px; padding:10px 13px; margin-bottom:10px;">
-          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:6px;">
-            <div style="font-size:0.8rem; font-weight:800; color:#92400e;">
-              ${isEn
-                ? `🎁 Pay ₹${baseTotal} OR Share (${sharesDone}/${totalSharesNeeded} Shares • ₹${shareVal}/new visit)`
-                : `🎁 या तो ₹${baseTotal} पे करें — या ${totalSharesNeeded} शेयर में FREE पाएं (1 नया विज़िट = ₹${shareVal})`}
-            </div>
-            <span style="font-size:0.76rem; font-weight:800; color:#b45309; background:#fef3c7; padding:2px 8px; border-radius:999px;">
-              🪙 ${isEn ? 'Share Balance:' : 'शेयर बैलेंस:'} ₹${coins}
-            </span>
-          </div>
-          <div style="height:7px; background:#fde68a; border-radius:999px; overflow:hidden; margin-bottom:6px;">
-            <div style="height:100%; width:${progressPct}%; background:linear-gradient(90deg, #f59e0b, #10b981); border-radius:999px; transition:width 0.3s;"></div>
-          </div>
-          ${coins > 0 ? `
-            <label style="display:flex; align-items:center; gap:7px; font-size:0.78rem; font-weight:700; color:#065f46; cursor:pointer;">
-              <input type="checkbox" ${useCoins ? 'checked' : ''} onchange="stenoApp.toggleUseShareCoins(this.checked)" style="width:15px; height:15px; accent-color:#059669; cursor:pointer;">
-              <span>${coins >= baseTotal
-                ? (isEn ? `Use ${baseTotal} Coins for ₹0 FREE Instant Unlock!` : `अपने ₹${baseTotal} शेयर कॉइन्स से ₹0 में अभी FREE अनलॉक करें!`)
-                : (isEn ? `Apply -₹${coinsUsed} Share Discount → Pay only ₹${cashPayable}` : `शेयर बैलेंस से -₹${coinsUsed} छूट घटाएं → अब सिर्फ ₹${cashPayable} पे करें!`)}</span>
-            </label>
-          ` : `
-            <div style="font-size:0.74rem; color:#78350f; font-weight:600;">
-              ${isEn
-                ? `Share on WhatsApp: every unique friend who opens your link gives +₹${shareVal}! Use balance anytime for partial discount or 100% Free.`
-                : `WhatsApp पर शेयर करें — हर नया व्यक्ति लिंक खोलेगा तो +₹${shareVal} जुड़ेंगे! आधे शेयर होने पर बाकी पैसे देकर भी तुरंत खोल सकते हैं।`}
-            </div>
-          `}
-        </div>
-
         <div style="background:var(--bg-surface, #ffffff); border:1px solid var(--border); border-radius:10px; padding:10px 14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
           <div>
-            <div style="font-size:0.76rem; color:var(--text-muted);">${isEn ? 'Payable Amount:' : 'कुल देय राशि:'}</div>
-            <div style="font-size:0.73rem; color:var(--text-secondary);">${data.categories.length} ${isEn ? 'Category / Volume' : 'श्रेणी / वॉल्यूम'} • ${durMeta.label}${coinsUsed > 0 ? ` • 🪙 -₹${coinsUsed}` : ''}</div>
+            <div style="font-size:0.76rem; color:var(--text-muted);">${isEn ? 'Total Amount:' : 'कुल देय राशि:'}</div>
+            <div style="font-size:0.73rem; color:var(--text-secondary);">${data.categories.length} ${isEn ? 'Category / Volume' : 'श्रेणी / वॉल्यूम'} • ${durMeta.label}</div>
           </div>
           <div style="text-align:right;">
-            ${coinsUsed > 0 ? `<span style="text-decoration:line-through; color:#94a3b8; font-size:0.95rem; font-weight:700; margin-right:6px;">₹${baseTotal}</span>` : ''}
-            <span style="font-size:1.55rem; font-weight:900; color:${cashPayable === 0 ? '#059669' : '#0284c7'};">₹${cashPayable}</span>
+            ${promoPct > 0 ? `<span style="text-decoration:line-through; color:#94a3b8; font-size:0.95rem; font-weight:700; margin-right:6px;">₹${data.totalAmount}</span>` : ''}
+            <span style="font-size:1.55rem; font-weight:900; color:#0284c7;">₹${payableTotal}</span>
           </div>
         </div>
 
-        ${cashPayable === 0 ? `
-          <button type="button" class="btn-primary" onclick="stenoApp.unlockCategoriesWithCoins()" style="width:100%; padding:12px; font-size:1rem; font-weight:900; border-radius:10px; background:linear-gradient(135deg, #10b981, #059669); color:#fff; border:none; box-shadow:0 4px 14px rgba(16,185,129,0.35); cursor:pointer;">
-            🎉 ${isEn ? `Unlock 100% FREE Now (Use ${baseTotal} Coins) →` : `₹0 में अभी FREE अनलॉक करें (${baseTotal} 🪙) →`}
-          </button>
-        ` : `
-          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:8px;">
-            <button type="button" class="btn-primary" onclick="stenoApp.openUpiCheckoutModal('category')" style="width:100%; padding:11px; font-size:0.95rem; font-weight:800; border-radius:10px; background:linear-gradient(135deg, #0284c7, #0369a1); border:none; box-shadow:0 4px 14px rgba(2,132,199,0.3); display:flex; justify-content:center; align-items:center; gap:6px; cursor:pointer;">
-              <span>💳</span> <span class="notranslate">${isEn ? (`Pay ₹${cashPayable}` + (coinsUsed > 0 ? ` (after -₹${coinsUsed})` : '')) : (`₹${cashPayable} अभी पे करें` + (coinsUsed > 0 ? ` (-₹${coinsUsed} छूट)` : ''))}</span>
-              <span>→</span>
-            </button>
-            <button type="button" onclick="stenoApp.shareOnWhatsApp()" style="width:100%; padding:11px; font-size:0.9rem; font-weight:800; border-radius:10px; background:#16a34a; color:#fff; border:none; box-shadow:0 4px 12px rgba(22,163,74,0.25); display:flex; justify-content:center; align-items:center; gap:6px; cursor:pointer;">
-              <span>📤</span> <span>${isEn ? `WhatsApp Share (${sharesLeft} more for FREE)` : `WhatsApp शेयर (${sharesLeft} और में ₹0 FREE)`}</span>
-            </button>
-          </div>
-        `}
+        <button type="button" class="btn-primary" onclick="stenoApp.openUpiCheckoutModal('category')" style="width:100%; padding:11px; font-size:0.98rem; font-weight:800; border-radius:10px; background:linear-gradient(135deg, #0284c7, #0369a1); border:none; box-shadow:0 4px 14px rgba(2,132,199,0.3); display:flex; justify-content:center; align-items:center; gap:8px; cursor:pointer;">
+          <span>📱</span> <span class="notranslate">${isEn ? ('Pay ₹' + payableTotal + ' via PhonePe, Google Pay, Paytm QR') : ('PhonePe, Google Pay, Paytm QR कोड से ₹' + payableTotal + ' पे करें')}</span>
+          <span>→</span>
+        </button>
       </div>
     `;
 
@@ -9324,26 +9219,7 @@ class StenoApp {
 
   async loadSubscription() {
     try {
-      const [subRes, walletRes] = await Promise.all([
-        this.apiCall('/api/subscription/details').catch(() => null),
-        this.apiCall('/api/wallet/details').catch(() => null)
-      ]);
-
-      if (walletRes && walletRes.gold_coins !== undefined) {
-        this.currentGoldCoins = Number(walletRes.gold_coins || 0);
-        this.shareRewardPerVisit = Number((walletRes.settings && walletRes.settings.coins_per_share) || 5);
-        const subCoinsEl = document.getElementById('subAvailableCoins');
-        if (subCoinsEl) subCoinsEl.textContent = walletRes.gold_coins;
-        const subCoinsInrEl = document.getElementById('subAvailableCoinsInr');
-        if (subCoinsInrEl) subCoinsInrEl.textContent = walletRes.gold_coins;
-        const subCoinsBanner = document.getElementById('subGoldCoinsBanner');
-        if (subCoinsBanner) subCoinsBanner.style.display = 'flex';
-        const modalCoinsEl = document.getElementById('modalRedeemAvailableCoins');
-        if (modalCoinsEl) modalCoinsEl.textContent = `${walletRes.gold_coins} 🪙`;
-        if (typeof this.renderCategorySubscriptionView === 'function') {
-          this.renderCategorySubscriptionView();
-        }
-      }
+      const subRes = await this.apiCall('/api/subscription/details').catch(() => null);
 
       if (subRes && subRes.subscription) {
         const sub = subRes.subscription;
@@ -9594,18 +9470,32 @@ class StenoApp {
 
     this.currentCheckoutPlanId = planId;
     this.currentCheckoutPlan = plan;
-    this.currentCheckoutBaseAmount = payableAmount;
-    this.currentCheckoutBaseOldPriceHtml = oldPriceHtml;
-    this.currentCheckoutUpiNote = note;
     this.currentCheckoutPayableAmount = payableAmount;
     this.activeUpiIntentRef = null;
 
     const modalPlanName = document.getElementById('modalPlanName');
     const modalPlanValidity = document.getElementById('modalPlanValidity');
+    const modalPlanOldPrice = document.getElementById('modalPlanOldPrice');
+    const modalPayableAmount = document.getElementById('modalPayableAmount');
+    const modalQrCaptionAmount = document.getElementById('modalQrCaptionAmount');
+
     if (modalPlanName) modalPlanName.textContent = plan.name;
     if (modalPlanValidity) modalPlanValidity.textContent = `${isEn ? 'Validity:' : 'वैधता:'} ${plan.validity}`;
+    if (modalPlanOldPrice) modalPlanOldPrice.innerHTML = oldPriceHtml;
+    if (modalPayableAmount) modalPayableAmount.textContent = `₹${payableAmount}`;
+    if (modalQrCaptionAmount) modalQrCaptionAmount.textContent = `₹${payableAmount}`;
 
-    this.refreshModalHybridUI();
+    const upiId = '8795622714harsh@ybl';
+    const upiUri = `upi://pay?pa=${upiId}&pn=StenoMaster&am=${payableAmount}.00&cu=INR&tn=${note}`;
+    const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=${encodeURIComponent(upiUri)}`;
+    const qrImg = document.getElementById('modalDynamicQrImg');
+    if (qrImg) qrImg.src = qrUrl;
+
+    const directBtn = document.getElementById('modalDirectUpiAppBtn');
+    if (directBtn) {
+      directBtn.href = upiUri;
+      directBtn.innerHTML = `<span class="notranslate">${isEn ? ('🚀 Pay ₹' + payableAmount + ' via PhonePe, GPay, Paytm') : ('🚀 PhonePe, GPay, Paytm से ₹' + payableAmount + ' पे करें')}</span>`;
+    }
 
     const utrInput = document.getElementById('modalUtrInput');
     if (utrInput) utrInput.value = '';
@@ -9615,151 +9505,12 @@ class StenoApp {
     this.openModal('directUpiPaymentModal');
   }
 
-  toggleUseShareCoins(checked) {
-    this.useShareCoinsForCheckout = Boolean(checked);
-    this.renderCategorySubscriptionView();
-    if (document.getElementById('directUpiPaymentModal')?.style.display === 'flex') {
-      this.refreshModalHybridUI();
-    }
-  }
-
-  refreshModalHybridUI() {
-    const isEn = this.currentLang === 'en';
-    const baseAmount = Number(this.currentCheckoutBaseAmount || 100);
-    const coins = Number(this.currentGoldCoins || 0);
-    const shareVal = Number(this.shareRewardPerVisit || 5);
-    const useCoins = this.useShareCoinsForCheckout !== false && coins > 0;
-    const coinsUsed = useCoins ? (coins >= baseAmount ? baseAmount : Math.min(coins, Math.max(0, baseAmount - 1))) : 0;
-    const cashPayable = Math.max(0, baseAmount - coinsUsed);
-    const sharesNeeded = Math.max(1, Math.ceil(baseAmount / shareVal));
-    const sharesDone = Math.min(sharesNeeded, Math.floor(coins / shareVal));
-    const sharesLeft = Math.max(0, Math.ceil(Math.max(0, baseAmount - coins) / shareVal));
-    const pct = Math.min(100, Math.round((Math.min(coins, baseAmount) / Math.max(1, baseAmount)) * 100));
-
-    this.currentCheckoutPayableAmount = cashPayable;
-
-    const oldPriceEl = document.getElementById('modalPlanOldPrice');
-    if (oldPriceEl) {
-      if (coinsUsed > 0) {
-        oldPriceEl.innerHTML = `<del style="color:#94a3b8; font-size:0.8rem;">₹${baseAmount}</del> <span style="background:#fef3c7; color:#b45309; font-size:0.68rem; font-weight:800; padding:1px 5px; border-radius:6px;">🪙 -₹${coinsUsed}</span>`;
-      } else {
-        oldPriceEl.innerHTML = this.currentCheckoutBaseOldPriceHtml || '';
-      }
-    }
-
-    const amtEl = document.getElementById('modalPayableAmount');
-    if (amtEl) amtEl.textContent = `₹${cashPayable}`;
-    const capEl = document.getElementById('modalQrCaptionAmount');
-    if (capEl) capEl.textContent = `₹${cashPayable}`;
-
-    const hybridBox = document.getElementById('modalHybridCoinBox');
-    if (hybridBox) {
-      hybridBox.innerHTML = `
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:5px; flex-wrap:wrap;">
-          <span style="font-size:0.75rem; font-weight:800; color:#92400e;">🪙 ${isEn ? `Share Progress: ${sharesDone}/${sharesNeeded} (₹${coins}/₹${baseAmount})` : `शेयर प्रगति: ${sharesDone}/${sharesNeeded} शेयर (₹${coins}/₹${baseAmount})`}</span>
-          <button type="button" onclick="stenoApp.shareOnWhatsApp()" style="background:#16a34a; color:#fff; border:none; border-radius:6px; padding:3px 9px; font-size:0.71rem; font-weight:800; cursor:pointer;">📤 +₹${shareVal}/विज़िट शेयर</button>
-        </div>
-        <div style="height:6px; background:#fde68a; border-radius:999px; overflow:hidden; margin-bottom:${coins > 0 ? '6px' : '2px'};">
-          <div style="height:100%; width:${pct}%; background:linear-gradient(90deg, #f59e0b, #10b981); border-radius:999px;"></div>
-        </div>
-        ${coins > 0 ? `
-          <label style="display:flex; align-items:center; gap:6px; font-size:0.75rem; font-weight:700; color:#065f46; cursor:pointer;">
-            <input type="checkbox" ${useCoins ? 'checked' : ''} onchange="stenoApp.toggleUseShareCoins(this.checked)" style="width:14px; height:14px; accent-color:#059669; cursor:pointer;">
-            <span>${coins >= baseAmount ? (isEn ? `Use ${baseAmount} Coins → ₹0 FREE Unlock!` : `${baseAmount} 🪙 उपयोग कर ₹0 में FREE खोलें!`) : (isEn ? `Deduct -₹${coinsUsed} Share Balance (Pay ₹${cashPayable})` : `शेयर बैलेंस से ₹${coinsUsed} घटाएं (बाकी ₹${cashPayable} पे करें)`)}</span>
-          </label>
-        ` : `
-          <div style="font-size:0.71rem; color:#78350f; font-weight:600;">${isEn ? `Or share with ${sharesLeft} friends on WhatsApp (₹${shareVal}/visit) for FREE unlock!` : `या WhatsApp पर ${sharesLeft} नए लोगों को लिंक भेजें (₹${shareVal}/विज़िट) — बिल्कुल FREE!`}</div>
-        `}
-      `;
-    }
-
-    const freeWrap = document.getElementById('modalFreeUnlockWrap');
-    const freeBtn = document.getElementById('modalFreeUnlockBtn');
-    const cashWrap = document.getElementById('modalCashCheckoutWrap');
-    if (cashPayable === 0) {
-      if (freeWrap) freeWrap.style.display = 'block';
-      if (cashWrap) cashWrap.style.display = 'none';
-      if (freeBtn) freeBtn.textContent = isEn ? `🎉 Unlock 100% FREE Now (${baseAmount} Coins) →` : `🎉 ₹0 में अभी FREE अनलॉक करें (${baseAmount} 🪙) →`;
-      return;
-    }
-
-    if (freeWrap) freeWrap.style.display = 'none';
-    if (cashWrap) cashWrap.style.display = 'block';
-
-    const upiId = '8795622714harsh@ybl';
-    const note = this.currentCheckoutUpiNote || 'StenoMaster_Pass';
-    const upiUri = `upi://pay?pa=${upiId}&pn=StenoMaster&am=${cashPayable}.00&cu=INR&tn=${note}`;
-    const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=${encodeURIComponent(upiUri)}`;
-    const qrImg = document.getElementById('modalDynamicQrImg');
-    if (qrImg) qrImg.src = qrUrl;
-
-    const directBtn = document.getElementById('modalDirectUpiAppBtn');
-    if (directBtn) {
-      directBtn.href = upiUri;
-      directBtn.innerHTML = `<span class="notranslate">${isEn ? ('🚀 Pay ₹' + cashPayable + ' via PhonePe, GPay, Paytm') : ('🚀 PhonePe, GPay, Paytm से ₹' + cashPayable + ' पे करें')}</span>`;
-    }
-  }
-
-  async unlockCategoriesWithCoins() {
-    if (!this.user || !this.token) { this.openModal('loginModal'); return; }
-    const data = this.selectedCategoryCheckout;
-    if (!data || !Array.isArray(data.category_ids) || data.category_ids.length === 0) {
-      this.showToast('कृपया पहले कम से कम 1 श्रेणी चुनें।', 'warning');
-      return;
-    }
-    const btn = document.querySelector('#subCategoryPlanContainer button');
-    if (btn) btn.disabled = true;
-    try {
-      const res = await this.apiCall('/api/wallet/purchase-with-coins', 'POST', {
-        category_ids: data.category_ids,
-        duration_months: Number(data.durationMonths || this.selectedCategoryMonths || 1),
-        plan_days: Number(data.planDays || 30),
-        promo_code: this.appliedPromoCode || null
-      });
-      this.showToast(res.message || '🎉 कोर्स ₹0 में अनलॉक हो गया!', 'success', 6000);
-      await this.loadSubscription();
-      if (typeof this.loadCategories === 'function') await this.loadCategories(true);
-    } catch (err) {
-      this.showToast(err.message || 'कॉइन्स से अनलॉक विफल रहा।', 'error');
-    } finally {
-      if (btn) btn.disabled = false;
-    }
-  }
-
-  async unlockModalWithCoins() {
-    if (!this.user || !this.token) { this.openModal('loginModal'); return; }
-    const freeBtn = document.getElementById('modalFreeUnlockBtn');
-    if (freeBtn) { freeBtn.disabled = true; freeBtn.textContent = 'अनलॉक हो रहा है...'; }
-    try {
-      const isCat = this.currentCheckoutPlanId === 'category' || this.currentCheckoutPlanId === 'categories';
-      const payload = isCat ? {
-        category_ids: this.selectedCategoryCheckout?.category_ids || [],
-        duration_months: Number(this.selectedCategoryCheckout?.durationMonths || this.selectedCategoryMonths || 1),
-        plan_days: Number(this.selectedCategoryCheckout?.planDays || 30),
-        promo_code: this.appliedPromoCode || null
-      } : {
-        plan_id: this.currentCheckoutPlanId || '1m',
-        promo_code: this.appliedPromoCode || null
-      };
-      const res = await this.apiCall('/api/wallet/purchase-with-coins', 'POST', payload);
-      this.showToast(res.message || '🎉 ₹0 में अनलॉक हो गया!', 'success', 6000);
-      this.closeModal('directUpiPaymentModal');
-      await this.loadSubscription();
-      if (typeof this.loadCategories === 'function') await this.loadCategories(true);
-    } catch (err) {
-      this.showToast(err.message || 'अनलॉक विफल रहा।', 'error');
-    } finally {
-      if (freeBtn) { freeBtn.disabled = false; this.refreshModalHybridUI(); }
-    }
-  }
-
   _buildCheckoutPayload(utr = '') {
     let planName = this.currentCheckoutPlan ? this.currentCheckoutPlan.name : 'StenoMaster Pro Pass';
     if (this.appliedPromoCode) {
       planName += ` [Promo: ${this.appliedPromoCode}]`;
     }
-    const baseAmt = Number(this.currentCheckoutBaseAmount || this.currentCheckoutPayableAmount || 100);
-    const amount = Number(this.currentCheckoutPayableAmount || baseAmt);
+    const amount = Number(this.currentCheckoutPayableAmount || 100);
     const isCatMode = this.currentCheckoutPlanId === 'category' || this.currentCheckoutPlanId === 'categories';
     const catIds = isCatMode && this.selectedCategoryCheckout && Array.isArray(this.selectedCategoryCheckout.category_ids)
       ? this.selectedCategoryCheckout.category_ids
@@ -9767,14 +9518,12 @@ class StenoApp {
     const durMonths = isCatMode ? Number(this.selectedCategoryCheckout?.durationMonths || this.selectedCategoryMonths || 1) : null;
     const catDays = isCatMode ? Number(this.selectedCategoryCheckout?.planDays || this.getCategoryDurationMeta(durMonths).days) : null;
     const planDaysMap = { '1m': 30, '3m': 90, '6m': 180, '1y': 365 };
-    const useCoins = this.useShareCoinsForCheckout !== false && Number(this.currentGoldCoins || 0) > 0 && amount < baseAmt;
     return {
       plan_id: this.currentCheckoutPlanId || '',
       transaction_id: utr,
       intent_ref: this.activeUpiIntentRef || '',
       plan_name: planName,
       amount: amount,
-      use_coins: useCoins,
       category_ids: catIds,
       duration_months: durMonths,
       plan_days: isCatMode ? catDays : (planDaysMap[this.currentCheckoutPlanId] || null),
@@ -9967,17 +9716,6 @@ class StenoApp {
 
     const planPrices = { '1m': 100, '3m': 250, '6m': 450, '1y': 800 };
     const planDays = { '1m': 30, '3m': 90, '6m': 180, '1y': 365 };
-    const coins = this.currentGoldCoins || 0;
-    const required = planPrices[planId] || 100;
-
-    // Check if user has enough coins to get it 100% free
-    if (coins >= required) {
-      const ask = confirm(`🎉 बधाई! आपके पास ${coins} गोल्ड कॉइन्स हैं! क्या आप इस ₹${required} के प्लान को 100% मुफ़्त (0 रुपये) में कॉइन्स से अनलॉक करना चाहते हैं?`);
-      if (ask) {
-        await this.purchaseWithCoins(planId);
-        return;
-      }
-    }
 
     this.showToast('Cashfree पेमेंट लोड हो रहा है... 🔐', 'info');
     try {

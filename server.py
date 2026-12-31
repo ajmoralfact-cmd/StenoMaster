@@ -1259,63 +1259,16 @@ class StenoMasterHandler(http.server.SimpleHTTPRequestHandler):
             self._send_json(200, {"is_bookmarked": is_bookmarked})
             return
 
-        # Referral Unique Visit Tracking (+₹5 per genuine unique visitor)
         if path == '/api/referral/track-visit':
-            data = self._read_json_body() or {}
-            ref_code = str(data.get('ref_code') or '').strip().upper()
-            visitor_uid = str(data.get('visitor_uid') or '').strip()
-            landing_path = str(data.get('landing_path') or '/').strip()
-            client_ip = self._get_client_ip()
-            logged_uid = user['user_id'] if user else None
-            res = db.record_referral_visit(
-                ref_code=ref_code,
-                visitor_ip=client_ip,
-                visitor_uid=visitor_uid,
-                logged_in_user_id=logged_uid,
-                landing_path=landing_path
-            )
-            self._send_json(200, res)
+            self._send_json(410, {"success": False, "awarded": False, "error": "कॉइन्स सिस्टम बंद कर दिया गया है।"})
             return
 
-        # Dual-Wallet: Share Reward (+5 starter boost / visit tracking info)
         if path == '/api/wallet/share-reward':
-            if not user:
-                self._send_auth_required()
-                return
-            data = self._read_json_body() or {}
-            platform = data.get('platform', 'share')
-            res = db.award_share_gold_coin(user['user_id'], platform)
-            self._send_json(200, res)
+            self._send_json(410, {"success": False, "earned": 0, "error": "कॉइन्स सिस्टम बंद कर दिया गया है।"})
             return
 
-        # Dual-Wallet: 100% Course/Category Purchase with Gold/Share Coins (1 Coin = ₹1)
         if path == '/api/wallet/purchase-with-coins':
-            if not user:
-                self._send_auth_required()
-                return
-            data = self._read_json_body() or {}
-            plan_id = data.get('plan_id') or '1m'
-            category_ids = data.get('category_ids') if isinstance(data.get('category_ids'), list) else None
-            duration_months = data.get('duration_months')
-            plan_days = data.get('plan_days')
-            promo_code = str(data.get('promo_code') or '').strip().upper()
-            discount_pct = 0.0
-            if promo_code:
-                promo_info = validate_promo_code(promo_code)
-                if promo_info.get('valid'):
-                    discount_pct = float(promo_info.get('discount_percent') or 0)
-            res = db.purchase_course_with_gold_coins(
-                user['user_id'],
-                plan_id=plan_id,
-                category_ids=category_ids,
-                duration_months=duration_months,
-                plan_days=plan_days,
-                discount_percent=discount_pct
-            )
-            if not res.get('success'):
-                self._send_json(400, res)
-            else:
-                self._send_json(200, res)
+            self._send_json(410, {"success": False, "error": "कॉइन्स से अनलॉक सिस्टम बंद कर दिया गया है।"})
             return
 
         # Dual-Wallet: Cash Commission Withdrawal to UPI
@@ -1356,7 +1309,7 @@ class StenoMasterHandler(http.server.SimpleHTTPRequestHandler):
             intent_ref = str(data.get('intent_ref') or '').strip()
             utr = str(data.get('transaction_id') or data.get('utr') or '').strip()
             promo_code = str(data.get('promo_code') or '').strip().upper()
-            use_coins = bool(data.get('use_coins', False))
+            use_coins = False
 
             discount_pct = 0.0
             if promo_code:
@@ -1429,7 +1382,7 @@ class StenoMasterHandler(http.server.SimpleHTTPRequestHandler):
             plan_days = data.get('plan_days')
             intent_ref = str(data.get('intent_ref') or '').strip()
             promo_code = str(data.get('promo_code') or '').strip().upper()
-            use_coins = bool(data.get('use_coins', False))
+            use_coins = False
             if not promo_code and '[Promo:' in plan_name:
                 m = re.search(r'\[Promo:\s*([^\]]+)\]', plan_name, re.IGNORECASE)
                 if m:
@@ -1745,7 +1698,7 @@ class StenoMasterHandler(http.server.SimpleHTTPRequestHandler):
                 category_ids=[] if all_in_one else cat_ids,
                 plan_days=plan_days_val,
                 admin_notes=cat_notes,
-                use_coins=bool(data.get('use_coins', False))
+                use_coins=False
             )
             if not pay_res.get("success"):
                 code = 409 if pay_res.get("duplicate") else 400

@@ -3375,11 +3375,11 @@ def get_admin_settings() -> Dict[str, str]:
     
     # Wallet & Referral Dynamic Settings Defaults
     defaults = {
-        'gold_coins_enabled': '1',
-        'coins_per_share': '5',
-        'max_daily_shares': '25',
-        'coins_per_signup_referrer': '5',
-        'coins_welcome_bonus': '5',
+        'gold_coins_enabled': '0',
+        'coins_per_share': '0',
+        'max_daily_shares': '0',
+        'coins_per_signup_referrer': '0',
+        'coins_welcome_bonus': '0',
         'coin_value_inr': '1.0',
         'commission_enabled': '1',
         'course_commission_percent': '10.0',
