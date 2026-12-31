@@ -6635,7 +6635,7 @@ class StenoApp {
     try {
       const res = await this.apiCall('/api/wallet/share-reward', 'POST', { platform });
       if (res && res.gold_coins !== undefined) {
-        this.currentGoldCoins = Number(res.gold_coins || 0);
+        this.currentShareBalanceInr = Number(res.gold_coins || 0);
       }
       if (res && res.earned > 0) {
         this.showToast(res.message, 'success', 5500);
@@ -6713,45 +6713,6 @@ class StenoApp {
       this.showToast(err.message || 'निकासी अनुरोध विफल रहा', 'error');
     } finally {
       if (btn) { btn.disabled = false; btn.textContent = 'अनुरोध दर्ज करें 💸'; }
-    }
-  }
-
-  openGoldCoinRedeemModal() {
-    if (!this.user) {
-      this.openModal('loginModal');
-      return;
-    }
-    const coins = this.currentGoldCoins || 0;
-    const modalCoins = document.getElementById('modalRedeemAvailableCoins');
-    if (modalCoins) modalCoins.textContent = `${coins} 🪙`;
-    this.openModal('modalRedeemGoldCoins');
-  }
-
-  async purchaseWithCoins(planId) {
-    if (!this.user) {
-      this.openModal('loginModal');
-      return;
-    }
-    const planPrices = { '1m': 100, '3m': 250, '6m': 450, '1y': 800 };
-    const required = planPrices[planId] || 100;
-    const current = this.currentGoldCoins || 0;
-
-    if (current < required) {
-      this.showToast(`अपर्याप्त गोल्ड कॉइन्स! इस प्लान हेतु ${required} कॉइन्स चाहिए, जबकि आपके पास ${current} कॉइन्स हैं।`, 'warning');
-      return;
-    }
-
-    const conf = confirm(`क्या आप अपने ${required} गोल्ड कॉइन्स (मूल्य ₹${required}) का उपयोग करके इस प्रो प्लान को 100% मुफ़्त में अनलॉक करना चाहते हैं?`);
-    if (!conf) return;
-
-    try {
-      const res = await this.apiCall('/api/wallet/purchase-with-coins', 'POST', { plan_id: planId });
-      this.showToast(res.message || '🎉 प्रो प्लान सफलतापूर्वक अनलॉक हो गया!', 'success');
-      this.closeModal('modalRedeemGoldCoins');
-      await this.loadUserProfile();
-      await this.loadReferrals();
-    } catch (err) {
-      this.showToast(err.message || 'कोर्स अनलॉक विफल', 'error');
     }
   }
 
