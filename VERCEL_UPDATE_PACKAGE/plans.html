@@ -35,7 +35,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Mukta:wght@400;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Mukta:wght@400;600;700;800&display=swap" rel="stylesheet"></noscript>
-  <link rel="stylesheet" href="/css/style.min.css?v=33.7">
+  <link rel="stylesheet" href="/css/style.min.css?v=33.8">
 
   <link rel="preload" href="/assets/banners/plans_hero_banner.webp" as="image" type="image/webp" fetchpriority="high">
 
@@ -225,7 +225,7 @@
           <!-- Golden Share Offer Strip (10 Share = 1 Category Unlock ₹49) -->
           <div id="subGoldCoinsBanner" class="sub-gold-offer-strip">
             <div class="sub-gold-offer-left">
-              <span class="sub-gold-badge">🏆 GOLDEN OFFER</span>
+              <span class="sub-gold-badge" onclick="stenoApp.openShareOfferPopup(true)" style="cursor:pointer;" title="नियम देखें">🏆 GOLDEN OFFER</span>
               <span class="sub-gold-offer-title">10 SHARE = 1 CATEGORY UNLOCK (₹49)</span>
               <span class="sub-gold-wallet-chip">🎁 शेयर छूट: ₹<span id="subShareCreditInr">0</span> (<span id="subShareCount">0</span> शेयर)</span>
             </div>
@@ -814,7 +814,7 @@
   <script defer src="/js/audio_player.min.js?v=24.2"></script>
   <script defer src="/js/keyboard_map.min.js?v=8.2"></script>
   <script defer src="/js/typing_engine.min.js?v=24.3"></script>
-  <script defer src="/js/app.min.js?v=36.4"></script>
+  <script defer src="/js/app.min.js?v=36.5"></script>
 
   <!-- Plans Page Bootstrap Script -->
   <script>

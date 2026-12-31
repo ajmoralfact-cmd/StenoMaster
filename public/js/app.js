@@ -781,6 +781,13 @@ class StenoApp {
     this.initSessionHeartbeat();
     this.captureReferralParam();
 
+    try {
+      const pName = (window.location.pathname || '').toLowerCase();
+      if (pName === '/plans' || pName === '/subscription' || pName === '/plans.html' || pName === '/subscription.html') {
+        setTimeout(() => this.maybeShowShareOfferPopup(), 450);
+      }
+    } catch (e) {}
+
     // Check for Cashfree payment return redirect
     try {
       const urlParams = new URLSearchParams(window.location.search);
@@ -6786,6 +6793,9 @@ class StenoApp {
       modal.style.display = 'flex';
       modal.classList.add('active');
       document.body.style.overflow = 'hidden';
+      if (modalId === 'directUpiPaymentModal' || modalId === 'subscriptionModal' || modalId === 'lockedClassProModal') {
+        this.maybeShowShareOfferPopup();
+      }
     } else {
       console.warn('Modal not found:', modalId);
     }
@@ -6800,6 +6810,153 @@ class StenoApp {
     if (modal) {
       modal.classList.remove('active');
       modal.style.display = 'none';
+      document.body.style.overflow = '';
+    }
+  }
+
+  maybeShowShareOfferPopup(force = false) {
+    return this.openShareOfferPopup(force);
+  }
+
+  openShareOfferPopup(force = true) {
+    try {
+      const pName = (window.location.pathname || '').toLowerCase();
+      if (pName.startsWith('/admin')) return false;
+      if (!force && sessionStorage.getItem('steno_share_offer_popup_seen') === '1') {
+        return false;
+      }
+      sessionStorage.setItem('steno_share_offer_popup_seen', '1');
+    } catch (e) {}
+
+    let overlay = document.getElementById('shareOfferIntroModal');
+    if (!overlay) {
+      overlay = document.createElement('div');
+      overlay.id = 'shareOfferIntroModal';
+      overlay.className = 'share-intro-overlay';
+      overlay.setAttribute('role', 'dialog');
+      overlay.setAttribute('aria-modal', 'true');
+      overlay.onclick = (ev) => {
+        if (ev.target === overlay) this.closeShareOfferPopup();
+      };
+      document.body.appendChild(overlay);
+    }
+
+    const isEn = this.currentLang === 'en';
+    const perVisit = Number(this.shareRewardPerVisit || 5);
+    const creditInr = Number(this.currentShareBalanceInr || 0);
+    const shareCount = Math.floor(creditInr / (perVisit || 5));
+
+    overlay.innerHTML = isEn ? `
+      <div class="share-intro-card" onclick="event.stopPropagation()">
+        <button type="button" class="share-intro-close" aria-label="Close" title="Close" onclick="stenoApp.closeShareOfferPopup()">✕</button>
+        <div class="share-intro-hero">
+          <div class="share-intro-top-pill">🎁 SHARE &amp; UNLOCK RULE</div>
+          <div class="share-intro-color-badge">🏆 10 SHARE = ₹49 CATEGORY FREE UNLOCK</div>
+          <div class="share-intro-hero-sub">Unlock any ₹49 Category 100% FREE — without paying!</div>
+        </div>
+        <div class="share-intro-body">
+          <div class="share-intro-rule-banner">
+            When <strong>10 friends click your link &amp; open the website</strong>, your <strong>₹49 Category unlocks 100% FREE!</strong>
+          </div>
+          <div class="share-intro-steps">
+            <div class="share-intro-step">
+              <span class="share-intro-step-num share-step-1">1</span>
+              <div class="share-intro-step-text"><strong>📤 Share Your Link:</strong> Tap the WhatsApp Share button below and send your referral link to friends or study groups.</div>
+            </div>
+            <div class="share-intro-step">
+              <span class="share-intro-step-num share-step-2">2</span>
+              <div class="share-intro-step-text"><strong>👆 10 Unique Opens = ₹50:</strong> Every new friend who clicks your link and opens the website adds <strong>+₹${perVisit}</strong> to your Share Credit.</div>
+            </div>
+            <div class="share-intro-step">
+              <span class="share-intro-step-num share-step-3">3</span>
+              <div class="share-intro-step-text"><strong>⚡ FREE or Instant Discount:</strong> At 10 clicks, unlock a ₹49 category 100% FREE — or deduct whatever you earned and pay only the balance via UPI!</div>
+            </div>
+          </div>
+          <div id="shareOfferPopupCreditPill" class="share-intro-credit-pill" style="${this.token ? '' : 'display:none;'}">
+            🎁 Your Share Credit: ₹<span id="shareOfferPopupBalance">${creditInr}</span> (<span id="shareOfferPopupCount">${shareCount}</span>/${10} clicks)
+          </div>
+          <div class="share-intro-actions">
+            <button type="button" class="share-intro-cta-share" onclick="stenoApp.shareOnWhatsApp(); stenoApp.closeShareOfferPopup();">
+              <span>📤</span> <span>Share on WhatsApp Now (+₹${perVisit}/click)</span>
+            </button>
+            <button type="button" class="share-intro-cta-skip" onclick="stenoApp.closeShareOfferPopup()">
+              Got it, Continue to Payment →
+            </button>
+          </div>
+        </div>
+      </div>
+    ` : `
+      <div class="share-intro-card" onclick="event.stopPropagation()">
+        <button type="button" class="share-intro-close" aria-label="बंद करें" title="बंद करें" onclick="stenoApp.closeShareOfferPopup()">✕</button>
+        <div class="share-intro-hero">
+          <div class="share-intro-top-pill">🎁 ख़ास शेयर ऑफर नियम</div>
+          <div class="share-intro-color-badge">🏆 10 SHARE = ₹49 CATEGORY FREE UNLOCK</div>
+          <div class="share-intro-hero-sub">बिना पैसे दिए भी अपनी पसंदीदा कैटेगरी बिल्कुल FREE खोलें!</div>
+        </div>
+        <div class="share-intro-body">
+          <div class="share-intro-rule-banner">
+            तुम्हारी लिंक पर <strong>10 लोग क्लिक करके वेबसाइट खोलते हैं</strong>, तो <strong>₹49 वाली Category बिल्कुल FREE अनलॉक</strong> हो जाएगी!
+          </div>
+          <div class="share-intro-steps">
+            <div class="share-intro-step">
+              <span class="share-intro-step-num share-step-1">1</span>
+              <div class="share-intro-step-text"><strong>📤 अपनी लिंक Share करें:</strong> नीचे दिए WhatsApp बटन से अपनी शेयर लिंक दोस्तों या स्टेनो ग्रुप में भेजें।</div>
+            </div>
+            <div class="share-intro-step">
+              <span class="share-intro-step-num share-step-2">2</span>
+              <div class="share-intro-step-text"><strong>👆 10 लोग लिंक खोलें = ₹50:</strong> हर 1 नए दोस्त के लिंक क्लिक करके वेबसाइट खोलने पर तुरंत <strong>+₹${perVisit}</strong> जुड़ते हैं।</div>
+            </div>
+            <div class="share-intro-step">
+              <span class="share-intro-step-num share-step-3">3</span>
+              <div class="share-intro-step-text"><strong>⚡ ₹49 FREE या सीधी छूट:</strong> 10 लोगों के खोलते ही ₹49 वाली कैटेगरी 100% FREE अनलॉक करें — या कम शेयर हों तो उतने रुपये कम करके बाकी UPI से दें!</div>
+            </div>
+          </div>
+          <div id="shareOfferPopupCreditPill" class="share-intro-credit-pill" style="${this.token ? '' : 'display:none;'}">
+            🎁 आपकी शेयर छूट: ₹<span id="shareOfferPopupBalance">${creditInr}</span> (<span id="shareOfferPopupCount">${shareCount}</span>/10 क्लिक)
+          </div>
+          <div class="share-intro-actions">
+            <button type="button" class="share-intro-cta-share" onclick="stenoApp.shareOnWhatsApp(); stenoApp.closeShareOfferPopup();">
+              <span>📤</span> <span>अभी WhatsApp पर Share करें (+₹${perVisit}/क्लिक)</span>
+            </button>
+            <button type="button" class="share-intro-cta-skip" onclick="stenoApp.closeShareOfferPopup()">
+              समझ गया, पेमेंट जारी रखें →
+            </button>
+          </div>
+        </div>
+      </div>
+    `;
+
+    overlay.style.display = 'flex';
+    overlay.classList.add('active');
+    document.body.style.overflow = 'hidden';
+
+    if (this.token && this.currentShareBalanceInr === undefined) {
+      this.apiCall('/api/subscription/details').then((subRes) => {
+        if (subRes && subRes.share_status) {
+          const ss = subRes.share_status;
+          this.currentShareBalanceInr = Number(ss.share_balance_inr || 0);
+          this.shareRewardPerVisit = Number(ss.share_reward_per_visit || 5);
+          const balEl = document.getElementById('shareOfferPopupBalance');
+          const cntEl = document.getElementById('shareOfferPopupCount');
+          if (balEl) balEl.textContent = this.currentShareBalanceInr;
+          if (cntEl) cntEl.textContent = Number(ss.share_count || 0);
+        }
+      }).catch(() => {});
+    }
+    return true;
+  }
+
+  closeShareOfferPopup() {
+    try {
+      sessionStorage.setItem('steno_share_offer_popup_seen', '1');
+    } catch (e) {}
+    const overlay = document.getElementById('shareOfferIntroModal');
+    if (overlay) {
+      overlay.classList.remove('active');
+      overlay.style.display = 'none';
+    }
+    const anyOpenModal = document.querySelector('.modal-overlay.active');
+    if (!anyOpenModal) {
       document.body.style.overflow = '';
     }
   }
@@ -8685,6 +8842,7 @@ class StenoApp {
     const preCb = preSelectedCatId ? document.querySelector(`.cat-checkout-checkbox[value="${Number(preSelectedCatId)}"]`) : null;
     this.setCategoryCheckoutDuration(this.selectedCategoryMonths);
     if (preCb) this.onCategoryCheckboxChange(preCb);
+    this.maybeShowShareOfferPopup();
   }
 
   setCategoryCheckoutDuration(months) {
@@ -9289,10 +9447,15 @@ class StenoApp {
         if (countEl) countEl.textContent = Number(ss.share_count || 0);
         const banner = document.getElementById('subGoldCoinsBanner');
         if (banner) banner.style.display = 'flex';
+        const popBalEl = document.getElementById('shareOfferPopupBalance');
+        if (popBalEl) popBalEl.textContent = this.currentShareBalanceInr;
+        const popCntEl = document.getElementById('shareOfferPopupCount');
+        if (popCntEl) popCntEl.textContent = Number(ss.share_count || 0);
         if (typeof this.renderCategorySubscriptionView === 'function') {
           this.renderCategorySubscriptionView();
         }
       }
+      this.maybeShowShareOfferPopup();
 
       if (subRes && subRes.subscription) {
         const sub = subRes.subscription;
