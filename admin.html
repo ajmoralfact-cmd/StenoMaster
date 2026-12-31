@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&family=Rozha+One&family=Fira+Code:wght@400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&family=Rozha+One&family=Fira+Code:wght@400;500;600&display=swap" rel="stylesheet"></noscript>
-  <link rel="stylesheet" href="/css/style.min.css?v=33.9">
+  <link rel="stylesheet" href="/css/style.min.css?v=34.0">
 
   <!-- Smooth Admin Auth Guard (Shows In-Page Modal without broken redirect) -->
   <script>
@@ -729,6 +729,7 @@
                 </div>
                 <div class="sub-compact-kpi-strip">
                   <span class="sub-kpi-chip chip-blue">👥 कुल: <strong id="subscribersStatTotal">0</strong></span>
+                  <span class="sub-kpi-chip chip-gold">💳 Paid: <strong id="subscribersStatPaid">0</strong> (₹<strong id="subscribersStatRevenue">0</strong>)</span>
                   <span class="sub-kpi-chip chip-amber">👑 प्रो: <strong id="subscribersStatPro">0</strong></span>
                   <span class="sub-kpi-chip chip-green">🆓 फ्री: <strong id="subscribersStatFree">0</strong></span>
                   <span class="sub-kpi-chip chip-purple">🎯 अभ्यास: <strong id="subscribersStatAttempts">0</strong></span>
@@ -758,6 +759,7 @@
                 <div class="subscribers-toolbar" style="margin-bottom:10px;">
                   <div class="sub-filter-pills" id="subscribersFilterPills">
                     <button type="button" class="sub-filter-pill active" id="subFilterPillAll" onclick="stenoAdmin.filterSubscribers('all', this)">सभी छात्र</button>
+                    <button type="button" class="sub-filter-pill sub-filter-pill-gold" id="subFilterPillPaid" onclick="stenoAdmin.filterSubscribers('paid', this)">💳 Paid</button>
                     <button type="button" class="sub-filter-pill" id="subFilterPillActive" onclick="stenoAdmin.filterSubscribers('active', this)">👑 सक्रिय प्रो</button>
                     <button type="button" class="sub-filter-pill" id="subFilterPillFreeAccess" onclick="stenoAdmin.filterSubscribers('free_access', this)">🎁 30D फ्री</button>
                     <button type="button" class="sub-filter-pill" id="subFilterPillFree" onclick="stenoAdmin.filterSubscribers('free', this)">🆓 फ्री टियर</button>
@@ -767,6 +769,7 @@
                     <select id="subSortSelect" class="sub-page-select" onchange="stenoAdmin.changeSubscribersSort(this.value)" title="लिस्ट का क्रम बदलें" style="padding:5px 10px; font-size:0.76rem; font-weight:700;">
                       <option value="newest" selected>🔽 नवीनतम पहले (Latest → Oldest)</option>
                       <option value="oldest">🔼 पुराने पहले (Oldest → Latest)</option>
+                      <option value="paid">💰 सर्वाधिक भुगतान पहले</option>
                       <option value="attempts">🎯 सर्वाधिक अभ्यास पहले</option>
                     </select>
                   </div>
@@ -2439,7 +2442,7 @@
   <script defer src="/js/charts.min.js?v=12.6"></script>
   <script defer src="/js/comparison_view.min.js?v=22.0"></script>
   <script defer src="/js/ocr_service.min.js?v=1.2"></script>
-  <script defer src="/js/admin.min.js?v=24.2"></script>
+  <script defer src="/js/admin.min.js?v=24.3"></script>
 
   <!-- Standalone In-Page Admin Login Modal (Never redirects away) -->
   <div id="adminStandaloneAuthModal" class="modal-overlay" style="display:none; pointer-events:none; z-index:999999; background:rgba(15, 23, 42, 0.85); backdrop-filter:blur(8px);" onclick="if(event.target === this) window.closeAdminStandaloneAuthModal()">

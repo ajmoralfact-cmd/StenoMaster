@@ -1642,7 +1642,7 @@ class StenoAdmin {
   }
 
   _getSubCacheKey(viewMode, filter, sort, page, limitArg, q) {
-    return `steno_admin_subs_v2:${viewMode}:${filter}:${sort}:${page}:${limitArg}:${q}`;
+    return `steno_admin_subs_v3:${viewMode}:${filter}:${sort}:${page}:${limitArg}:${q}`;
   }
 
   _readSubCache(key) {
@@ -1753,24 +1753,33 @@ class StenoAdmin {
     const freeAccessCount = serverStats ? (serverStats.free_access_count ?? 0) : list.filter(u => !!u.is_free_access).length;
     const expiredCount = serverStats ? (serverStats.expired_count ?? 0) : list.filter(u => u.effective_status === 'expired').length;
 
+    const paidUsersCount = serverStats ? (serverStats.paid_users_count ?? 0) : list.filter(u => !!u.is_paid).length;
+    const totalPaidRevenue = serverStats ? (serverStats.total_paid_revenue ?? 0) : list.reduce((s, u) => s + (Number(u.paid_total_amount) || 0), 0);
+
     // Update 1-Line KPI Strip
     const elTotal = document.getElementById('subscribersStatTotal');
+    const elPaid = document.getElementById('subscribersStatPaid');
+    const elRev = document.getElementById('subscribersStatRevenue');
     const elPro = document.getElementById('subscribersStatPro');
     const elFree = document.getElementById('subscribersStatFree');
     const elAttempts = document.getElementById('subscribersStatAttempts');
     if (elTotal) elTotal.textContent = totalCount;
+    if (elPaid) elPaid.textContent = paidUsersCount;
+    if (elRev) elRev.textContent = totalPaidRevenue;
     if (elPro) elPro.textContent = activeProCount;
     if (elFree) elFree.textContent = freeTierCount;
     if (elAttempts) elAttempts.textContent = totalAttempts;
 
     // Update Filter Pills with dynamic counts
     const pillAll = document.getElementById('subFilterPillAll');
+    const pillPaid = document.getElementById('subFilterPillPaid');
     const pillActive = document.getElementById('subFilterPillActive');
     const pillFreeAccess = document.getElementById('subFilterPillFreeAccess');
     const pillFree = document.getElementById('subFilterPillFree');
     const pillExpired = document.getElementById('subFilterPillExpired');
 
     if (pillAll) pillAll.innerHTML = `सभी छात्र <span style="font-size:0.75rem; opacity:0.85;">(${totalCount})</span>`;
+    if (pillPaid) pillPaid.innerHTML = `💳 Paid <span style="font-size:0.75rem; opacity:0.9;">(${paidUsersCount})</span>`;
     if (pillActive) pillActive.innerHTML = `👑 सक्रिय प्रो <span style="font-size:0.75rem; opacity:0.85;">(${activeProCount})</span>`;
     if (pillFreeAccess) pillFreeAccess.innerHTML = `🎁 30D फ्री <span style="font-size:0.75rem; opacity:0.85;">(${freeAccessCount})</span>`;
     if (pillFree) pillFree.innerHTML = `🆓 फ्री टियर <span style="font-size:0.75rem; opacity:0.85;">(${freeTierCount})</span>`;
@@ -1790,7 +1799,7 @@ class StenoAdmin {
       stenoApp.showToast('एक्सपोर्ट करने के लिए कोई छात्र डेटा नहीं है।', 'info');
       return;
     }
-    const headers = ['क्र. सं.', 'छात्र ID', 'छात्र कोड', 'नाम', 'ईमेल', 'फोन', 'पंजीकरण तिथि', 'पास सक्रिय तिथि', 'सदस्यता स्थिति', 'प्लान', 'प्रोमो कोड', 'शेष दिन', 'कुल अभ्यास', 'स्ट्रीक दिन', 'रिवॉर्ड अंक', 'रेफरल कोड'];
+    const headers = ['क्र. सं.', 'छात्र ID', 'छात्र कोड', 'नाम', 'ईमेल', 'फोन', 'पंजीकरण तिथि', 'पास सक्रिय तिथि', 'सदस्यता स्थिति', 'प्लान', 'भुगतान (₹)', 'खरीदा गया कोर्स', 'प्रोमो कोड', 'शेष दिन', 'कुल अभ्यास', 'स्ट्रीक दिन', 'रिवॉर्ड अंक', 'रेफरल कोड'];
     const rows = list.map((u, idx) => {
       const isFreeAccess = !!u.is_free_access;
       const isPro = u.effective_status === 'active' || isFreeAccess;
@@ -1814,6 +1823,8 @@ class StenoAdmin {
         `"${(this.formatDateTimeCompact(u.subscription_start) || 'कोई पास नहीं').replace(/"/g, '""')}"`,
         `"${statusStr}"`,
         `"${planName.replace(/"/g, '""')}"`,
+        u.is_paid ? (u.paid_total_amount || 0) : 0,
+        `"${(u.paid_last_course || '—').replace(/"/g, '""')}"`,
         `"${(u.used_promo_code || 'कोई नहीं').replace(/"/g, '""')}"`,
         `"${daysStr}"`,
         u.attempts_count || 0,
@@ -1912,7 +1923,9 @@ class StenoAdmin {
       const q = (typeof serverPayload === 'string' ? serverPayload : (document.getElementById('subscriberSearchInput')?.value || '')).trim().toLowerCase();
       let filtered = (this.subscribersList || []).filter(u => {
         if (u.role === 'admin') return false;
-        if (this.currentSubFilter === 'active') {
+        if (this.currentSubFilter === 'paid') {
+          if (!u.is_paid) return false;
+        } else if (this.currentSubFilter === 'active') {
           if (u.effective_status !== 'active' && !u.is_free_access) return false;
         } else if (this.currentSubFilter === 'free_access') {
           if (!u.is_free_access) return false;
@@ -1927,7 +1940,8 @@ class StenoAdmin {
           const email = (u.email || '').toLowerCase();
           const phone = (u.phone || '').toLowerCase();
           const promo = (u.used_promo_code || '').toLowerCase();
-          if (!name.includes(q) && !code.includes(q) && !email.includes(q) && !phone.includes(q) && !promo.includes(q)) return false;
+          const paidC = (u.paid_last_course || '').toLowerCase();
+          if (!name.includes(q) && !code.includes(q) && !email.includes(q) && !phone.includes(q) && !promo.includes(q) && !paidC.includes(q)) return false;
         }
         return true;
       });
@@ -1938,6 +1952,10 @@ class StenoAdmin {
           const tb = b.created_at ? new Date(b.created_at).getTime() : 0;
           if (!isNaN(ta) && !isNaN(tb) && ta !== tb) return ta - tb;
           return (Number(a.id) || 0) - (Number(b.id) || 0);
+        }
+        if (sortMode === 'paid') {
+          const diff = (Number(b.paid_total_amount) || 0) - (Number(a.paid_total_amount) || 0);
+          if (diff !== 0) return diff;
         }
         if (sortMode === 'attempts') {
           const diff = (Number(b.attempts_count) || 0) - (Number(a.attempts_count) || 0);
@@ -2010,9 +2028,14 @@ class StenoAdmin {
       const shortReg = this.formatDateShort(u.created_at) || '—';
       const shortPass = this.formatDateShort(u.subscription_start) || 'कोई नहीं';
       const shortDel = this.formatDateShort(u.deleted_at) || 'हाल ही में';
+      const isPaidUser = Boolean(u.is_paid && Number(u.paid_last_amount || 0) > 0);
+      const paidCourseTxt = this.escapeHtml(u.paid_last_course || planName || 'कोर्स');
+      const paidTip = isPaidUser
+        ? `अंतिम भुगतान: ₹${u.paid_last_amount} • ${u.paid_last_course || ''}${u.paid_count > 1 ? ` (कुल ₹${u.paid_total_amount} / ${u.paid_count} बार)` : ''}`
+        : '';
 
       return `
-        <tr class="${isChecked ? 'row-selected' : ''}">
+        <tr class="${isChecked ? 'row-selected' : ''} ${isPaidUser ? 'sub-row-paid-gold' : ''}">
           <!-- 0. Checkbox -->
           <td style="text-align:center;">
             <input type="checkbox" class="sub-row-checkbox" data-user-id="${u.id}" ${isChecked ? 'checked' : ''}
@@ -2050,6 +2073,15 @@ class StenoAdmin {
             <div class="sub-cell-ellipsis" style="margin-top:2px; font-weight:600; color:var(--text-secondary);" title="${this.escapeHtml(planName)}">
               ${this.escapeHtml(planName)}
             </div>
+            ${isPaidUser ? `
+              <div class="sub-paid-gold-box" title="${this.escapeHtml(paidTip)}">
+                <div class="sub-paid-gold-top">
+                  <span>💳 PAID</span>
+                  <span class="sub-paid-amt-chip">₹${u.paid_last_amount}${u.paid_count > 1 ? ` (कुल ₹${u.paid_total_amount})` : ''}</span>
+                </div>
+                <div class="sub-paid-course-line">₹${u.paid_last_amount} → ${paidCourseTxt}</div>
+              </div>
+            ` : ''}
           </td>
 
           <!-- 3. तिथि व प्रोमो -->

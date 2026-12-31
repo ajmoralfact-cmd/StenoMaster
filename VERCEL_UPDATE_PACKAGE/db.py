@@ -3552,6 +3552,86 @@ def _fetch_unlocked_categories_map(c, user_ids: Optional[List[int]] = None) -> D
     return unlocked_map
 
 
+def _fetch_paid_summary_map(c) -> Dict[int, Dict[str, Any]]:
+    """Aggregates real approved monetary payments (> 0 INR) per user_id, deduplicating legacy _DUP_ UTR rows."""
+    paid_map: Dict[int, Dict[str, Any]] = {}
+    try:
+        cat_names: Dict[int, str] = {}
+        try:
+            c.execute("SELECT id, name FROM categories")
+            for cr in c.fetchall():
+                cd = dict(cr)
+                cat_names[int(cd['id'])] = str(cd.get('name') or '')
+        except Exception:
+            pass
+
+        c.execute("""
+            SELECT id, user_id, plan_name, amount, transaction_id, category_ids_json, created_at
+            FROM payment_requests
+            WHERE status = 'approved' AND COALESCE(amount, 0) > 0
+            ORDER BY id DESC
+        """)
+        seen_utr = set()
+        for r in c.fetchall():
+            rd = dict(r)
+            uid = int(rd['user_id'])
+            tx = str(rd.get('transaction_id') or '').strip()
+            base_utr = tx.split('_DUP_')[0] if tx else f"id_{rd['id']}"
+            dedup_key = (uid, base_utr)
+            if dedup_key in seen_utr:
+                continue
+            seen_utr.add(dedup_key)
+
+            amt = float(rd.get('amount') or 0)
+            if amt <= 0:
+                continue
+
+            course_label = str(rd.get('plan_name') or '').strip()
+            raw_cjson = rd.get('category_ids_json')
+            if raw_cjson:
+                try:
+                    cids = json.loads(raw_cjson)
+                    if isinstance(cids, list) and cids:
+                        resolved = [cat_names.get(int(cid)) for cid in cids if str(cid).isdigit() and cat_names.get(int(cid))]
+                        if resolved:
+                            course_label = ', '.join(resolved)
+                except Exception:
+                    pass
+
+            if uid not in paid_map:
+                paid_map[uid] = {
+                    'is_paid': True,
+                    'paid_last_amount': int(amt) if amt.is_integer() else round(amt, 2),
+                    'paid_last_course': course_label,
+                    'paid_total_amount': int(amt) if amt.is_integer() else round(amt, 2),
+                    'paid_count': 1,
+                    'paid_last_at': rd.get('created_at') or '',
+                }
+            else:
+                cur = paid_map[uid]
+                new_tot = float(cur['paid_total_amount']) + amt
+                cur['paid_total_amount'] = int(new_tot) if new_tot.is_integer() else round(new_tot, 2)
+                cur['paid_count'] += 1
+    except Exception as e:
+        print(f"_fetch_paid_summary_map error: {e}")
+    return paid_map
+
+
+def _apply_paid_summary(rows: List[Dict[str, Any]], paid_map: Dict[int, Dict[str, Any]]) -> None:
+    """Attaches paid course/amount metadata onto user dicts."""
+    for r in rows:
+        info = paid_map.get(r['id'])
+        if info:
+            r.update(info)
+        else:
+            r['is_paid'] = False
+            r['paid_last_amount'] = 0
+            r['paid_last_course'] = ''
+            r['paid_total_amount'] = 0
+            r['paid_count'] = 0
+            r['paid_last_at'] = ''
+
+
 def get_admin_users(include_deleted: bool = False, only_deleted: bool = False) -> List[Dict[str, Any]]:
     """Returns registered users with profiles, subscription info, free access flag, days left, and attempt/referral counts."""
     conn = get_db()
@@ -3590,8 +3670,10 @@ def get_admin_users(include_deleted: bool = False, only_deleted: bool = False) -
     """)
     rows = [dict(r) for r in c.fetchall()]
     unlocked_map = _fetch_unlocked_categories_map(c)
+    paid_map = _fetch_paid_summary_map(c)
     conn.close()
     _hydrate_admin_user_rows(rows, unlocked_map)
+    _apply_paid_summary(rows, paid_map)
     _assign_admin_serial_numbers([r for r in rows if not r.get('is_deleted')])
     _assign_admin_serial_numbers([r for r in rows if r.get('is_deleted')])
     return rows
@@ -3640,6 +3722,8 @@ def get_admin_users_page(
     """)
     all_rows = [dict(r) for r in c.fetchall()]
     _hydrate_admin_user_rows(all_rows, None)
+    paid_map = _fetch_paid_summary_map(c)
+    _apply_paid_summary(all_rows, paid_map)
 
     active_rows = [r for r in all_rows if not r.get('is_deleted')]
     deleted_rows = [r for r in all_rows if r.get('is_deleted')]
@@ -3651,9 +3735,13 @@ def get_admin_users_page(
     free_access_count = sum(1 for u in bucket if u.get('is_free_access'))
     free_tier_count = sum(1 for u in bucket if not u.get('is_free_access') and u.get('effective_status') != 'active')
     expired_count = sum(1 for u in bucket if u.get('effective_status') == 'expired')
+    paid_users_count = sum(1 for u in bucket if u.get('is_paid'))
+    total_paid_revenue = sum(float(u.get('paid_total_amount') or 0) for u in bucket)
     total_attempts = sum(int(u.get('attempts_count') or 0) for u in bucket)
 
-    if filter_mode == 'active':
+    if filter_mode == 'paid':
+        filtered = [u for u in bucket if u.get('is_paid')]
+    elif filter_mode == 'active':
         filtered = [u for u in bucket if u.get('effective_status') == 'active' or u.get('is_free_access')]
     elif filter_mode == 'free_access':
         filtered = [u for u in bucket if u.get('is_free_access')]
@@ -3673,12 +3761,15 @@ def get_admin_users_page(
             or q in (u.get('email') or '').lower()
             or q in (u.get('phone') or '').lower()
             or q in (u.get('used_promo_code') or '').lower()
+            or q in (u.get('paid_last_course') or '').lower()
         ]
 
     if sort == 'oldest':
         filtered.sort(key=_admin_user_ts_key)
     elif sort == 'attempts':
         filtered.sort(key=lambda u: (int(u.get('attempts_count') or 0), _admin_user_ts_key(u)), reverse=True)
+    elif sort == 'paid':
+        filtered.sort(key=lambda u: (float(u.get('paid_total_amount') or 0), _admin_user_ts_key(u)), reverse=True)
     else:
         filtered.sort(key=_admin_user_ts_key, reverse=True)
 
@@ -3712,6 +3803,8 @@ def get_admin_users_page(
             "free_access_count": free_access_count,
             "free_tier_count": free_tier_count,
             "expired_count": expired_count,
+            "paid_users_count": paid_users_count,
+            "total_paid_revenue": int(total_paid_revenue) if total_paid_revenue.is_integer() else round(total_paid_revenue, 2),
             "total_attempts": total_attempts,
         },
     }

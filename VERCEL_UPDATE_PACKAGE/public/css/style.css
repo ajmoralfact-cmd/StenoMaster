@@ -17572,4 +17572,91 @@ body.dark .share-intro-credit-pill,
   padding: 0 4px;
 }
 
+/* Golden Paid Student Box & Filter Pill */
+.sub-kpi-chip.chip-gold {
+  background: linear-gradient(135deg, rgba(254, 243, 199, 0.9), rgba(253, 230, 138, 0.65));
+  border-color: #f59e0b;
+  border-left: 3px solid #d97706;
+  color: #78350f;
+}
+.dark-mode .sub-kpi-chip.chip-gold,
+body.dark .sub-kpi-chip.chip-gold,
+[data-theme="dark"] .sub-kpi-chip.chip-gold {
+  background: rgba(245, 158, 11, 0.16);
+  color: #fcd34d;
+}
+.sub-filter-pill-gold {
+  background: linear-gradient(135deg, rgba(254, 243, 199, 0.95), rgba(253, 230, 138, 0.72)) !important;
+  border: 1.5px solid #f59e0b !important;
+  color: #92400e !important;
+}
+.sub-filter-pill-gold.active {
+  background: linear-gradient(135deg, #f59e0b, #d97706) !important;
+  color: #ffffff !important;
+  border-color: #b45309 !important;
+  box-shadow: 0 3px 10px rgba(217, 119, 6, 0.35);
+}
+
+tr.sub-row-paid-gold td {
+  background: rgba(254, 243, 199, 0.36);
+}
+tr.sub-row-paid-gold:hover td {
+  background: rgba(253, 230, 138, 0.52) !important;
+}
+tr.sub-row-paid-gold td:first-child {
+  border-left: 4px solid #f59e0b !important;
+}
+.dark-mode tr.sub-row-paid-gold td,
+body.dark tr.sub-row-paid-gold td,
+[data-theme="dark"] tr.sub-row-paid-gold td {
+  background: rgba(245, 158, 11, 0.1);
+}
+.dark-mode tr.sub-row-paid-gold:hover td,
+body.dark tr.sub-row-paid-gold:hover td,
+[data-theme="dark"] tr.sub-row-paid-gold:hover td {
+  background: rgba(245, 158, 11, 0.18) !important;
+}
+
+.sub-paid-gold-box {
+  margin-top: 4px;
+  padding: 4px 7px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+  border: 1.5px solid #f59e0b;
+  box-shadow: 0 2px 6px rgba(245, 158, 11, 0.18);
+  color: #78350f;
+}
+.dark-mode .sub-paid-gold-box,
+body.dark .sub-paid-gold-box,
+[data-theme="dark"] .sub-paid-gold-box {
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.22), rgba(217, 119, 6, 0.15));
+  color: #fde68a;
+}
+.sub-paid-gold-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  font-size: 10.5px;
+  font-weight: 900;
+}
+.sub-paid-amt-chip {
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #f59e0b, #d97706);
+  color: #ffffff;
+  font-size: 10.5px;
+  font-weight: 900;
+  white-space: nowrap;
+}
+.sub-paid-course-line {
+  margin-top: 2px;
+  font-size: 10.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+
 
