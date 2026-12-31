@@ -34,7 +34,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Mukta:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Mukta:wght@400;500;600;700;800&display=swap" rel="stylesheet"></noscript>
-  <link rel="stylesheet" href="/css/style.min.css?v=33.3">
+  <link rel="stylesheet" href="/css/style.min.css?v=33.4">
 
   <!-- Font Preloads for Instant Hindi Typography -->
   <link rel="preload" href="/assets/fonts/Mangal.ttf" as="font" type="font/ttf" crossorigin>
@@ -194,12 +194,13 @@
             </button>
           </div>
 
-          <!-- Subscription Mode Tabs -->
-          <div class="sub-mode-tabs" style="display:flex; gap:8px; margin-bottom:10px; background:var(--bg-subtle, #f1f5f9); padding:4px; border-radius:10px; border:1px solid var(--border);">
-            <button type="button" id="subTabMonthBtn" onclick="stenoApp.switchSubPlanTab('month')" style="flex:1; padding:7px 12px; border-radius:7px; font-weight:800; font-size:0.84rem; border:none; cursor:pointer; background:var(--primary, #2563eb); color:#fff; display:flex; align-items:center; justify-content:center; gap:7px; box-shadow:0 2px 6px rgba(37,99,235,0.22); transition:all 0.2s;">
+          <!-- Subscription Mode Sliding Toggle -->
+          <div class="sub-mode-tabs" id="subModeTabs">
+            <span class="sub-mode-slider" id="subTabSlider" aria-hidden="true"></span>
+            <button type="button" id="subTabMonthBtn" class="sub-mode-tab-btn is-active" onclick="stenoApp.switchSubPlanTab('month')">
               <span>👑</span> <span>मासिक / ऑल-इन-वन प्लान (Month-wise Plans)</span>
             </button>
-            <button type="button" id="subTabCategoryBtn" onclick="stenoApp.switchSubPlanTab('category')" style="flex:1; padding:7px 12px; border-radius:7px; font-weight:800; font-size:0.84rem; border:none; cursor:pointer; background:transparent; color:var(--text-secondary, #64748b); display:flex; align-items:center; justify-content:center; gap:7px; transition:all 0.2s;">
+            <button type="button" id="subTabCategoryBtn" class="sub-mode-tab-btn" onclick="stenoApp.switchSubPlanTab('category')">
               <span>📚</span> <span>कैटेगरी अनुसार प्लान (Category-wise Plan)</span>
             </button>
           </div>
@@ -623,7 +624,7 @@
   <script defer src="/js/keyboard_map.min.js?v=8.2"></script>
   <script defer src="/js/typing_engine.min.js?v=24.3"></script>
   <script defer src="/js/ocr_service.min.js?v=1.2"></script>
-  <script defer src="/js/app.min.js?v=35.9"></script>
+  <script defer src="/js/app.min.js?v=36.0"></script>
 
   <!-- Plans Page Bootstrap Script -->
   <script>

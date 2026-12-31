@@ -8291,20 +8291,22 @@ class StenoApp {
 
   switchSubPlanTab(tab = 'month') {
     this.subSelectedTab = tab;
+    const tabsWrap = document.getElementById('subModeTabs') || document.querySelector('.sub-mode-tabs');
     const monthBtn = document.getElementById('subTabMonthBtn');
     const catBtn = document.getElementById('subTabCategoryBtn');
     const monthWrap = document.getElementById('subMonthlyPlansWrap');
     const catWrap = document.getElementById('subCategoryPlansWrap');
 
     if (tab === 'month') {
+      if (tabsWrap) tabsWrap.classList.remove('is-category');
       if (monthBtn) {
-        monthBtn.style.background = 'var(--primary, #2563eb)';
-        monthBtn.style.color = '#fff';
-        monthBtn.style.boxShadow = '0 2px 8px rgba(37,99,235,0.25)';
+        monthBtn.classList.add('is-active');
+        monthBtn.style.background = 'transparent';
+        monthBtn.style.boxShadow = 'none';
       }
       if (catBtn) {
+        catBtn.classList.remove('is-active');
         catBtn.style.background = 'transparent';
-        catBtn.style.color = 'var(--text-secondary, #64748b)';
         catBtn.style.boxShadow = 'none';
       }
       if (monthWrap) monthWrap.style.display = 'block';
@@ -8315,14 +8317,15 @@ class StenoApp {
       const curPlan = this.selectedPlan || (this.subscriptionPlans && this.subscriptionPlans[0]) || { id: '1m', price: 100, days: 30, name: 'StenoMaster Pro — 1 Month (₹100/माह)' };
       this.setQrPlan(curPlan.id, curPlan.price);
     } else {
+      if (tabsWrap) tabsWrap.classList.add('is-category');
       if (catBtn) {
-        catBtn.style.background = 'var(--primary, #2563eb)';
-        catBtn.style.color = '#fff';
-        catBtn.style.boxShadow = '0 2px 8px rgba(37,99,235,0.25)';
+        catBtn.classList.add('is-active');
+        catBtn.style.background = 'transparent';
+        catBtn.style.boxShadow = 'none';
       }
       if (monthBtn) {
+        monthBtn.classList.remove('is-active');
         monthBtn.style.background = 'transparent';
-        monthBtn.style.color = 'var(--text-secondary, #64748b)';
         monthBtn.style.boxShadow = 'none';
       }
       if (monthWrap) monthWrap.style.display = 'none';

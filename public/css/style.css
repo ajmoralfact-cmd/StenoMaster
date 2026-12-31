@@ -13940,6 +13940,90 @@ eft: 12px;
   padding-top: 6px !important;
 }
 
+/* Light Transparent Sliding Pill Toggle for Month-wise / Category-wise */
+.sub-mode-tabs {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 10px;
+  padding: 3px;
+  border-radius: 999px;
+  background: rgba(241, 245, 249, 0.72);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+.sub-mode-slider {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 3px;
+  width: calc(50% - 5px);
+  border-radius: 999px;
+  background: linear-gradient(135deg, rgba(37, 99, 235, 0.13), rgba(56, 189, 248, 0.18));
+  border: 1.5px solid rgba(37, 99, 235, 0.32);
+  box-shadow: 0 2px 10px rgba(37, 99, 235, 0.12);
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), background 0.25s ease, border-color 0.25s ease;
+  pointer-events: none;
+  z-index: 0;
+}
+.sub-mode-tabs.is-category .sub-mode-slider {
+  transform: translateX(calc(100% + 4px));
+  background: linear-gradient(135deg, rgba(2, 132, 199, 0.14), rgba(16, 185, 129, 0.18));
+  border-color: rgba(2, 132, 199, 0.36);
+  box-shadow: 0 2px 10px rgba(2, 132, 199, 0.12);
+}
+.sub-mode-tab-btn {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 0.84rem;
+  border: none;
+  cursor: pointer;
+  background: transparent;
+  color: var(--text-secondary, #64748b);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  transition: color 0.22s ease;
+}
+.sub-mode-tab-btn.is-active {
+  color: #1d4ed8;
+  font-weight: 800;
+}
+.sub-mode-tabs.is-category #subTabCategoryBtn.is-active {
+  color: #0369a1;
+}
+body.dark-mode .sub-mode-tabs,
+[data-theme="dark"] .sub-mode-tabs {
+  background: rgba(30, 41, 59, 0.65);
+  border-color: rgba(148, 163, 184, 0.22);
+}
+body.dark-mode .sub-mode-slider,
+[data-theme="dark"] .sub-mode-slider {
+  background: rgba(59, 130, 246, 0.22);
+  border-color: rgba(96, 165, 250, 0.4);
+}
+body.dark-mode .sub-mode-tabs.is-category .sub-mode-slider,
+[data-theme="dark"] .sub-mode-tabs.is-category .sub-mode-slider {
+  background: rgba(16, 185, 129, 0.2);
+  border-color: rgba(52, 211, 153, 0.4);
+}
+body.dark-mode .sub-mode-tab-btn.is-active,
+[data-theme="dark"] .sub-mode-tab-btn.is-active {
+  color: #93c5fd;
+}
+body.dark-mode .sub-mode-tabs.is-category #subTabCategoryBtn.is-active,
+[data-theme="dark"] .sub-mode-tabs.is-category #subTabCategoryBtn.is-active {
+  color: #6ee7b7;
+}
+
 .plans-top-hero-banner {
   width: 100%;
   border-radius: 16px;
