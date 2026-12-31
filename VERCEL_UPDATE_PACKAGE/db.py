@@ -3591,7 +3591,21 @@ def get_admin_users(include_deleted: bool = False, only_deleted: bool = False) -
     rows = [dict(r) for r in c.fetchall()]
     unlocked_map = _fetch_unlocked_categories_map(c)
     conn.close()
-    return _hydrate_admin_user_rows(rows, unlocked_map)
+    _hydrate_admin_user_rows(rows, unlocked_map)
+    _assign_admin_serial_numbers([r for r in rows if not r.get('is_deleted')])
+    _assign_admin_serial_numbers([r for r in rows if r.get('is_deleted')])
+    return rows
+
+
+def _admin_user_ts_key(u: Dict[str, Any]):
+    dt = parse_db_datetime(u.get('created_at'))
+    return (dt.timestamp() if dt else 0.0, int(u.get('id') or 0))
+
+
+def _assign_admin_serial_numbers(bucket: List[Dict[str, Any]]) -> None:
+    """Assigns sequential 1..N serial numbers ordered Oldest -> Newest within a student bucket."""
+    for idx, u in enumerate(sorted(bucket, key=_admin_user_ts_key), 1):
+        u['serial_no'] = idx
 
 
 def get_admin_users_page(
@@ -3602,7 +3616,7 @@ def get_admin_users_page(
     filter_mode: str = 'all',
     search_q: str = '',
 ) -> Dict[str, Any]:
-    """Fast paginated admin students query: computes counts in 1 pass and hydrates unlocked categories only for the requested page slice."""
+    """Fast paginated admin students query: computes counts & Old->New serial_no in 1 pass and hydrates unlocked categories only for the requested page slice."""
     conn = get_db()
     c = conn.cursor()
     c.execute("""
@@ -3631,6 +3645,7 @@ def get_admin_users_page(
     deleted_rows = [r for r in all_rows if r.get('is_deleted')]
     only_deleted = (view == 'deleted')
     bucket = deleted_rows if only_deleted else active_rows
+    _assign_admin_serial_numbers(bucket)
 
     active_pro_count = sum(1 for u in bucket if u.get('effective_status') == 'active' or u.get('is_free_access'))
     free_access_count = sum(1 for u in bucket if u.get('is_free_access'))
@@ -3660,16 +3675,12 @@ def get_admin_users_page(
             or q in (u.get('used_promo_code') or '').lower()
         ]
 
-    def _ts_key(u):
-        dt = parse_db_datetime(u.get('created_at'))
-        return (dt.timestamp() if dt else 0.0, int(u.get('id') or 0))
-
     if sort == 'oldest':
-        filtered.sort(key=_ts_key)
+        filtered.sort(key=_admin_user_ts_key)
     elif sort == 'attempts':
-        filtered.sort(key=lambda u: (int(u.get('attempts_count') or 0), _ts_key(u)), reverse=True)
+        filtered.sort(key=lambda u: (int(u.get('attempts_count') or 0), _admin_user_ts_key(u)), reverse=True)
     else:
-        filtered.sort(key=_ts_key, reverse=True)
+        filtered.sort(key=_admin_user_ts_key, reverse=True)
 
     total_filtered = len(filtered)
     safe_limit = max(1, int(limit or 15))

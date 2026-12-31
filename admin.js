@@ -1642,7 +1642,7 @@ class StenoAdmin {
   }
 
   _getSubCacheKey(viewMode, filter, sort, page, limitArg, q) {
-    return `steno_admin_subs_v1:${viewMode}:${filter}:${sort}:${page}:${limitArg}:${q}`;
+    return `steno_admin_subs_v2:${viewMode}:${filter}:${sort}:${page}:${limitArg}:${q}`;
   }
 
   _readSubCache(key) {
@@ -1668,7 +1668,7 @@ class StenoAdmin {
       const toRemove = [];
       for (let i = 0; i < sessionStorage.length; i++) {
         const k = sessionStorage.key(i);
-        if (k && k.startsWith('steno_admin_subs_v1:')) toRemove.push(k);
+        if (k && k.startsWith('steno_admin_subs_v')) toRemove.push(k);
       }
       toRemove.forEach(k => sessionStorage.removeItem(k));
     } catch (e) {}
@@ -1726,7 +1726,7 @@ class StenoAdmin {
       if (cached) {
         this.applySubscribersPayload(cached, true);
       } else {
-        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:24px; color:var(--text-muted);"><div class="spinner-small" style="display:inline-block; margin-right:8px;"></div>सब्सक्राइबर सूची लोड हो रही है...</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:24px; color:var(--text-muted);"><div class="spinner-small" style="display:inline-block; margin-right:8px;"></div>सब्सक्राइबर सूची लोड हो रही है...</td></tr>';
       }
     }
 
@@ -1739,7 +1739,7 @@ class StenoAdmin {
       this.applySubscribersPayload(res, false);
     } catch (err) {
       if (!silent && !this._readSubCache(cacheKey)) {
-        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:24px; color:var(--accent-red);">त्रुटि: ${this.escapeHtml(err.message)}</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:24px; color:var(--accent-red);">त्रुटि: ${this.escapeHtml(err.message)}</td></tr>`;
       }
     }
   }
@@ -1790,8 +1790,8 @@ class StenoAdmin {
       stenoApp.showToast('एक्सपोर्ट करने के लिए कोई छात्र डेटा नहीं है।', 'info');
       return;
     }
-    const headers = ['छात्र ID', 'छात्र कोड', 'नाम', 'ईमेल', 'फोन', 'पंजीकरण तिथि', 'पास सक्रिय तिथि', 'सदस्यता स्थिति', 'प्लान', 'प्रोमो कोड', 'शेष दिन', 'कुल अभ्यास', 'स्ट्रीक दिन', 'रिवॉर्ड अंक', 'रेफरल कोड'];
-    const rows = list.map(u => {
+    const headers = ['क्र. सं.', 'छात्र ID', 'छात्र कोड', 'नाम', 'ईमेल', 'फोन', 'पंजीकरण तिथि', 'पास सक्रिय तिथि', 'सदस्यता स्थिति', 'प्लान', 'प्रोमो कोड', 'शेष दिन', 'कुल अभ्यास', 'स्ट्रीक दिन', 'रिवॉर्ड अंक', 'रेफरल कोड'];
+    const rows = list.map((u, idx) => {
       const isFreeAccess = !!u.is_free_access;
       const isPro = u.effective_status === 'active' || isFreeAccess;
       let statusStr = 'Free Tier';
@@ -1804,6 +1804,7 @@ class StenoAdmin {
       const daysStr = isPro ? (days >= 9999 ? 'Unlimited' : `${days} दिन`) : '0';
 
       return [
+        u.serial_no || (list.length - idx),
         u.id || '',
         `"${(u.student_code || '').replace(/"/g, '""')}"`,
         `"${(u.display_name || u.username || '').replace(/"/g, '""')}"`,
@@ -1896,7 +1897,7 @@ class StenoAdmin {
       if (totalItems === 0 || pageRows.length === 0) {
         this.updateSubscribersPaginationUI(0, 1, 1, 0, 0);
         const emptyText = this.currentSubView === 'deleted' ? '🗑️ डिलीट किए गए छात्रों की सूची खाली है।' : 'कोई सक्रिय छात्र नहीं मिला।';
-        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:24px; color:var(--text-muted); font-size:0.85rem;">${emptyText}</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:24px; color:var(--text-muted); font-size:0.85rem;">${emptyText}</td></tr>`;
         return;
       }
       const curPage = Math.max(1, serverPayload.page || 1);
@@ -1950,7 +1951,7 @@ class StenoAdmin {
       if (filtered.length === 0) {
         this.updateSubscribersPaginationUI(0, 1, 1, 0, 0);
         const emptyText = this.currentSubView === 'deleted' ? '🗑️ डिलीट किए गए छात्रों की सूची खाली है।' : 'कोई सक्रिय छात्र नहीं मिला।';
-        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:24px; color:var(--text-muted); font-size:0.85rem;">${emptyText}</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:24px; color:var(--text-muted); font-size:0.85rem;">${emptyText}</td></tr>`;
         return;
       }
       const totalItems = filtered.length;
@@ -1969,7 +1970,7 @@ class StenoAdmin {
 
     const isDeletedView = this.currentSubView === 'deleted';
 
-    tbody.innerHTML = pageRows.map(u => {
+    tbody.innerHTML = pageRows.map((u, idx) => {
       const isFreeAccess = !!u.is_free_access;
       const isPro = u.effective_status === 'active' || isFreeAccess;
       const isExpired = u.effective_status === 'expired';
@@ -2017,6 +2018,11 @@ class StenoAdmin {
             <input type="checkbox" class="sub-row-checkbox" data-user-id="${u.id}" ${isChecked ? 'checked' : ''}
                    onchange="stenoAdmin.toggleSubscriberSelection(${u.id}, this.checked)"
                    style="width:14px; height:14px; cursor:pointer; accent-color:#4f46e5;">
+          </td>
+
+          <!-- 0.5 Serial # (Oldest = #1, Newest = #N) -->
+          <td style="text-align:center;">
+            <span style="display:inline-block; min-width:26px; padding:2px 5px; border-radius:6px; background:rgba(79,70,229,0.09); color:#4f46e5; font-size:11px; font-weight:800;" title="रजिस्ट्रेशन क्रम (पुराने #1 से नए तक)">#${u.serial_no || (idx + 1)}</span>
           </td>
 
           <!-- 1. छात्र व संपर्क -->
