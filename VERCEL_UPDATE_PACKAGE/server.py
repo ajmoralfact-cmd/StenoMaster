@@ -969,6 +969,29 @@ class StenoMasterHandler(http.server.SimpleHTTPRequestHandler):
             if path == '/api/admin/users':
                 view = params.get('view', [None])[0] or params.get('status', [None])[0]
                 only_deleted = (view == 'deleted' or params.get('deleted', [None])[0] in ('1', 'true'))
+                want_all = params.get('all', [None])[0] in ('1', 'true')
+                has_page_param = ('page' in params or 'limit' in params) and not want_all
+                if has_page_param:
+                    try:
+                        page_num = max(1, int(params.get('page', ['1'])[0]))
+                    except (TypeError, ValueError):
+                        page_num = 1
+                    raw_limit = params.get('limit', ['15'])[0]
+                    limit_num = 999999 if raw_limit == 'all' else max(1, min(500, int(raw_limit) if str(raw_limit).isdigit() else 15))
+                    sort_mode = params.get('sort', ['newest'])[0]
+                    filter_mode = params.get('filter', ['all'])[0]
+                    search_q = params.get('q', [''])[0]
+                    payload = db.get_admin_users_page(
+                        view='deleted' if only_deleted else 'active',
+                        page=page_num,
+                        limit=limit_num,
+                        sort=sort_mode,
+                        filter_mode=filter_mode,
+                        search_q=search_q,
+                    )
+                    self._send_json(200, payload)
+                    return
+
                 all_users = db.get_admin_users(include_deleted=True)
                 non_admins = [u for u in all_users if u.get('role') != 'admin']
                 deleted_users = [u for u in non_admins if u.get('is_deleted')]

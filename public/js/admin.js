@@ -164,7 +164,7 @@ class StenoAdmin {
 
     // 4. Lazy refresh corresponding data and manage live sync
     if (tabId === 'subscribers') {
-      this.loadSubscribers();
+      this.loadSubscribers(this.currentSubFilter, false);
       this.startSubscribersLiveSync();
     } else {
       this.stopSubscribersLiveSync();
@@ -1641,63 +1641,119 @@ class StenoAdmin {
     this.loadSubscribers(this.currentSubFilter, false);
   }
 
-  async loadSubscribers(filter = 'all', silent = false) {
-    if (filter) this.currentSubFilter = filter;
+  _getSubCacheKey(viewMode, filter, sort, page, limitArg, q) {
+    return `steno_admin_subs_v1:${viewMode}:${filter}:${sort}:${page}:${limitArg}:${q}`;
+  }
+
+  _readSubCache(key) {
+    try {
+      const raw = sessionStorage.getItem(key);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      if (!parsed || !parsed.ts || (Date.now() - parsed.ts > 120000)) return null;
+      return parsed.data || null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  _writeSubCache(key, data) {
+    try {
+      sessionStorage.setItem(key, JSON.stringify({ ts: Date.now(), data }));
+    } catch (e) {}
+  }
+
+  _clearSubCache() {
+    try {
+      const toRemove = [];
+      for (let i = 0; i < sessionStorage.length; i++) {
+        const k = sessionStorage.key(i);
+        if (k && k.startsWith('steno_admin_subs_v1:')) toRemove.push(k);
+      }
+      toRemove.forEach(k => sessionStorage.removeItem(k));
+    } catch (e) {}
+  }
+
+  applySubscribersPayload(res, isFromCache = false) {
+    const viewMode = this.currentSubView || 'active';
+    const rawUsers = (res && res.users) ? res.users : [];
+    const studentsOnly = rawUsers.filter(u => u.role !== 'admin');
+
+    const deletedBadge = document.getElementById('deletedStudentsBadge');
+    if (deletedBadge) deletedBadge.textContent = res.deleted_count ?? 0;
+    const activeBadge = document.getElementById('activeStudentsBadge');
+    if (activeBadge) activeBadge.textContent = res.active_count ?? (viewMode === 'active' ? studentsOnly.length : 0);
+
+    const totalBucketCount = (res && res.stats && res.stats.total_count !== undefined)
+      ? res.stats.total_count
+      : (res.active_count ?? studentsOnly.length);
+
+    if (!isFromCache && this.prevStudentCount !== null && totalBucketCount > this.prevStudentCount) {
+      const diff = totalBucketCount - this.prevStudentCount;
+      stenoApp.showToast(`🎉 ${diff} नया छात्र सर्वर पर पंजीकृत हुआ! कुल छात्र: ${totalBucketCount}`, 'success');
+      this.loadOverviewMetricsOnly();
+    }
+    if (!isFromCache) this.prevStudentCount = totalBucketCount;
+    this.subscribersList = studentsOnly;
+    if (res && res.total_pages) this.totalSubPages = res.total_pages;
+
+    const countBadge = document.getElementById('adminStudentCountBadge');
+    if (countBadge) {
+      countBadge.textContent = `${totalBucketCount} छात्र (लाइव)`;
+    }
+
+    this.updateSubscribersStats(res ? res.stats : null);
+    this.renderSubscribersTable(res);
+  }
+
+  async loadSubscribers(filter = undefined, silent = false, forceFresh = false) {
+    if (filter !== undefined) this.currentSubFilter = filter;
+    const activeFilter = this.currentSubFilter || 'all';
     const tbody = document.getElementById('adminSubscribersTableBody');
     if (!tbody) return;
-    if (!silent) {
-      tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:24px; color:var(--text-muted);"><div class="spinner-small" style="display:inline-block; margin-right:8px;"></div>सब्सक्राइबर सूची लोड हो रही है...</td></tr>';
+
+    const viewMode = this.currentSubView || 'active';
+    const curPage = Math.max(1, this.currentSubPage || 1);
+    const limitArg = (this.subPageSize >= 999999) ? 'all' : (this.subPageSize || 15);
+    const sortMode = this.currentSubSort || 'newest';
+    const q = (document.getElementById('subscriberSearchInput')?.value || '').trim();
+    const cacheKey = this._getSubCacheKey(viewMode, activeFilter, sortMode, curPage, limitArg, q);
+
+    if (forceFresh) {
+      this._clearSubCache();
+    } else if (!silent) {
+      const cached = this._readSubCache(cacheKey);
+      if (cached) {
+        this.applySubscribersPayload(cached, true);
+      } else {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:24px; color:var(--text-muted);"><div class="spinner-small" style="display:inline-block; margin-right:8px;"></div>सब्सक्राइबर सूची लोड हो रही है...</td></tr>';
+      }
     }
+
+    const reqSeq = (this._subFetchSeq = (this._subFetchSeq || 0) + 1);
     try {
-      const viewMode = this.currentSubView || 'active';
-      const res = await stenoApp.apiCall(`/api/admin/users?view=${viewMode}&_t=${Date.now()}`);
-      const rawUsers = res.users || [];
-      // Strictly exclude Admin account from student list
-      const studentsOnly = rawUsers.filter(u => u.role !== 'admin');
-
-      // Update Active & Deleted Badges
-      const deletedBadge = document.getElementById('deletedStudentsBadge');
-      if (deletedBadge) {
-        deletedBadge.textContent = res.deleted_count ?? 0;
-      }
-      const activeBadge = document.getElementById('activeStudentsBadge');
-      if (activeBadge) {
-        activeBadge.textContent = res.active_count ?? (viewMode === 'active' ? studentsOnly.length : 0);
-      }
-
-      // Detect real-time student additions
-      if (this.prevStudentCount !== null && studentsOnly.length > this.prevStudentCount) {
-        const diff = studentsOnly.length - this.prevStudentCount;
-        stenoApp.showToast(`🎉 ${diff} नया छात्र सर्वर पर पंजीकृत हुआ! कुल छात्र: ${studentsOnly.length}`, 'success');
-        this.loadOverviewMetricsOnly();
-      }
-      this.prevStudentCount = studentsOnly.length;
-      this.subscribersList = studentsOnly;
-
-      const countBadge = document.getElementById('adminStudentCountBadge');
-      if (countBadge) {
-        countBadge.textContent = `${this.subscribersList.length} छात्र (लाइव)`;
-      }
-
-      this.updateSubscribersStats();
-      this.renderSubscribersTable();
+      const url = `/api/admin/users?view=${encodeURIComponent(viewMode)}&page=${curPage}&limit=${limitArg}&sort=${encodeURIComponent(sortMode)}&filter=${encodeURIComponent(activeFilter)}&q=${encodeURIComponent(q)}&_t=${Date.now()}`;
+      const res = await stenoApp.apiCall(url);
+      if (reqSeq !== this._subFetchSeq) return;
+      this._writeSubCache(cacheKey, res);
+      this.applySubscribersPayload(res, false);
     } catch (err) {
-      if (!silent) {
+      if (!silent && !this._readSubCache(cacheKey)) {
         tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:24px; color:var(--accent-red);">त्रुटि: ${this.escapeHtml(err.message)}</td></tr>`;
       }
     }
   }
 
-  updateSubscribersStats() {
+  updateSubscribersStats(serverStats = null) {
     const list = this.subscribersList || [];
-    const totalCount = list.length;
-    const activeProCount = list.filter(u => u.effective_status === 'active' || u.is_free_access).length;
-    const freeTierCount = list.filter(u => !u.is_free_access && u.effective_status !== 'active').length;
-    const totalAttempts = list.reduce((sum, u) => sum + (Number(u.attempts_count) || 0), 0);
-    const freeAccessCount = list.filter(u => !!u.is_free_access).length;
-    const expiredCount = list.filter(u => u.effective_status === 'expired').length;
+    const totalCount = serverStats ? (serverStats.total_count ?? list.length) : list.length;
+    const activeProCount = serverStats ? (serverStats.active_pro_count ?? 0) : list.filter(u => u.effective_status === 'active' || u.is_free_access).length;
+    const freeTierCount = serverStats ? (serverStats.free_tier_count ?? 0) : list.filter(u => !u.is_free_access && u.effective_status !== 'active').length;
+    const totalAttempts = serverStats ? (serverStats.total_attempts ?? 0) : list.reduce((sum, u) => sum + (Number(u.attempts_count) || 0), 0);
+    const freeAccessCount = serverStats ? (serverStats.free_access_count ?? 0) : list.filter(u => !!u.is_free_access).length;
+    const expiredCount = serverStats ? (serverStats.expired_count ?? 0) : list.filter(u => u.effective_status === 'expired').length;
 
-    // Update 4 Top KPI Cards
+    // Update 1-Line KPI Strip
     const elTotal = document.getElementById('subscribersStatTotal');
     const elPro = document.getElementById('subscribersStatPro');
     const elFree = document.getElementById('subscribersStatFree');
@@ -1721,8 +1777,15 @@ class StenoAdmin {
     if (pillExpired) pillExpired.innerHTML = `⏳ समाप्त <span style="font-size:0.75rem; opacity:0.85;">(${expiredCount})</span>`;
   }
 
-  exportSubscribersCSV() {
-    const list = this.subscribersList || [];
+  async exportSubscribersCSV() {
+    let list = this.subscribersList || [];
+    try {
+      const viewMode = this.currentSubView || 'active';
+      const fullRes = await stenoApp.apiCall(`/api/admin/users?view=${encodeURIComponent(viewMode)}&all=1&_t=${Date.now()}`);
+      if (fullRes && Array.isArray(fullRes.users)) {
+        list = fullRes.users.filter(u => u.role !== 'admin');
+      }
+    } catch (e) {}
     if (list.length === 0) {
       stenoApp.showToast('एक्सपोर्ट करने के लिए कोई छात्र डेटा नहीं है।', 'info');
       return;
@@ -1779,29 +1842,33 @@ class StenoAdmin {
       document.querySelectorAll('#subscribersFilterPills .sub-filter-pill').forEach(b => b.classList.remove('active'));
       btnEl.classList.add('active');
     }
-    this.renderSubscribersTable();
+    this.loadSubscribers(filter, false);
   }
 
   searchSubscribers(query) {
     this.currentSubPage = 1;
-    this.renderSubscribersTable(query);
+    clearTimeout(this._subSearchTimer);
+    this._subSearchTimer = setTimeout(() => {
+      this.loadSubscribers(this.currentSubFilter, false);
+    }, 220);
   }
 
   changeSubscribersSort(sortVal) {
     this.currentSubSort = sortVal || 'newest';
     this.currentSubPage = 1;
-    this.renderSubscribersTable();
+    this.loadSubscribers(this.currentSubFilter, false);
   }
 
   changeSubscribersPageSize(val) {
     this.subPageSize = (val === 'all') ? 999999 : (parseInt(val, 10) || 15);
     this.currentSubPage = 1;
-    this.renderSubscribersTable();
+    this.loadSubscribers(this.currentSubFilter, false);
   }
 
   goToSubscribersPage(delta) {
-    this.currentSubPage = Math.max(1, (this.currentSubPage || 1) + delta);
-    this.renderSubscribersTable();
+    const maxP = this.totalSubPages || 999;
+    this.currentSubPage = Math.min(maxP, Math.max(1, (this.currentSubPage || 1) + delta));
+    this.loadSubscribers(this.currentSubFilter, false);
   }
 
   updateSubscribersPaginationUI(totalItems, page, totalPages, startIdx, endIdx) {
@@ -1817,75 +1884,86 @@ class StenoAdmin {
     if (nextBtn) nextBtn.disabled = page >= totalPages;
   }
 
-  renderSubscribersTable(searchQuery = '') {
+  renderSubscribersTable(serverPayload = null) {
     const tbody = document.getElementById('adminSubscribersTableBody');
     if (!tbody) return;
 
-    const q = (searchQuery || document.getElementById('subscriberSearchInput')?.value || '').trim().toLowerCase();
-
-    // Ensure Admin is never in student subscribers list
-    let filtered = (this.subscribersList || []).filter(u => {
-      if (u.role === 'admin') return false;
-
-      // 1. Status filter
-      if (this.currentSubFilter === 'active') {
-        if (u.effective_status !== 'active' && !u.is_free_access) return false;
-      } else if (this.currentSubFilter === 'free_access') {
-        if (!u.is_free_access) return false;
-      } else if (this.currentSubFilter === 'expired') {
-        if (u.effective_status !== 'expired') return false;
-      } else if (this.currentSubFilter === 'free') {
-        if (u.is_free_access || u.effective_status === 'active') return false;
+    const isServerPaged = Boolean(serverPayload && typeof serverPayload.total_filtered === 'number');
+    let pageRows = [];
+    if (isServerPaged) {
+      pageRows = (serverPayload.users || []).filter(u => u.role !== 'admin');
+      const totalItems = serverPayload.total_filtered;
+      if (totalItems === 0 || pageRows.length === 0) {
+        this.updateSubscribersPaginationUI(0, 1, 1, 0, 0);
+        const emptyText = this.currentSubView === 'deleted' ? '🗑️ डिलीट किए गए छात्रों की सूची खाली है।' : 'कोई सक्रिय छात्र नहीं मिला।';
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:24px; color:var(--text-muted); font-size:0.85rem;">${emptyText}</td></tr>`;
+        return;
       }
-
-      // 2. Search filter
-      if (q) {
-        const name = (u.display_name || u.username || '').toLowerCase();
-        const code = (u.student_code || '').toLowerCase();
-        const email = (u.email || '').toLowerCase();
-        const phone = (u.phone || '').toLowerCase();
-        const promo = (u.used_promo_code || '').toLowerCase();
-        if (!name.includes(q) && !code.includes(q) && !email.includes(q) && !phone.includes(q) && !promo.includes(q)) {
-          return false;
+      const curPage = Math.max(1, serverPayload.page || 1);
+      const totalPages = Math.max(1, serverPayload.total_pages || 1);
+      const limitNum = serverPayload.limit || 15;
+      const startIdx = (curPage - 1) * limitNum;
+      const endIdx = startIdx + pageRows.length;
+      this.currentSubPage = curPage;
+      this.totalSubPages = totalPages;
+      this.updateSubscribersPaginationUI(totalItems, curPage, totalPages, startIdx, endIdx);
+    } else {
+      const q = (typeof serverPayload === 'string' ? serverPayload : (document.getElementById('subscriberSearchInput')?.value || '')).trim().toLowerCase();
+      let filtered = (this.subscribersList || []).filter(u => {
+        if (u.role === 'admin') return false;
+        if (this.currentSubFilter === 'active') {
+          if (u.effective_status !== 'active' && !u.is_free_access) return false;
+        } else if (this.currentSubFilter === 'free_access') {
+          if (!u.is_free_access) return false;
+        } else if (this.currentSubFilter === 'expired') {
+          if (u.effective_status !== 'expired') return false;
+        } else if (this.currentSubFilter === 'free') {
+          if (u.is_free_access || u.effective_status === 'active') return false;
         }
-      }
-      return true;
-    });
-
-    const sortMode = this.currentSubSort || 'newest';
-    filtered.sort((a, b) => {
-      if (sortMode === 'oldest') {
+        if (q) {
+          const name = (u.display_name || u.username || '').toLowerCase();
+          const code = (u.student_code || '').toLowerCase();
+          const email = (u.email || '').toLowerCase();
+          const phone = (u.phone || '').toLowerCase();
+          const promo = (u.used_promo_code || '').toLowerCase();
+          if (!name.includes(q) && !code.includes(q) && !email.includes(q) && !phone.includes(q) && !promo.includes(q)) return false;
+        }
+        return true;
+      });
+      const sortMode = this.currentSubSort || 'newest';
+      filtered.sort((a, b) => {
+        if (sortMode === 'oldest') {
+          const ta = a.created_at ? new Date(a.created_at).getTime() : 0;
+          const tb = b.created_at ? new Date(b.created_at).getTime() : 0;
+          if (!isNaN(ta) && !isNaN(tb) && ta !== tb) return ta - tb;
+          return (Number(a.id) || 0) - (Number(b.id) || 0);
+        }
+        if (sortMode === 'attempts') {
+          const diff = (Number(b.attempts_count) || 0) - (Number(a.attempts_count) || 0);
+          if (diff !== 0) return diff;
+        }
         const ta = a.created_at ? new Date(a.created_at).getTime() : 0;
         const tb = b.created_at ? new Date(b.created_at).getTime() : 0;
-        if (!isNaN(ta) && !isNaN(tb) && ta !== tb) return ta - tb;
-        return (Number(a.id) || 0) - (Number(b.id) || 0);
+        if (!isNaN(ta) && !isNaN(tb) && tb !== ta) return tb - ta;
+        return (Number(b.id) || 0) - (Number(a.id) || 0);
+      });
+      if (filtered.length === 0) {
+        this.updateSubscribersPaginationUI(0, 1, 1, 0, 0);
+        const emptyText = this.currentSubView === 'deleted' ? '🗑️ डिलीट किए गए छात्रों की सूची खाली है।' : 'कोई सक्रिय छात्र नहीं मिला।';
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:24px; color:var(--text-muted); font-size:0.85rem;">${emptyText}</td></tr>`;
+        return;
       }
-      if (sortMode === 'attempts') {
-        const diff = (Number(b.attempts_count) || 0) - (Number(a.attempts_count) || 0);
-        if (diff !== 0) return diff;
-      }
-      const ta = a.created_at ? new Date(a.created_at).getTime() : 0;
-      const tb = b.created_at ? new Date(b.created_at).getTime() : 0;
-      if (!isNaN(ta) && !isNaN(tb) && tb !== ta) return tb - ta;
-      return (Number(b.id) || 0) - (Number(a.id) || 0);
-    });
-
-    if (filtered.length === 0) {
-      this.updateSubscribersPaginationUI(0, 1, 1, 0, 0);
-      const emptyText = this.currentSubView === 'deleted' ? '🗑️ डिलीट किए गए छात्रों की सूची खाली है।' : 'कोई सक्रिय छात्र नहीं मिला।';
-      tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:24px; color:var(--text-muted); font-size:0.85rem;">${emptyText}</td></tr>`;
-      return;
+      const totalItems = filtered.length;
+      const pageSize = this.subPageSize || 15;
+      const totalPages = Math.max(1, Math.ceil(totalItems / pageSize));
+      if ((this.currentSubPage || 1) > totalPages) this.currentSubPage = totalPages;
+      const curPage = Math.max(1, this.currentSubPage || 1);
+      const startIdx = (curPage - 1) * pageSize;
+      const endIdx = Math.min(totalItems, startIdx + pageSize);
+      pageRows = filtered.slice(startIdx, endIdx);
+      this.totalSubPages = totalPages;
+      this.updateSubscribersPaginationUI(totalItems, curPage, totalPages, startIdx, endIdx);
     }
-
-    const totalItems = filtered.length;
-    const pageSize = this.subPageSize || 15;
-    const totalPages = Math.max(1, Math.ceil(totalItems / pageSize));
-    if ((this.currentSubPage || 1) > totalPages) this.currentSubPage = totalPages;
-    const curPage = Math.max(1, this.currentSubPage || 1);
-    const startIdx = (curPage - 1) * pageSize;
-    const endIdx = Math.min(totalItems, startIdx + pageSize);
-    const pageRows = filtered.slice(startIdx, endIdx);
-    this.updateSubscribersPaginationUI(totalItems, curPage, totalPages, startIdx, endIdx);
 
     if (!this.selectedSubscriberIds) this.selectedSubscriberIds = new Set();
 
@@ -2612,7 +2690,7 @@ class StenoAdmin {
         stenoApp.showToast(isChecked 
           ? `🎉 ${userName} को 30 दिन का प्रो प्लान फ्री दिया गया!` 
           : `ℹ️ ${userName} की फ्री प्रो एक्सेस हटा दी गई।`, 'success');
-        await this.loadSubscribers(this.currentSubFilter);
+        await this.loadSubscribers(this.currentSubFilter, false, true);
       } else {
         stenoApp.showToast(res.error || 'अपडेट विफल रहा', 'error');
         await this.loadSubscribers(this.currentSubFilter);
@@ -2874,7 +2952,7 @@ class StenoAdmin {
       } catch (e) {}
       stenoApp.closeModal('adminGrantProModal');
       stenoApp.showToast(res.message || 'एक्सेस सफलतापूर्वक प्रदान की गई! 🎉', 'success');
-      await this.loadSubscribers(this.currentSubFilter);
+      await this.loadSubscribers(this.currentSubFilter, false, true);
       await this.loadUsers();
     } catch (err) {
       stenoApp.showToast('एक्सेस सक्रियण विफल: ' + err.message, 'error');
@@ -2895,7 +2973,7 @@ class StenoAdmin {
         localStorage.setItem('stenomaster_passages_version', Date.now().toString());
       } catch (e) {}
       stenoApp.showToast(res.message || 'सदस्यता रद्द की गई।', 'info');
-      await this.loadSubscribers(this.currentSubFilter);
+      await this.loadSubscribers(this.currentSubFilter, false, true);
       await this.loadUsers();
     } catch (err) {
       stenoApp.showToast('रद्द करने में त्रुटि: ' + err.message, 'error');
@@ -4241,7 +4319,7 @@ async setStudentPromoCode(userId, currentCode = '') {
     try {
       await stenoApp.apiCall('/api/admin/users/set-promo-code', 'POST', { user_id: userId, promo_code: clean });
       stenoApp.showToast(`प्रोमो कोड '${clean || 'हटा दिया गया'}' अपडेट हो गया!`, 'success');
-      await this.loadSubscribers();
+      await this.loadSubscribers(this.currentSubFilter, false, true);
     } catch (err) {
       stenoApp.showToast(err.message || 'अपडेट करने में विफल', 'error');
     }

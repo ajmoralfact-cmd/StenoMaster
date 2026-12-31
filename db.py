@@ -328,6 +328,10 @@ def run_postgres_migrations(conn):
                     UNIQUE(referrer_user_id, visitor_key)
                 );
                 CREATE INDEX IF NOT EXISTS idx_rvr_referrer_date ON referral_visit_rewards(referrer_user_id, created_at);
+                CREATE INDEX IF NOT EXISTS idx_users_deleted_id ON users(is_deleted, id DESC);
+                CREATE INDEX IF NOT EXISTS idx_profiles_user_id ON profiles(user_id);
+                CREATE INDEX IF NOT EXISTS idx_referrals_referrer ON referrals(referrer_user_id);
+                CREATE INDEX IF NOT EXISTS idx_pa_user_passage ON practice_attempts(user_id, passage_id);
             """)
             try:
                 cur.execute("SELECT value FROM admin_settings WHERE key = 'share_v2_migrated'")
@@ -1061,6 +1065,9 @@ def init_db():
     c.execute("CREATE INDEX IF NOT EXISTS idx_passages_is_custom ON passages(is_custom, id DESC)")
     c.execute("CREATE INDEX IF NOT EXISTS idx_passages_user_id ON passages(user_id)")
     c.execute("CREATE INDEX IF NOT EXISTS idx_sessions_token ON sessions(token)")
+    c.execute("CREATE INDEX IF NOT EXISTS idx_users_deleted_id ON users(is_deleted, id DESC)")
+    c.execute("CREATE INDEX IF NOT EXISTS idx_profiles_user_id ON profiles(user_id)")
+    c.execute("CREATE INDEX IF NOT EXISTS idx_referrals_referrer ON referrals(referrer_user_id)")
 
     conn.commit()
     conn.close()
@@ -3464,72 +3471,13 @@ def admin_delete_category(category_id: int) -> bool:
     return True
 
 
-def get_admin_users(include_deleted: bool = False, only_deleted: bool = False) -> List[Dict[str, Any]]:
-    """Returns a list of all registered users with their profiles, subscription info, is_free_access flag, dynamic days left, and attempt counts."""
-    conn = get_db()
-    c = conn.cursor()
-    where_cond = "u.role != 'admin'"
-    if only_deleted:
-        where_cond += " AND COALESCE(u.is_deleted, 0) = 1"
-    elif not include_deleted:
-        where_cond += " AND COALESCE(u.is_deleted, 0) = 0"
-
-    c.execute(f"""
-        SELECT u.id, u.username, u.email, u.phone, u.student_code, u.referral_code, u.role, u.is_active, u.created_at,
-               u.subscription_status, u.subscription_plan, u.subscription_start, u.subscription_end,
-               COALESCE(u.is_free_access, 0) as is_free_access,
-               COALESCE(u.is_deleted, 0) as is_deleted,
-               u.deleted_at,
-               u.used_promo_code,
-               p.display_name, p.target_exam, p.preferred_language, p.target_wpm, p.points, p.streak_days,
-               COALESCE(pa.attempts_count, 0) as attempts_count,
-               COALESCE(rf.referrals_count, 0) as referrals_count,
-               COALESCE(rf.referral_points_earned, 0) as referral_points_earned
-        FROM users u
-        LEFT JOIN profiles p ON u.id = p.user_id
-        LEFT JOIN (
-            SELECT user_id, COUNT(*) as attempts_count
-            FROM practice_attempts
-            GROUP BY user_id
-        ) pa ON pa.user_id = u.id
-        LEFT JOIN (
-            SELECT referrer_user_id, COUNT(*) as referrals_count, COALESCE(SUM(reward_points), 0) as referral_points_earned
-            FROM referrals
-            GROUP BY referrer_user_id
-        ) rf ON rf.referrer_user_id = u.id
-        WHERE {where_cond}
-        ORDER BY u.id DESC
-    """)
-    rows = [dict(r) for r in c.fetchall()]
-
-    # Fetch active unlocked categories for all subscribers
-    unlocked_map = {}
-    try:
-        c.execute("""
-            SELECT uuc.user_id, uuc.category_id, uuc.expires_at, c.name as category_name
-            FROM user_unlocked_categories uuc
-            JOIN categories c ON uuc.category_id = c.id
-        """)
-        for ur in c.fetchall():
-            ur_dict = dict(ur)
-            exp = ur_dict.get('expires_at')
-            if not exp or not is_expired_datetime(exp):
-                uid = ur_dict['user_id']
-                if uid not in unlocked_map:
-                    unlocked_map[uid] = []
-                unlocked_map[uid].append({
-                    'category_id': ur_dict['category_id'],
-                    'category_name': ur_dict['category_name']
-                })
-    except Exception as e:
-        print(f"get_admin_users category fetch error: {e}")
-
-    conn.close()
-
+def _hydrate_admin_user_rows(rows: List[Dict[str, Any]], unlocked_map: Optional[Dict[int, List[Dict[str, Any]]]] = None) -> List[Dict[str, Any]]:
+    """Normalizes promo, free access, effective subscription status, days left, and unlocked categories on user dicts."""
     now_dt = datetime.now()
+    u_map = unlocked_map or {}
     for r in rows:
         uid = r['id']
-        u_cats = unlocked_map.get(uid, [])
+        u_cats = u_map.get(uid, [])
         r['unlocked_category_ids'] = [x['category_id'] for x in u_cats]
         r['unlocked_categories'] = u_cats
         promo = r.get('used_promo_code')
@@ -3565,8 +3513,197 @@ def get_admin_users(include_deleted: bool = False, only_deleted: bool = False) -
             else:
                 r["effective_status"] = r.get("subscription_status") or "free"
                 r["subscription_days_left"] = 0
-
     return rows
+
+
+def _fetch_unlocked_categories_map(c, user_ids: Optional[List[int]] = None) -> Dict[int, List[Dict[str, Any]]]:
+    """Fetches active (non-expired) unlocked categories mapped by user_id, optionally scoped to user_ids."""
+    unlocked_map: Dict[int, List[Dict[str, Any]]] = {}
+    if user_ids is not None and not user_ids:
+        return unlocked_map
+    try:
+        if user_ids is None:
+            c.execute("""
+                SELECT uuc.user_id, uuc.category_id, uuc.expires_at, c.name as category_name
+                FROM user_unlocked_categories uuc
+                JOIN categories c ON uuc.category_id = c.id
+            """)
+        else:
+            placeholders = ','.join(['?'] * len(user_ids))
+            c.execute(f"""
+                SELECT uuc.user_id, uuc.category_id, uuc.expires_at, c.name as category_name
+                FROM user_unlocked_categories uuc
+                JOIN categories c ON uuc.category_id = c.id
+                WHERE uuc.user_id IN ({placeholders})
+            """, tuple(user_ids))
+        for ur in c.fetchall():
+            ur_dict = dict(ur)
+            exp = ur_dict.get('expires_at')
+            if not exp or not is_expired_datetime(exp):
+                uid = ur_dict['user_id']
+                if uid not in unlocked_map:
+                    unlocked_map[uid] = []
+                unlocked_map[uid].append({
+                    'category_id': ur_dict['category_id'],
+                    'category_name': ur_dict['category_name']
+                })
+    except Exception as e:
+        print(f"_fetch_unlocked_categories_map error: {e}")
+    return unlocked_map
+
+
+def get_admin_users(include_deleted: bool = False, only_deleted: bool = False) -> List[Dict[str, Any]]:
+    """Returns registered users with profiles, subscription info, free access flag, days left, and attempt/referral counts."""
+    conn = get_db()
+    c = conn.cursor()
+    where_cond = "u.role != 'admin'"
+    if only_deleted:
+        where_cond += " AND COALESCE(u.is_deleted, 0) = 1"
+    elif not include_deleted:
+        where_cond += " AND COALESCE(u.is_deleted, 0) = 0"
+
+    c.execute(f"""
+        SELECT u.id, u.username, u.email, u.phone, u.student_code, u.referral_code, u.role, u.is_active, u.created_at,
+               u.subscription_status, u.subscription_plan, u.subscription_start, u.subscription_end,
+               COALESCE(u.is_free_access, 0) as is_free_access,
+               COALESCE(u.is_deleted, 0) as is_deleted,
+               u.deleted_at,
+               u.used_promo_code,
+               p.display_name, p.target_exam, p.preferred_language, p.target_wpm, p.points, p.streak_days,
+               COALESCE(pa.attempts_count, 0) as attempts_count,
+               COALESCE(rf.referrals_count, 0) as referrals_count,
+               COALESCE(rf.referral_points_earned, 0) as referral_points_earned
+        FROM users u
+        LEFT JOIN profiles p ON u.id = p.user_id
+        LEFT JOIN (
+            SELECT user_id, COUNT(*) as attempts_count
+            FROM practice_attempts
+            GROUP BY user_id
+        ) pa ON pa.user_id = u.id
+        LEFT JOIN (
+            SELECT referrer_user_id, COUNT(*) as referrals_count, COALESCE(SUM(reward_points), 0) as referral_points_earned
+            FROM referrals
+            GROUP BY referrer_user_id
+        ) rf ON rf.referrer_user_id = u.id
+        WHERE {where_cond}
+        ORDER BY u.id DESC
+    """)
+    rows = [dict(r) for r in c.fetchall()]
+    unlocked_map = _fetch_unlocked_categories_map(c)
+    conn.close()
+    return _hydrate_admin_user_rows(rows, unlocked_map)
+
+
+def get_admin_users_page(
+    view: str = 'active',
+    page: int = 1,
+    limit: int = 15,
+    sort: str = 'newest',
+    filter_mode: str = 'all',
+    search_q: str = '',
+) -> Dict[str, Any]:
+    """Fast paginated admin students query: computes counts in 1 pass and hydrates unlocked categories only for the requested page slice."""
+    conn = get_db()
+    c = conn.cursor()
+    c.execute("""
+        SELECT u.id, u.username, u.email, u.phone, u.student_code, u.referral_code, u.role, u.is_active, u.created_at,
+               u.subscription_status, u.subscription_plan, u.subscription_start, u.subscription_end,
+               COALESCE(u.is_free_access, 0) as is_free_access,
+               COALESCE(u.is_deleted, 0) as is_deleted,
+               u.deleted_at,
+               u.used_promo_code,
+               p.display_name, p.points, p.streak_days,
+               COALESCE(pa.attempts_count, 0) as attempts_count
+        FROM users u
+        LEFT JOIN profiles p ON u.id = p.user_id
+        LEFT JOIN (
+            SELECT user_id, COUNT(*) as attempts_count
+            FROM practice_attempts
+            GROUP BY user_id
+        ) pa ON pa.user_id = u.id
+        WHERE u.role != 'admin'
+        ORDER BY u.id DESC
+    """)
+    all_rows = [dict(r) for r in c.fetchall()]
+    _hydrate_admin_user_rows(all_rows, None)
+
+    active_rows = [r for r in all_rows if not r.get('is_deleted')]
+    deleted_rows = [r for r in all_rows if r.get('is_deleted')]
+    only_deleted = (view == 'deleted')
+    bucket = deleted_rows if only_deleted else active_rows
+
+    active_pro_count = sum(1 for u in bucket if u.get('effective_status') == 'active' or u.get('is_free_access'))
+    free_access_count = sum(1 for u in bucket if u.get('is_free_access'))
+    free_tier_count = sum(1 for u in bucket if not u.get('is_free_access') and u.get('effective_status') != 'active')
+    expired_count = sum(1 for u in bucket if u.get('effective_status') == 'expired')
+    total_attempts = sum(int(u.get('attempts_count') or 0) for u in bucket)
+
+    if filter_mode == 'active':
+        filtered = [u for u in bucket if u.get('effective_status') == 'active' or u.get('is_free_access')]
+    elif filter_mode == 'free_access':
+        filtered = [u for u in bucket if u.get('is_free_access')]
+    elif filter_mode == 'expired':
+        filtered = [u for u in bucket if u.get('effective_status') == 'expired']
+    elif filter_mode == 'free':
+        filtered = [u for u in bucket if not u.get('is_free_access') and u.get('effective_status') != 'active']
+    else:
+        filtered = list(bucket)
+
+    q = (search_q or '').strip().lower()
+    if q:
+        filtered = [
+            u for u in filtered
+            if q in (u.get('display_name') or u.get('username') or '').lower()
+            or q in (u.get('student_code') or '').lower()
+            or q in (u.get('email') or '').lower()
+            or q in (u.get('phone') or '').lower()
+            or q in (u.get('used_promo_code') or '').lower()
+        ]
+
+    def _ts_key(u):
+        dt = parse_db_datetime(u.get('created_at'))
+        return (dt.timestamp() if dt else 0.0, int(u.get('id') or 0))
+
+    if sort == 'oldest':
+        filtered.sort(key=_ts_key)
+    elif sort == 'attempts':
+        filtered.sort(key=lambda u: (int(u.get('attempts_count') or 0), _ts_key(u)), reverse=True)
+    else:
+        filtered.sort(key=_ts_key, reverse=True)
+
+    total_filtered = len(filtered)
+    safe_limit = max(1, int(limit or 15))
+    total_pages = max(1, math.ceil(total_filtered / safe_limit)) if total_filtered > 0 else 1
+    safe_page = max(1, min(int(page or 1), total_pages))
+    start_idx = (safe_page - 1) * safe_limit
+    page_rows = filtered[start_idx:start_idx + safe_limit]
+
+    page_ids = [r['id'] for r in page_rows]
+    unlocked_map = _fetch_unlocked_categories_map(c, page_ids)
+    conn.close()
+    for r in page_rows:
+        u_cats = unlocked_map.get(r['id'], [])
+        r['unlocked_category_ids'] = [x['category_id'] for x in u_cats]
+        r['unlocked_categories'] = u_cats
+
+    return {
+        "users": page_rows,
+        "total_filtered": total_filtered,
+        "page": safe_page,
+        "limit": safe_limit,
+        "total_pages": total_pages,
+        "active_count": len(active_rows),
+        "deleted_count": len(deleted_rows),
+        "view": "deleted" if only_deleted else "active",
+        "stats": {
+            "total_count": len(bucket),
+            "active_pro_count": active_pro_count,
+            "free_access_count": free_access_count,
+            "free_tier_count": free_tier_count,
+            "expired_count": expired_count,
+            "total_attempts": total_attempts,
+        },
+    }
 
 
 def admin_toggle_free_access(user_id: int, is_free: bool, admin_id: int = 1) -> Dict[str, Any]:
