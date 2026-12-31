@@ -6147,8 +6147,57 @@ def admin_grant_category_access(
         "granted_categories": granted_names,
         "category_ids": clean_cat_ids,
         "duration": duration_label,
-        "message": f"छात्र #{user_id} को {len(granted_names)} कैटेगरीज ({cat_list_str}) की फ्री एक्सेस सफलता से प्रदान की गई ({duration_label})!"
+        "message": f"छात्र #{user_id} को {len(granted_names)} कैटेगरीज ({cat_list_str}) की एक्सेस सफलता से प्रदान की गई ({duration_label})!"
     }
+
+
+def record_manual_admin_payment(
+    user_id: int,
+    plan_name: str,
+    amount: float,
+    admin_id: int = 1,
+    category_ids: Optional[List[int]] = None,
+    days: int = 30,
+    notes: str = "",
+    transaction_id: Optional[str] = None,
+    created_at: Optional[str] = None,
+) -> Optional[int]:
+    """Records an admin-verified direct/manual payment in payment_requests (idempotent when transaction_id is provided)."""
+    amt = float(amount or 0)
+    if amt <= 0:
+        return None
+    conn = get_db()
+    c = conn.cursor()
+    now_iso = created_at or datetime.now().isoformat()
+    tx = (transaction_id or '').strip() or f"ADMIN_PAY_{user_id}_{int(datetime.now().timestamp())}"
+    if transaction_id:
+        c.execute("SELECT id FROM payment_requests WHERE user_id = ? AND transaction_id = ?", (user_id, tx))
+        existing = c.fetchone()
+        if existing:
+            eid = existing['id'] if isinstance(existing, dict) else existing[0]
+            conn.close()
+            return int(eid)
+
+    cat_json = json.dumps([int(x) for x in category_ids if str(x).isdigit()]) if category_ids else None
+    c.execute("""
+        INSERT INTO payment_requests (user_id, plan_name, amount, transaction_id, status, admin_notes, reviewed_by, reviewed_at, category_ids_json, plan_days, created_at)
+        VALUES (?, ?, ?, ?, 'approved', ?, ?, ?, ?, ?, ?)
+    """, (
+        int(user_id),
+        str(plan_name or 'StenoMaster Paid Plan'),
+        amt,
+        tx,
+        notes or 'Direct UPI / Manual Admin Verified Payment',
+        int(admin_id),
+        now_iso,
+        cat_json,
+        int(days or 30),
+        now_iso,
+    ))
+    new_id = c.lastrowid
+    conn.commit()
+    conn.close()
+    return new_id
 
 
 def get_user_unlocked_category_ids(user_id: Optional[int]) -> List[int]:

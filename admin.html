@@ -2062,6 +2062,11 @@
           <input type="text" id="grantProPlanNameInput" class="form-input" value="StenoMaster Pro (Admin Grant)" style="font-size:0.86rem;">
         </div>
 
+        <div class="form-group" style="margin-bottom:12px;">
+          <label class="form-label" style="font-size:0.82rem; font-weight:700; color:#b45309;">💳 प्राप्त शुल्क राशि (₹ — Golden Paid बॉक्स हेतु):</label>
+          <input type="number" id="grantPaidAmountInput" class="form-input" min="0" step="1" value="0" placeholder="फ्री दे रहे हैं तो 0 छोड़ें; पैसे लिए हैं तो जैसे 98 या 100 लिखें" style="font-size:0.86rem; border-color:#f59e0b; background:#fffbeb;">
+        </div>
+
         <div class="form-group" style="margin-bottom:14px;">
           <label class="form-label" style="font-size:0.82rem;">एडमिन नोट / संदर्भ (Admin Note - Optional):</label>
           <input type="text" id="grantProNotesInput" class="form-input" placeholder="जैसे: विशेष छात्र ऑफर, ऑफलाइन नकद भुगतान, आदि" style="font-size:0.86rem;">
@@ -2442,7 +2447,7 @@
   <script defer src="/js/charts.min.js?v=12.6"></script>
   <script defer src="/js/comparison_view.min.js?v=22.0"></script>
   <script defer src="/js/ocr_service.min.js?v=1.2"></script>
-  <script defer src="/js/admin.min.js?v=24.3"></script>
+  <script defer src="/js/admin.min.js?v=24.4"></script>
 
   <!-- Standalone In-Page Admin Login Modal (Never redirects away) -->
   <div id="adminStandaloneAuthModal" class="modal-overlay" style="display:none; pointer-events:none; z-index:999999; background:rgba(15, 23, 42, 0.85); backdrop-filter:blur(8px);" onclick="if(event.target === this) window.closeAdminStandaloneAuthModal()">

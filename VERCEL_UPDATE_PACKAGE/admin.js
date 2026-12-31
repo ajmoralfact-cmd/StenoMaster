@@ -1642,7 +1642,7 @@ class StenoAdmin {
   }
 
   _getSubCacheKey(viewMode, filter, sort, page, limitArg, q) {
-    return `steno_admin_subs_v3:${viewMode}:${filter}:${sort}:${page}:${limitArg}:${q}`;
+    return `steno_admin_subs_v4:${viewMode}:${filter}:${sort}:${page}:${limitArg}:${q}`;
   }
 
   _readSubCache(key) {
@@ -2754,6 +2754,8 @@ class StenoAdmin {
     if (customDaysGroup) customDaysGroup.style.display = 'none';
     if (planInput) planInput.value = 'StenoMaster Pro';
     if (searchInput) searchInput.value = '';
+    const paidInput = document.getElementById('grantPaidAmountInput');
+    if (paidInput) paidInput.value = '0';
 
     const user = (this.subscribersList || []).find(x => x.id === userId);
     const unlockedCatIds = (user && Array.isArray(user.unlocked_category_ids)) ? user.unlocked_category_ids.map(Number) : [];
@@ -2952,6 +2954,7 @@ class StenoAdmin {
     const customInput = document.getElementById('grantProCustomDaysInput')?.value;
     const planName = document.getElementById('grantProPlanNameInput')?.value.trim() || 'StenoMaster Pro';
     const notes = document.getElementById('grantProNotesInput')?.value.trim();
+    const paidAmount = Math.max(0, parseFloat(document.getElementById('grantPaidAmountInput')?.value || '0') || 0);
     const scope = document.querySelector('input[name="grantAccessScope"]:checked')?.value || 'all';
 
     let days = parseInt(daysSelect);
@@ -2967,7 +2970,8 @@ class StenoAdmin {
       user_id: parseInt(userId),
       access_scope: scope,
       days: days,
-      notes: notes
+      notes: notes,
+      paid_amount: paidAmount
     };
 
     if (scope === 'categories') {

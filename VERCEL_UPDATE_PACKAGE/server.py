@@ -2543,13 +2543,37 @@ class StenoMasterHandler(http.server.SimpleHTTPRequestHandler):
                 plan_name = data.get('plan_name', 'StenoMaster Pro')
                 days = int(data.get('days', 30))
                 notes = data.get('notes', '')
+                try:
+                    paid_amount = float(data.get('paid_amount') or 0)
+                except (TypeError, ValueError):
+                    paid_amount = 0.0
                 if not target_user_id:
                     self._send_json(400, {"error": "user_id आवश्यक है"})
                     return
                 if access_scope == 'categories':
                     res = db.admin_grant_category_access(int(target_user_id), category_ids, days, user['user_id'], notes)
+                    if res.get('success') and paid_amount > 0:
+                        cats_str = ', '.join(res.get('granted_categories') or []) or f"{len(category_ids)} श्रेणियां"
+                        db.record_manual_admin_payment(
+                            int(target_user_id),
+                            cats_str,
+                            paid_amount,
+                            admin_id=user['user_id'],
+                            category_ids=category_ids,
+                            days=days,
+                            notes=notes or 'Admin Grant Direct Payment',
+                        )
                 else:
                     res = db.admin_grant_subscription(int(target_user_id), plan_name, days, user['user_id'], notes)
+                    if res.get('success') and paid_amount > 0:
+                        db.record_manual_admin_payment(
+                            int(target_user_id),
+                            res.get('plan') or plan_name,
+                            paid_amount,
+                            admin_id=user['user_id'],
+                            days=days,
+                            notes=notes or 'Admin Grant Direct Payment',
+                        )
                 self._send_json(200 if res.get('success') else 400, res)
                 return
 
