@@ -25,7 +25,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Mukta:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Mukta:wght@400;500;600;700;800&display=swap" rel="stylesheet"></noscript>
-  <link rel="stylesheet" href="/css/style.min.css?v=33.2">
+  <link rel="stylesheet" href="/css/style.min.css?v=33.3">
 
   <!-- Font Preloads for Instant Hindi Typography -->
   <link rel="preload" href="/assets/fonts/Mangal.ttf" as="font" type="font/ttf" crossorigin>
@@ -166,7 +166,7 @@
                   <div style="border-top:1px solid rgba(245,158,11,0.25); padding-top:12px; margin-top:8px;">
                     <div class="wallet-perk-item">
                       <span>📲</span>
-                      <div id="perkShareRewardText"><strong>शेयर रिवॉर्ड:</strong> हर शेयर पर तुरंत +1 गोल्ड कॉइन (दैनिक कोटा 3 कॉइन्स)</div>
+                      <div id="perkShareRewardText"><strong>शेयर विज़िट रिवॉर्ड:</strong> हर नए दोस्त के लिंक खोलने पर +5 गोल्ड कॉइन्स (₹5) — सिर्फ 10 शेयर = ₹49 क्लास FREE!</div>
                     </div>
                     <div class="wallet-perk-item">
                       <span>👥</span>
@@ -235,11 +235,11 @@
                   <span>🔗</span> <span>आपका पर्सनल रेफरल लिंक व कोड</span>
                 </h3>
                 <p style="margin:4px 0 0 0; font-size:0.84rem; color:#94a3b8;">
-                  लिंक को दोस्तों के साथ साझा करें। आपके शेयर पर 1 कॉइन और साइन-अप पर 5 कॉइन्स मिलेंगे!
+                  लिंक दोस्तों व ग्रुप्स में साझा करें — हर नए विज़िट पर ₹5 (5 कॉइन्स) मिलेंगे! 10 शेयर में ₹49 क्लास FREE या आधे पैसे छूट!
                 </p>
               </div>
               <div style="background:rgba(245,158,11,0.15); border:1px solid rgba(245,158,11,0.4); padding:6px 14px; border-radius:12px; font-size:0.8rem; font-weight:700; color:#fbbf24;">
-                आज का शेयर रिवॉर्ड: <span id="shareQuotaText">0/3</span> 🪙
+                आज के असली विज़िट्स: <span id="shareQuotaText">0/25</span> 🪙
               </div>
             </div>
 
@@ -262,10 +262,10 @@
             <!-- Quick Share Buttons with Instant Live Gold Coin Callback -->
             <div style="display:flex; gap:10px; flex-wrap:wrap;">
               <button type="button" onclick="stenoApp.shareOnWhatsApp()" style="background:#25D366; border:none; color:#fff; display:inline-flex; align-items:center; gap:8px; padding:10px 18px; font-size:0.88rem; font-weight:700; border-radius:10px; cursor:pointer; box-shadow:0 4px 12px rgba(37,211,102,0.3);">
-                <span id="btnShareWhatsAppText">💬 WhatsApp पर शेयर करें (+1 🪙)</span>
+                <span id="btnShareWhatsAppText">💬 WhatsApp पर शेयर करें (+₹5 / विज़िट 🪙)</span>
               </button>
               <button type="button" onclick="stenoApp.shareOnTelegram()" style="background:#0088cc; border:none; color:#fff; display:inline-flex; align-items:center; gap:8px; padding:10px 18px; font-size:0.88rem; font-weight:700; border-radius:10px; cursor:pointer; box-shadow:0 4px 12px rgba(0,136,204,0.3);">
-                <span id="btnShareTelegramText">✈️ Telegram पर भेजें (+1 🪙)</span>
+                <span id="btnShareTelegramText">✈️ Telegram पर भेजें (+₹5 / विज़िट 🪙)</span>
               </button>
             </div>
           </div>
@@ -432,7 +432,7 @@
   <script defer src="/js/keyboard_map.min.js?v=8.2"></script>
   <script defer src="/js/typing_engine.min.js?v=24.3"></script>
   <script defer src="/js/ocr_service.min.js?v=1.2"></script>
-  <script defer src="/js/app.min.js?v=35.8"></script>
+  <script defer src="/js/app.min.js?v=35.9"></script>
 
   <!-- Wallet Page Bootstrap Script -->
   <script>

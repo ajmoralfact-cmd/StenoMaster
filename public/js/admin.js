@@ -4136,10 +4136,10 @@ class StenoAdmin {
       if (gEnabled) gEnabled.value = s.gold_coins_enabled !== undefined ? String(s.gold_coins_enabled) : '1';
 
       const cPerShare = document.getElementById('setCoinsPerShare');
-      if (cPerShare) cPerShare.value = s.coins_per_share || '1';
+      if (cPerShare) cPerShare.value = s.coins_per_share || '5';
 
       const maxShares = document.getElementById('setMaxDailyShares');
-      if (maxShares) maxShares.value = s.max_daily_shares || '3';
+      if (maxShares) maxShares.value = s.max_daily_shares || '25';
 
       const refCoins = document.getElementById('setCoinsPerSignupReferrer');
       if (refCoins) refCoins.value = s.coins_per_signup_referrer || '5';
@@ -4170,8 +4170,8 @@ class StenoAdmin {
     if (e) e.preventDefault();
     const payload = {
       gold_coins_enabled: document.getElementById('setGoldCoinsEnabled')?.value || '1',
-      coins_per_share: document.getElementById('setCoinsPerShare')?.value || '1',
-      max_daily_shares: document.getElementById('setMaxDailyShares')?.value || '3',
+      coins_per_share: document.getElementById('setCoinsPerShare')?.value || '5',
+      max_daily_shares: document.getElementById('setMaxDailyShares')?.value || '25',
       coins_per_signup_referrer: document.getElementById('setCoinsPerSignupReferrer')?.value || '5',
       coins_welcome_bonus: document.getElementById('setCoinsWelcomeBonus')?.value || '5',
       coin_value_inr: document.getElementById('setCoinValueInr')?.value || '1.0',

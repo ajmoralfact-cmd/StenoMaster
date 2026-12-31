@@ -241,6 +241,8 @@ def run_postgres_migrations(conn):
                 "ALTER TABLE sessions ADD COLUMN IF NOT EXISTS superseded_at TEXT",
                 "ALTER TABLE payment_requests ADD COLUMN IF NOT EXISTS category_ids_json TEXT",
                 "ALTER TABLE payment_requests ADD COLUMN IF NOT EXISTS plan_days INTEGER",
+                "ALTER TABLE payment_requests ADD COLUMN IF NOT EXISTS coins_used INTEGER DEFAULT 0",
+                "ALTER TABLE payment_requests ADD COLUMN IF NOT EXISTS coins_deducted INTEGER DEFAULT 0",
                 "CREATE UNIQUE INDEX IF NOT EXISTS idx_payment_requests_unique_utr ON payment_requests (UPPER(TRIM(transaction_id)))"
             ]
             for stmt in pg_stmts:
@@ -303,7 +305,44 @@ def run_postgres_migrations(conn):
                     created_at TEXT NOT NULL,
                     PRIMARY KEY (user_id, post_id)
                 );
+
+                CREATE TABLE IF NOT EXISTS share_logs (
+                    id SERIAL PRIMARY KEY,
+                    user_id INTEGER NOT NULL,
+                    platform TEXT DEFAULT 'whatsapp',
+                    created_at TEXT NOT NULL
+                );
+                CREATE INDEX IF NOT EXISTS idx_share_logs_user ON share_logs(user_id);
+
+                CREATE TABLE IF NOT EXISTS referral_visit_rewards (
+                    id SERIAL PRIMARY KEY,
+                    referrer_user_id INTEGER NOT NULL,
+                    referral_code TEXT NOT NULL,
+                    visitor_key TEXT NOT NULL,
+                    visitor_ip TEXT,
+                    visitor_uid TEXT,
+                    visit_date TEXT NOT NULL,
+                    coins_awarded INTEGER NOT NULL DEFAULT 5,
+                    landing_path TEXT,
+                    created_at TEXT NOT NULL,
+                    UNIQUE(referrer_user_id, visitor_key)
+                );
+                CREATE INDEX IF NOT EXISTS idx_rvr_referrer_date ON referral_visit_rewards(referrer_user_id, created_at);
             """)
+            try:
+                cur.execute("SELECT value FROM admin_settings WHERE key = 'share_v2_migrated'")
+                if not cur.fetchone():
+                    cur.execute(
+                        "INSERT INTO admin_settings (key, value, updated_at) VALUES ('coins_per_share', '5', NOW()) "
+                        "ON CONFLICT (key) DO UPDATE SET value = CASE WHEN admin_settings.value = '1' THEN '5' ELSE admin_settings.value END, updated_at = NOW()"
+                    )
+                    cur.execute(
+                        "INSERT INTO admin_settings (key, value, updated_at) VALUES ('max_daily_shares', '25', NOW()) "
+                        "ON CONFLICT (key) DO UPDATE SET value = CASE WHEN admin_settings.value = '3' THEN '25' ELSE admin_settings.value END, updated_at = NOW()"
+                    )
+                    cur.execute("INSERT INTO admin_settings (key, value, updated_at) VALUES ('share_v2_migrated', '1', NOW()) ON CONFLICT (key) DO NOTHING")
+            except Exception as e:
+                print(f"Share v2 migration notice: {e}")
             try:
                 raw_conn.commit()
             except Exception:
@@ -850,9 +889,43 @@ def init_db():
     except Exception:
         pass
     try:
+        c.execute("ALTER TABLE payment_requests ADD COLUMN coins_used INTEGER DEFAULT 0")
+    except Exception:
+        pass
+    try:
+        c.execute("ALTER TABLE payment_requests ADD COLUMN coins_deducted INTEGER DEFAULT 0")
+    except Exception:
+        pass
+    try:
         c.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_payment_requests_unique_utr ON payment_requests (UPPER(TRIM(transaction_id)))")
     except Exception:
         pass
+    c.execute("""
+    CREATE TABLE IF NOT EXISTS share_logs (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        user_id INTEGER NOT NULL,
+        platform TEXT DEFAULT 'whatsapp',
+        created_at TEXT NOT NULL,
+        FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+    )
+    """)
+    c.execute("CREATE INDEX IF NOT EXISTS idx_share_logs_user ON share_logs(user_id)")
+    c.execute("""
+    CREATE TABLE IF NOT EXISTS referral_visit_rewards (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        referrer_user_id INTEGER NOT NULL,
+        referral_code TEXT NOT NULL,
+        visitor_key TEXT NOT NULL,
+        visitor_ip TEXT,
+        visitor_uid TEXT,
+        visit_date TEXT NOT NULL,
+        coins_awarded INTEGER NOT NULL DEFAULT 5,
+        landing_path TEXT,
+        created_at TEXT NOT NULL,
+        UNIQUE(referrer_user_id, visitor_key)
+    )
+    """)
+    c.execute("CREATE INDEX IF NOT EXISTS idx_rvr_referrer_date ON referral_visit_rewards(referrer_user_id, created_at)")
 
     # 18. Cashfree PG Online Orders & Subscriptions
     c.execute("""
@@ -1045,6 +1118,19 @@ def seed_initial_data():
     # Migrate existing subscription pricing to ₹100
     c.execute("UPDATE admin_settings SET value = '100' WHERE key = 'subscription_plan_price' AND value = '299'")
     c.execute("UPDATE admin_settings SET value = 'StenoMaster Pro — 1 Month (₹100/माह)' WHERE key = 'subscription_plan_name' AND value = 'StenoMaster Pro — 1 Month'")
+    c.execute("SELECT value FROM admin_settings WHERE key = 'share_v2_migrated'")
+    if not c.fetchone():
+        c.execute(
+            "INSERT INTO admin_settings (key, value, updated_at) VALUES ('coins_per_share', '5', ?) "
+            "ON CONFLICT(key) DO UPDATE SET value = CASE WHEN admin_settings.value = '1' THEN '5' ELSE admin_settings.value END, updated_at = ?",
+            (now_iso, now_iso)
+        )
+        c.execute(
+            "INSERT INTO admin_settings (key, value, updated_at) VALUES ('max_daily_shares', '25', ?) "
+            "ON CONFLICT(key) DO UPDATE SET value = CASE WHEN admin_settings.value = '3' THEN '25' ELSE admin_settings.value END, updated_at = ?",
+            (now_iso, now_iso)
+        )
+        c.execute("INSERT INTO admin_settings (key, value, updated_at) VALUES ('share_v2_migrated', '1', ?) ON CONFLICT(key) DO NOTHING", (now_iso,))
 
     # Backfill student codes for existing users if any missing
     c.execute("SELECT id, created_at, student_code FROM users WHERE student_code IS NULL OR student_code = ''")
@@ -3290,8 +3376,8 @@ def get_admin_settings() -> Dict[str, str]:
     # Wallet & Referral Dynamic Settings Defaults
     defaults = {
         'gold_coins_enabled': '1',
-        'coins_per_share': '1',
-        'max_daily_shares': '3',
+        'coins_per_share': '5',
+        'max_daily_shares': '25',
         'coins_per_signup_referrer': '5',
         'coins_welcome_bonus': '5',
         'coin_value_inr': '1.0',
@@ -3710,6 +3796,36 @@ def _enrich_category_plan_name(c, clean_cats: List[int], plan_name: str, amount:
     return plan_name
 
 
+def _compute_hybrid_coin_discount(c, user_id: int, base_amount: float, use_coins: bool = False) -> Dict[str, Any]:
+    """Computes safe server-side hybrid coin discount (leaving >= ₹1 for cash UPI checkout)."""
+    base_amt = round(max(0.0, float(base_amount or 0.0)), 2)
+    if not use_coins or base_amt <= 1.0:
+        return {"coins_used": 0, "discount_inr": 0.0, "final_cash": base_amt}
+
+    settings = get_admin_settings()
+    if settings.get('gold_coins_enabled', '1') != '1':
+        return {"coins_used": 0, "discount_inr": 0.0, "final_cash": base_amt}
+
+    coin_val = float(settings.get('coin_value_inr', 1.0) or 1.0)
+    if coin_val <= 0:
+        coin_val = 1.0
+
+    c.execute("SELECT gold_coins FROM profiles WHERE user_id = ?", (user_id,))
+    p_row = c.fetchone()
+    avail_coins = int((p_row['gold_coins'] if isinstance(p_row, dict) else p_row[0]) or 0) if p_row else 0
+    if avail_coins <= 0:
+        return {"coins_used": 0, "discount_inr": 0.0, "final_cash": base_amt}
+
+    max_coins_for_hybrid = max(0, int(math.floor((base_amt - 1.0) / coin_val)))
+    coins_used = min(avail_coins, max_coins_for_hybrid)
+    if coins_used <= 0:
+        return {"coins_used": 0, "discount_inr": 0.0, "final_cash": base_amt}
+
+    discount_inr = round(coins_used * coin_val, 2)
+    final_cash = round(max(1.0, base_amt - discount_inr), 2)
+    return {"coins_used": coins_used, "discount_inr": discount_inr, "final_cash": final_cash}
+
+
 def create_or_update_upi_intent(
     user_id: int,
     plan_name: str,
@@ -3719,11 +3835,13 @@ def create_or_update_upi_intent(
     intent_ref: str = "",
     utr: str = "",
     screenshot_url: str = "",
-    admin_notes: str = ""
+    admin_notes: str = "",
+    use_coins: bool = False
 ) -> Dict[str, Any]:
     """
     Auto-creates or updates a pending payment verification entry when a student starts/confirms UPI checkout.
     If `utr` is provided, strictly enforces 1 UTR = 1 Entry globally and upgrades the active pending intent row.
+    Supports Hybrid Share Coins discount (`use_coins=True`) deducted upon approval.
     """
     clean_cats = _clean_cat_ids(category_ids)
     cat_ids_json = json.dumps(clean_cats) if clean_cats else None
@@ -3741,7 +3859,13 @@ def create_or_update_upi_intent(
     conn = get_db()
     c = conn.cursor()
     try:
-        final_plan_name = _enrich_category_plan_name(c, clean_cats, plan_name, amount, final_plan_days)
+        hybrid = _compute_hybrid_coin_discount(c, user_id, float(amount or 0), use_coins=use_coins)
+        final_cash = hybrid["final_cash"]
+        coins_used = hybrid["coins_used"]
+
+        final_plan_name = _enrich_category_plan_name(c, clean_cats, plan_name, final_cash, final_plan_days)
+        if coins_used > 0 and "शेयर छूट" not in final_plan_name:
+            final_plan_name = f"{final_plan_name} [🪙 -₹{int(round(hybrid['discount_inr']))} शेयर छूट]"
         now_iso = datetime.now().isoformat()
 
         # Find any existing pending intent row for this user
@@ -3764,19 +3888,19 @@ def create_or_update_upi_intent(
             if intent_row:
                 c.execute("""
                     UPDATE payment_requests
-                    SET plan_name = ?, amount = ?, transaction_id = ?, screenshot_url = ?, category_ids_json = ?, plan_days = ?
+                    SET plan_name = ?, amount = ?, transaction_id = ?, screenshot_url = ?, category_ids_json = ?, plan_days = ?, coins_used = ?, coins_deducted = 0
                     WHERE id = ?
-                """, (final_plan_name, float(amount or 0), norm_utr, (screenshot_url or "").strip(), cat_ids_json, final_plan_days, intent_row["id"]))
+                """, (final_plan_name, float(final_cash), norm_utr, (screenshot_url or "").strip(), cat_ids_json, final_plan_days, coins_used, intent_row["id"]))
                 conn.commit()
-                return {"success": True, "request_id": intent_row["id"], "intent_ref": norm_utr, "upgraded": True}
+                return {"success": True, "request_id": intent_row["id"], "intent_ref": norm_utr, "upgraded": True, "amount": final_cash, "coins_used": coins_used}
 
             c.execute("""
-                INSERT INTO payment_requests (user_id, plan_name, amount, transaction_id, screenshot_url, status, admin_notes, category_ids_json, plan_days, created_at)
-                VALUES (?, ?, ?, ?, ?, 'pending', ?, ?, ?, ?)
-            """, (user_id, final_plan_name, float(amount or 0), norm_utr, (screenshot_url or "").strip(), admin_notes or None, cat_ids_json, final_plan_days, now_iso))
+                INSERT INTO payment_requests (user_id, plan_name, amount, transaction_id, screenshot_url, status, admin_notes, category_ids_json, plan_days, coins_used, coins_deducted, created_at)
+                VALUES (?, ?, ?, ?, ?, 'pending', ?, ?, ?, ?, 0, ?)
+            """, (user_id, final_plan_name, float(final_cash), norm_utr, (screenshot_url or "").strip(), admin_notes or None, cat_ids_json, final_plan_days, coins_used, now_iso))
             req_id = c.lastrowid
             conn.commit()
-            return {"success": True, "request_id": req_id, "intent_ref": norm_utr}
+            return {"success": True, "request_id": req_id, "intent_ref": norm_utr, "amount": final_cash, "coins_used": coins_used}
 
         # No UTR yet: reuse existing matching pending UPI-ORD row to avoid spamming Admin
         if not intent_row:
@@ -3785,7 +3909,7 @@ def create_or_update_upi_intent(
                 WHERE user_id = ? AND status = 'pending' AND transaction_id LIKE 'UPI-ORD-%'
                   AND amount = ? AND COALESCE(category_ids_json, '') = ?
                 ORDER BY id DESC LIMIT 1
-            """, (user_id, float(amount or 0), cat_ids_json or ""))
+            """, (user_id, float(final_cash), cat_ids_json or ""))
             r_same = c.fetchone()
             if r_same:
                 intent_row = dict(r_same)
@@ -3793,20 +3917,20 @@ def create_or_update_upi_intent(
         if intent_row:
             c.execute("""
                 UPDATE payment_requests
-                SET plan_name = ?, amount = ?, category_ids_json = ?, plan_days = ?
+                SET plan_name = ?, amount = ?, category_ids_json = ?, plan_days = ?, coins_used = ?
                 WHERE id = ?
-            """, (final_plan_name, float(amount or 0), cat_ids_json, final_plan_days, intent_row["id"]))
+            """, (final_plan_name, float(final_cash), cat_ids_json, final_plan_days, coins_used, intent_row["id"]))
             conn.commit()
-            return {"success": True, "request_id": intent_row["id"], "intent_ref": intent_row["transaction_id"], "reused": True}
+            return {"success": True, "request_id": intent_row["id"], "intent_ref": intent_row["transaction_id"], "reused": True, "amount": final_cash, "coins_used": coins_used}
 
         new_ref = f"UPI-ORD-{user_id}-{int(time.time()) % 1000000}-{secrets.token_hex(2).upper()}"
         c.execute("""
-            INSERT INTO payment_requests (user_id, plan_name, amount, transaction_id, screenshot_url, status, admin_notes, category_ids_json, plan_days, created_at)
-            VALUES (?, ?, ?, ?, '', 'pending', ?, ?, ?, ?)
-        """, (user_id, final_plan_name, float(amount or 0), new_ref, admin_notes or None, cat_ids_json, final_plan_days, now_iso))
+            INSERT INTO payment_requests (user_id, plan_name, amount, transaction_id, screenshot_url, status, admin_notes, category_ids_json, plan_days, coins_used, coins_deducted, created_at)
+            VALUES (?, ?, ?, ?, '', 'pending', ?, ?, ?, ?, 0, ?)
+        """, (user_id, final_plan_name, float(final_cash), new_ref, admin_notes or None, cat_ids_json, final_plan_days, coins_used, now_iso))
         req_id = c.lastrowid
         conn.commit()
-        return {"success": True, "request_id": req_id, "intent_ref": new_ref}
+        return {"success": True, "request_id": req_id, "intent_ref": new_ref, "amount": final_cash, "coins_used": coins_used}
     except Exception as e:
         conn.rollback()
         if "unique" in str(e).lower() or "duplicate" in str(e).lower():
@@ -3825,7 +3949,8 @@ def create_payment_request(
     category_ids: Optional[List[int]] = None,
     plan_days: Optional[int] = None,
     admin_notes: str = "",
-    intent_ref: str = ""
+    intent_ref: str = "",
+    use_coins: bool = False
 ) -> Dict[str, Any]:
     """Submits a student payment proof for admin approval. Strictly enforces 1 UTR = 1 entry globally."""
     return create_or_update_upi_intent(
@@ -3837,7 +3962,8 @@ def create_payment_request(
         intent_ref=intent_ref,
         utr=transaction_id,
         screenshot_url=screenshot_url,
-        admin_notes=admin_notes
+        admin_notes=admin_notes,
+        use_coins=use_coins
     )
 
 
@@ -4267,6 +4393,28 @@ def admin_review_payment(request_id: int, action: str, admin_id: int, notes: str
         amount = float(req.get("amount") or 100)
         plan_str = str(req.get("plan_name") or "")
         uid = int(req["user_id"])
+
+        req_coins_used = int(req.get("coins_used") or 0)
+        req_coins_deducted = int(req.get("coins_deducted") or 0)
+        if req_coins_used > 0 and not req_coins_deducted:
+            try:
+                conn_d = get_db()
+                cd = conn_d.cursor()
+                cd.execute("SELECT gold_coins FROM profiles WHERE user_id = ?", (uid,))
+                pr = cd.fetchone()
+                cur_coins = int((pr["gold_coins"] if isinstance(pr, dict) else pr[0]) or 0) if pr else 0
+                actual_deduct = min(req_coins_used, max(0, cur_coins))
+                if actual_deduct > 0:
+                    cd.execute("UPDATE profiles SET gold_coins = COALESCE(gold_coins, 0) - ? WHERE user_id = ?", (actual_deduct, uid))
+                    cd.execute(
+                        "INSERT INTO gold_coin_transactions (user_id, amount, type, description, created_at) VALUES (?, ?, 'hybrid_checkout', ?, ?)",
+                        (uid, -actual_deduct, f"हाइब्रिड पेमेंट #{request_id} में {actual_deduct} शेयर कॉइन्स (₹{actual_deduct} छूट) का उपयोग", now_iso)
+                    )
+                cd.execute("UPDATE payment_requests SET coins_deducted = 1 WHERE id = ?", (request_id,))
+                conn_d.commit()
+                conn_d.close()
+            except Exception as e:
+                print(f"Error deducting hybrid coins in approval: {e}")
 
         # Check if request is a Category Unlock purchase
         cat_ids = []
@@ -6195,8 +6343,138 @@ def change_user_password(user_id: int, current_password: str, new_password: str)
 # -----------------------------------------------------------------------------
 # DUAL-WALLET SYSTEM: GOLD COINS (1 COIN = ₹1) & 10% CASH COMMISSION
 # -----------------------------------------------------------------------------
+def _row_count(row) -> int:
+    """Safely extract integer COUNT(*) from either PostgreSQL RealDictRow or SQLite sqlite3.Row."""
+    if not row:
+        return 0
+    if isinstance(row, dict):
+        val = row.get('count')
+        if val is None and row:
+            val = next(iter(row.values()))
+        return int(val or 0)
+    return int(row[0] or 0)
+
+
+def record_referral_visit(
+    ref_code: str,
+    visitor_ip: str = "",
+    visitor_uid: str = "",
+    logged_in_user_id: Optional[int] = None,
+    landing_path: str = "/"
+) -> Dict[str, Any]:
+    """Awards +coins_per_share (default +5 Gold Coins = ₹5) to referrer when a genuine unique visitor opens their link."""
+    clean_code = (ref_code or "").strip().upper()
+    if not clean_code or len(clean_code) < 3:
+        return {"success": False, "awarded": False, "reason": "invalid_code"}
+
+    settings = get_admin_settings()
+    if settings.get('gold_coins_enabled', '1') != '1':
+        return {"success": False, "awarded": False, "reason": "disabled"}
+
+    coins_to_award = int(settings.get('coins_per_share', 5) or 5)
+    max_daily = int(settings.get('max_daily_shares', 25) or 25)
+    if coins_to_award <= 0:
+        return {"success": True, "awarded": False, "reason": "zero_reward"}
+
+    clean_ip = (visitor_ip or "").strip()[:64]
+    clean_uid = re.sub(r'[^a-zA-Z0-9_-]', '', (visitor_uid or "").strip())[:64]
+    if not clean_ip and not clean_uid:
+        return {"success": False, "awarded": False, "reason": "missing_identity"}
+
+    conn = get_db()
+    c = conn.cursor()
+    try:
+        c.execute("""
+            SELECT id FROM users
+            WHERE UPPER(TRIM(referral_code)) = ? AND is_active = 1 AND COALESCE(is_deleted, 0) = 0
+            LIMIT 1
+        """, (clean_code,))
+        r_row = c.fetchone()
+        if not r_row:
+            return {"success": False, "awarded": False, "reason": "not_found"}
+
+        referrer_id = int(r_row['id'] if isinstance(r_row, dict) else r_row[0])
+        if logged_in_user_id and int(logged_in_user_id) == referrer_id:
+            return {"success": True, "awarded": False, "reason": "self_user"}
+
+        is_local_ip = clean_ip in ("", "127.0.0.1", "::1", "localhost", "unknown")
+        if not is_local_ip:
+            c.execute("SELECT 1 FROM sessions WHERE user_id = ? AND ip_address = ? LIMIT 1", (referrer_id, clean_ip))
+            if c.fetchone():
+                return {"success": True, "awarded": False, "reason": "self_ip"}
+
+        if not is_local_ip and clean_uid:
+            c.execute("""
+                SELECT 1 FROM referral_visit_rewards
+                WHERE referrer_user_id = ? AND (visitor_ip = ? OR visitor_uid = ?)
+                LIMIT 1
+            """, (referrer_id, clean_ip, clean_uid))
+        elif not is_local_ip:
+            c.execute("SELECT 1 FROM referral_visit_rewards WHERE referrer_user_id = ? AND visitor_ip = ? LIMIT 1", (referrer_id, clean_ip))
+        else:
+            c.execute("SELECT 1 FROM referral_visit_rewards WHERE referrer_user_id = ? AND visitor_uid = ? LIMIT 1", (referrer_id, clean_uid))
+        if c.fetchone():
+            return {"success": True, "awarded": False, "reason": "already_counted"}
+
+        now_dt = datetime.now()
+        now_iso = now_dt.isoformat()
+        today_str = now_dt.strftime("%Y-%m-%d")
+        today_start = now_dt.replace(hour=0, minute=0, second=0, microsecond=0).isoformat()
+
+        c.execute("""
+            SELECT COUNT(*) FROM referral_visit_rewards
+            WHERE referrer_user_id = ? AND created_at >= ?
+        """, (referrer_id, today_start))
+        cnt_row = c.fetchone()
+        today_cnt = _row_count(cnt_row)
+        if today_cnt >= max_daily:
+            return {"success": True, "awarded": False, "reason": "daily_cap"}
+
+        raw_key = f"{clean_ip if not is_local_ip else ''}|{clean_uid}"
+        visitor_key = hashlib.sha256(raw_key.encode("utf-8")).hexdigest()[:48]
+
+        c.execute("""
+            INSERT INTO referral_visit_rewards
+            (referrer_user_id, referral_code, visitor_key, visitor_ip, visitor_uid, visit_date, coins_awarded, landing_path, created_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+        """, (referrer_id, clean_code, visitor_key, clean_ip, clean_uid, today_str, coins_to_award, (landing_path or "/")[:120], now_iso))
+
+        c.execute("""
+            UPDATE profiles
+            SET gold_coins = COALESCE(gold_coins, 0) + ?,
+                total_gold_coins_earned = COALESCE(total_gold_coins_earned, 0) + ?
+            WHERE user_id = ?
+        """, (coins_to_award, coins_to_award, referrer_id))
+
+        c.execute("""
+            INSERT INTO gold_coin_transactions (user_id, amount, type, description, created_at)
+            VALUES (?, ?, 'share_visit_reward', ?, ?)
+        """, (referrer_id, coins_to_award, f"🔗 शेयर लिंक विज़िट रिवॉर्ड (+₹{coins_to_award}): 1 नए व्यक्ति ने आपका लिंक खोला", now_iso))
+
+        notif_t = f"🪙 +₹{coins_to_award} शेयर रिवॉर्ड मिला!"
+        notif_m = f"किसी नए छात्र ने आपका शेयर लिंक खोला — आपके खाते में +{coins_to_award} गोल्ड कॉइन्स (₹{coins_to_award}) जुड़ गए!"
+        c.execute("""
+            INSERT INTO notifications (user_id, title, message, type, is_read, created_at)
+            VALUES (?, ?, ?, 'reward', 0, ?)
+        """, (referrer_id, notif_t, notif_m, now_iso))
+
+        conn.commit()
+        return {"success": True, "awarded": True, "coins_awarded": coins_to_award, "referrer_id": referrer_id}
+    except Exception as e:
+        conn.rollback()
+        if "unique" in str(e).lower() or "duplicate" in str(e).lower():
+            return {"success": True, "awarded": False, "reason": "already_counted"}
+        print(f"Error recording referral visit: {e}")
+        return {"success": False, "awarded": False, "reason": "error"}
+    finally:
+        conn.close()
+
+
 def award_share_gold_coin(user_id: int, platform: str = "whatsapp") -> Dict[str, Any]:
-    """Awards Gold Coins dynamically based on admin settings when user shares app/link."""
+    """
+    Gives a 1-time starter share boost (+coins_per_share, e.g., +₹5) on the student's very first share click,
+    and thereafter guides them that every new unique visitor opening their link earns +₹5!
+    """
     settings = get_admin_settings()
     if settings.get('gold_coins_enabled', '1') != '1':
         return {
@@ -6208,38 +6486,38 @@ def award_share_gold_coin(user_id: int, platform: str = "whatsapp") -> Dict[str,
             "message": "गोल्ड कॉइन्स शेयर रिवॉर्ड सुविधा वर्तमान में बंद है। ⚠️"
         }
 
-    coins_to_award = int(settings.get('coins_per_share', 1))
-    max_shares = int(settings.get('max_daily_shares', 3))
+    coins_to_award = int(settings.get('coins_per_share', 5) or 5)
+    max_shares = int(settings.get('max_daily_shares', 25) or 25)
 
     conn = get_db()
     c = conn.cursor()
     now_iso = datetime.now().isoformat()
     today_start = datetime.now().replace(hour=0, minute=0, second=0, microsecond=0).isoformat()
 
-    # Check shares today
-    c.execute("""
-        SELECT COUNT(*) FROM share_logs
-        WHERE user_id = ? AND created_at >= ?
-    """, (user_id, today_start))
-    row = c.fetchone()
-    shares_today = (row[0] if isinstance(row, (tuple, list)) else row.get('count', 0)) if row else 0
+    c.execute("SELECT COUNT(*) FROM share_logs WHERE user_id = ?", (user_id,))
+    tot_row = c.fetchone()
+    total_clicks = _row_count(tot_row)
+
+    c.execute("SELECT COUNT(*) FROM referral_visit_rewards WHERE referrer_user_id = ? AND created_at >= ?", (user_id, today_start))
+    v_row = c.fetchone()
+    visits_today = _row_count(v_row)
 
     c.execute("SELECT gold_coins FROM profiles WHERE user_id = ?", (user_id,))
     p_row = c.fetchone()
-    curr_coins = (p_row['gold_coins'] if isinstance(p_row, dict) else p_row[0]) if p_row else 0
+    curr_coins = int((p_row['gold_coins'] if isinstance(p_row, dict) else p_row[0]) or 0) if p_row else 0
 
-    if shares_today >= max_shares:
+    if total_clicks >= 1:
         conn.close()
         return {
             "success": True,
             "earned": 0,
-            "shares_today": shares_today,
+            "first_share_bonus_used": True,
+            "shares_today": visits_today,
             "max_daily_shares": max_shares,
             "gold_coins": curr_coins,
-            "message": f"आज के शेयर रिवॉर्ड ({max_shares}/{max_shares}) पूरे हो चुके हैं। कल पुनः शेयर करने पर कॉइन्स मिलेंगे! 🪙"
+            "message": f"लिंक शेयर किया गया! जब भी कोई नया छात्र इस लिंक को खोलेगा, हर बार +₹{coins_to_award} ({coins_to_award} 🪙) जुड़ेंगे! 🔗"
         }
 
-    # Award dynamic Gold Coins
     c.execute("""
         UPDATE profiles
         SET gold_coins = COALESCE(gold_coins, 0) + ?,
@@ -6250,18 +6528,19 @@ def award_share_gold_coin(user_id: int, platform: str = "whatsapp") -> Dict[str,
     c.execute("""
         INSERT INTO gold_coin_transactions (user_id, amount, type, description, created_at)
         VALUES (?, ?, 'share_reward', ?, ?)
-    """, (user_id, coins_to_award, f"ऐप/वेबसाइट शेयर करने पर मिले +{coins_to_award} गोल्ड कॉइन्स ({platform})", now_iso))
+    """, (user_id, coins_to_award, f"पहली बार लिंक शेयर वेलकम बोनस +₹{coins_to_award} ({platform})", now_iso))
 
     c.execute("""
         INSERT INTO share_logs (user_id, platform, created_at)
         VALUES (?, ?, ?)
     """, (user_id, platform, now_iso))
 
+    first_t = f"🪙 +₹{coins_to_award} पहला शेयर बोनस!"
+    first_m = f"पहली बार शेयर करने पर +₹{coins_to_award} मिले! अब हर नए लिंक विज़िट पर +₹{coins_to_award} मिलेंगे।"
     c.execute("""
         INSERT INTO notifications (user_id, title, message, type, is_read, created_at)
-        VALUES (?, '🪙 +' || ? || ' गोल्ड कॉइन्स प्राप्त!',
-                'ऐप शेयर करने पर आपको ' || ? || ' गोल्ड कॉइन्स प्राप्त हुए।', 'reward', 0, ?)
-    """, (user_id, str(coins_to_award), str(coins_to_award), now_iso))
+        VALUES (?, ?, ?, 'reward', 0, ?)
+    """, (user_id, first_t, first_m, now_iso))
 
     conn.commit()
     conn.close()
@@ -6269,10 +6548,11 @@ def award_share_gold_coin(user_id: int, platform: str = "whatsapp") -> Dict[str,
     return {
         "success": True,
         "earned": coins_to_award,
-        "shares_today": shares_today + 1,
+        "first_share_bonus": True,
+        "shares_today": visits_today,
         "max_daily_shares": max_shares,
         "gold_coins": curr_coins + coins_to_award,
-        "message": f"बधाई! शेयर करने पर आपको +{coins_to_award} गोल्ड कॉइन्स मिले! आज का कोटा: {shares_today + 1}/{max_shares} 🪙"
+        "message": f"🎉 पहला शेयर बोनस +₹{coins_to_award} ({coins_to_award} 🪙) मिला! अब हर नए दोस्त के लिंक खोलने पर +₹{coins_to_award} जुड़ेंगे!"
     }
 
 
@@ -6337,56 +6617,127 @@ def award_purchase_commission(paying_user_id: int, amount: float, order_id: str)
         conn.close()
 
 
-def purchase_course_with_gold_coins(user_id: int, plan_id: str = None) -> Dict[str, Any]:
-    """Allows student to buy/unlock a Pro plan using Gold Coins based on live settings."""
+def purchase_course_with_gold_coins(
+    user_id: int,
+    plan_id: str = None,
+    category_ids: Optional[List[int]] = None,
+    duration_months: Any = None,
+    plan_days: Any = None,
+    discount_percent: float = 0.0
+) -> Dict[str, Any]:
+    """Allows student to unlock a Pro plan OR selected categories 100% free using Share/Gold Coins."""
     settings = get_admin_settings()
     if settings.get('gold_coins_enabled', '1') != '1':
         return {"success": False, "error": "गोल्ड कॉइन्स से कोर्स अनलॉक सुविधा वर्तमान में बंद है। ⚠️"}
 
-    coin_val = float(settings.get('coin_value_inr', 1.0))
-    if coin_val <= 0: coin_val = 1.0
+    coin_val = float(settings.get('coin_value_inr', 1.0) or 1.0)
+    if coin_val <= 0:
+        coin_val = 1.0
+
+    clean_cats = _clean_cat_ids(category_ids)
+    is_category_unlock = bool(clean_cats)
+
+    if is_category_unlock:
+        calc = calculate_categories_checkout_amount(
+            clean_cats,
+            duration_months=duration_months,
+            plan_days=plan_days,
+            discount_percent=discount_percent
+        )
+        eff_ids = calc.get("effective_ids") or []
+        if not eff_ids:
+            return {"success": False, "error": "कोई मान्य श्रेणी नहीं मिली।"}
+        target_inr = float(calc["final_amount"])
+        required_coins = int(math.ceil(target_inr / coin_val))
+        unlock_days = int(calc["days"])
+        dur_label = calc["label_hi"]
+    else:
+        p1m = int(float(settings.get('subscription_price_1m', '100') or 100))
+        p3m = int(float(settings.get('subscription_price_3m', '250') or 250))
+        p6m = int(float(settings.get('subscription_price_6m', '450') or 450))
+        p1y = int(float(settings.get('subscription_price_1y', '800') or 800))
+        plan_prices = {
+            '1m': {'price': p1m, 'days': 30, 'name': 'StenoMaster Pro — 1 माह (30 दिन)'},
+            '3m': {'price': p3m, 'days': 90, 'name': 'StenoMaster Pro — 3 माह (90 दिन)'},
+            '6m': {'price': p6m, 'days': 180, 'name': 'StenoMaster Pro — 6 माह (180 दिन)'},
+            '1y': {'price': p1y, 'days': 365, 'name': 'StenoMaster Pro — 1 वर्ष (365 दिन)'}
+        }
+        selected = plan_prices.get(plan_id, plan_prices['1m'])
+        target_inr = float(selected['price'])
+        if discount_percent and discount_percent > 0:
+            target_inr = max(1.0, float(round(target_inr * (1.0 - float(discount_percent) / 100.0))))
+        required_coins = int(math.ceil(target_inr / coin_val))
+        plan_name = selected['name']
+        unlock_days = int(selected['days'])
 
     conn = get_db()
     c = conn.cursor()
     now_iso = datetime.now().isoformat()
 
-    # Determine plan price and days
-    plan_prices = {
-        '1m': {'price': 100, 'days': 30, 'name': 'StenoMaster Pro — 1 माह (30 दिन)'},
-        '3m': {'price': 250, 'days': 90, 'name': 'StenoMaster Pro — 3 माह (90 दिन)'},
-        '6m': {'price': 450, 'days': 180, 'name': 'StenoMaster Pro — 6 माह (180 दिन)'},
-        '1y': {'price': 800, 'days': 365, 'name': 'StenoMaster Pro — 1 वर्ष (365 दिन)'}
-    }
-
-    selected = plan_prices.get(plan_id, plan_prices['1m'])
-    required_coins = selected['price']
-    plan_name = selected['name']
-    plan_days = selected['days']
+    if is_category_unlock:
+        plan_name = _enrich_category_plan_name(c, eff_ids, f"Categories ({dur_label})", target_inr, unlock_days)
 
     c.execute("SELECT gold_coins FROM profiles WHERE user_id = ?", (user_id,))
     p_row = c.fetchone()
-    user_coins = (p_row['gold_coins'] if isinstance(p_row, dict) else p_row[0]) if p_row else 0
+    user_coins = int((p_row['gold_coins'] if isinstance(p_row, dict) else p_row[0]) or 0) if p_row else 0
 
     if user_coins < required_coins:
         conn.close()
         return {
             "success": False,
             "fully_paid": False,
-            "error": f"अपर्याप्त गोल्ड कॉइन्स। इस प्लान हेतु {required_coins} कॉइन्स आवश्यक हैं, जबकि आपके पास {user_coins} कॉइन्स हैं।",
+            "error": f"अपर्याप्त शेयर/गोल्ड कॉइन्स! इस अनलॉक हेतु {required_coins} कॉइन्स (₹{int(round(target_inr))}) चाहिए, आपके पास {user_coins} कॉइन्स हैं।",
             "available_coins": user_coins,
             "required_coins": required_coins,
             "shortfall": required_coins - user_coins
         }
 
-    # Deduct coins
-    c.execute("UPDATE profiles SET gold_coins = gold_coins - ? WHERE user_id = ?", (required_coins, user_id))
+    c.execute(
+        "UPDATE profiles SET gold_coins = COALESCE(gold_coins, 0) - ? WHERE user_id = ? AND COALESCE(gold_coins, 0) >= ?",
+        (required_coins, user_id, required_coins)
+    )
+    if getattr(c, 'rowcount', 1) == 0:
+        conn.close()
+        return {"success": False, "fully_paid": False, "error": "कॉइन बैलेंस अपर्याप्त है, कृपया पेज रिफ्रेश करें।"}
 
     c.execute("""
         INSERT INTO gold_coin_transactions (user_id, amount, type, description, created_at)
         VALUES (?, ?, 'course_purchase_full', ?, ?)
-    """, (user_id, -required_coins, f"{plan_name} कोर्स खरीद में {required_coins} गोल्ड कॉइन्स का उपयोग", now_iso))
+    """, (user_id, -required_coins, f"🎉 {plan_name} 100% फ्री अनलॉक ({required_coins} शेयर/गोल्ड कॉइन्स)", now_iso))
 
-    # Grant or extend subscription safely
+    if is_category_unlock:
+        conn.commit()
+        conn.close()
+        unlock_categories_for_user(
+            user_id=user_id,
+            category_ids=eff_ids,
+            order_id=f"COINS_{user_id}_{int(time.time())}",
+            duration_days=unlock_days
+        )
+        invalidate_categories_cache()
+        invalidate_user_attempts_cache(user_id)
+        try:
+            conn_n = get_db()
+            cn = conn_n.cursor()
+            cn.execute("""
+                INSERT INTO notifications (user_id, title, message, type, is_read, created_at)
+                VALUES (?, '🎉 श्रेणी ₹0 में अनलॉक!', ?, 'subscription', 0, ?)
+            """, (user_id, f"बधाई! आपके {required_coins} शेयर/गोल्ड कॉइन्स से '{plan_name}' 100% मुफ़्त सक्रिय हो गया!", now_iso))
+            conn_n.commit()
+            conn_n.close()
+        except Exception:
+            pass
+        return {
+            "success": True,
+            "fully_paid": True,
+            "coins_used": required_coins,
+            "remaining_coins": user_coins - required_coins,
+            "plan_name": plan_name,
+            "category_ids": eff_ids,
+            "plan_days": unlock_days,
+            "message": f"🎉 बधाई! {required_coins} शेयर कॉइन्स से '{plan_name}' बिना किसी पेमेंट के तुरंत अनलॉक हो गया!"
+        }
+
     now_dt = datetime.now()
     c.execute("SELECT subscription_status, subscription_plan, subscription_end FROM users WHERE id = ?", (user_id,))
     u_sub = c.fetchone()
@@ -6405,8 +6756,8 @@ def purchase_course_with_gold_coins(user_id: int, plan_id: str = None) -> Dict[s
             except Exception:
                 pass
 
-    exp_dt = base_dt + timedelta(days=plan_days)
-    final_plan_title = f"{existing_plan} (+{plan_days} दिन)" if existing_plan else plan_name
+    exp_dt = base_dt + timedelta(days=unlock_days)
+    final_plan_title = f"{existing_plan} (+{unlock_days} दिन)" if existing_plan else plan_name
 
     c.execute("""
         UPDATE users
@@ -6426,6 +6777,8 @@ def purchase_course_with_gold_coins(user_id: int, plan_id: str = None) -> Dict[s
 
     conn.commit()
     conn.close()
+    invalidate_categories_cache()
+    invalidate_user_attempts_cache(user_id)
 
     return {
         "success": True,
@@ -6434,7 +6787,7 @@ def purchase_course_with_gold_coins(user_id: int, plan_id: str = None) -> Dict[s
         "remaining_coins": user_coins - required_coins,
         "plan_name": plan_name,
         "subscription_end": exp_dt.isoformat(),
-        "message": f"🎉 बधाई! आपके {required_coins} गोल्ड कॉइन्स से '{plan_name}' 100% मुफ़्त अनलॉक हो गया!"
+        "message": f"🎉 बधाई! आपके {required_coins} शेयर कॉइन्स से '{plan_name}' 100% मुफ़्त अनलॉक हो गया!"
     }
 
 
@@ -6552,6 +6905,15 @@ def get_user_wallet_data(user_id: int) -> Dict[str, Any]:
     """, (user_id,))
     withdrawals = [dict(r) if isinstance(r, dict) else {'id':r[0], 'amount':r[1], 'upi_id':r[2], 'status':r[3], 'admin_notes':r[4], 'created_at':r[5], 'reviewed_at':r[6]} for r in c.fetchall()]
 
+    today_start = datetime.now().replace(hour=0, minute=0, second=0, microsecond=0).isoformat()
+    c.execute("SELECT COUNT(*) FROM referral_visit_rewards WHERE referrer_user_id = ?", (user_id,))
+    v_all = c.fetchone()
+    share_visits_count = _row_count(v_all)
+
+    c.execute("SELECT COUNT(*) FROM referral_visit_rewards WHERE referrer_user_id = ? AND created_at >= ?", (user_id, today_start))
+    v_tod = c.fetchone()
+    share_visits_today = _row_count(v_tod)
+
     conn.close()
     settings = get_admin_settings()
 
@@ -6560,13 +6922,15 @@ def get_user_wallet_data(user_id: int) -> Dict[str, Any]:
         "commission_balance": round(comm_balance, 2),
         "total_gold_coins_earned": total_gold,
         "total_commission_earned": round(total_comm, 2),
+        "share_visits_count": share_visits_count,
+        "share_visits_today": share_visits_today,
         "gold_history": gold_txs,
         "commission_history": comm_txs,
         "withdrawals": withdrawals,
         "settings": {
             "gold_coins_enabled": settings.get("gold_coins_enabled", "1") == "1",
-            "coins_per_share": int(settings.get("coins_per_share", 1)),
-            "max_daily_shares": int(settings.get("max_daily_shares", 3)),
+            "coins_per_share": int(settings.get("coins_per_share", 5)),
+            "max_daily_shares": int(settings.get("max_daily_shares", 25)),
             "coins_per_signup_referrer": int(settings.get("coins_per_signup_referrer", 5)),
             "coins_welcome_bonus": int(settings.get("coins_welcome_bonus", 5)),
             "coin_value_inr": float(settings.get("coin_value_inr", 1.0)),
