@@ -18,6 +18,8 @@ class StenoAdmin {
     this.subscribersList = [];
     this.currentSubFilter = 'all';
     this.currentSubView = 'active';
+    this.currentSubPage = 1;
+    this.subPageSize = 15;
     this.settings = {};
     this.subscribersPollInterval = null;
     this.prevStudentCount = null;
@@ -54,7 +56,26 @@ class StenoAdmin {
     }
   }
 
+  toggleSidebarCollapse() {
+    const layout = document.querySelector('.admin-workspace-layout');
+    if (!layout) return;
+    const isCollapsed = layout.classList.toggle('admin-sidebar-collapsed');
+    try {
+      localStorage.setItem('stenomaster_admin_sidebar_collapsed', isCollapsed ? '1' : '0');
+    } catch (e) {}
+  }
+
+  applySavedSidebarCollapse() {
+    try {
+      const layout = document.querySelector('.admin-workspace-layout');
+      if (layout && localStorage.getItem('stenomaster_admin_sidebar_collapsed') === '1') {
+        layout.classList.add('admin-sidebar-collapsed');
+      }
+    } catch (e) {}
+  }
+
   switchTab(tabId, updateHash = true) {
+    this.applySavedSidebarCollapse();
     this.activeTab = tabId;
     localStorage.setItem('stenomaster_last_admin_tab', tabId);
 
@@ -1561,11 +1582,23 @@ class StenoAdmin {
     }
   }
 
+  formatDateShort(isoStr) {
+    if (!isoStr) return null;
+    try {
+      const dt = new Date(isoStr);
+      if (isNaN(dt.getTime())) return String(isoStr);
+      return dt.toLocaleDateString('hi-IN', { day: '2-digit', month: 'short', year: '2-digit' });
+    } catch (e) {
+      return String(isoStr);
+    }
+  }
+
   // -------------------------------------------------------------------------
   // Subscribers Management & Manual Pro Grant / Revocation
   // -------------------------------------------------------------------------
   switchSubscribersView(view) {
     this.currentSubView = view;
+    this.currentSubPage = 1;
     this.clearSubscribersSelection();
 
     const tabActive = document.getElementById('subViewTabActive');
@@ -1612,7 +1645,7 @@ class StenoAdmin {
     const tbody = document.getElementById('adminSubscribersTableBody');
     if (!tbody) return;
     if (!silent) {
-      tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; padding:24px; color:var(--text-muted);"><div class="spinner-small" style="display:inline-block; margin-right:8px;"></div>सब्सक्राइबर सूची लोड हो रही है...</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:24px; color:var(--text-muted);"><div class="spinner-small" style="display:inline-block; margin-right:8px;"></div>सब्सक्राइबर सूची लोड हो रही है...</td></tr>';
     }
     try {
       const viewMode = this.currentSubView || 'active';
@@ -1649,7 +1682,7 @@ class StenoAdmin {
       this.renderSubscribersTable();
     } catch (err) {
       if (!silent) {
-        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:24px; color:var(--accent-red);">त्रुटि: ${this.escapeHtml(err.message)}</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:24px; color:var(--accent-red);">त्रुटि: ${this.escapeHtml(err.message)}</td></tr>`;
       }
     }
   }
@@ -1740,6 +1773,7 @@ class StenoAdmin {
 
   filterSubscribers(filter, btnEl) {
     this.currentSubFilter = filter;
+    this.currentSubPage = 1;
     if (btnEl) {
       document.querySelectorAll('#subscribersFilterPills .sub-filter-pill').forEach(b => b.classList.remove('active'));
       btnEl.classList.add('active');
@@ -1748,7 +1782,32 @@ class StenoAdmin {
   }
 
   searchSubscribers(query) {
+    this.currentSubPage = 1;
     this.renderSubscribersTable(query);
+  }
+
+  changeSubscribersPageSize(val) {
+    this.subPageSize = (val === 'all') ? 999999 : (parseInt(val, 10) || 15);
+    this.currentSubPage = 1;
+    this.renderSubscribersTable();
+  }
+
+  goToSubscribersPage(delta) {
+    this.currentSubPage = Math.max(1, (this.currentSubPage || 1) + delta);
+    this.renderSubscribersTable();
+  }
+
+  updateSubscribersPaginationUI(totalItems, page, totalPages, startIdx, endIdx) {
+    const rangeEl = document.getElementById('subPageRangeInfo');
+    const infoEl = document.getElementById('subPageInfo');
+    const prevBtn = document.getElementById('subPagePrevBtn');
+    const nextBtn = document.getElementById('subPageNextBtn');
+    if (rangeEl) {
+      rangeEl.textContent = totalItems > 0 ? `${startIdx + 1}–${endIdx} / कुल ${totalItems} छात्र` : '0 छात्र';
+    }
+    if (infoEl) infoEl.textContent = `पृष्ठ ${page} / ${totalPages}`;
+    if (prevBtn) prevBtn.disabled = page <= 1;
+    if (nextBtn) nextBtn.disabled = page >= totalPages;
   }
 
   renderSubscribersTable(searchQuery = '') {
@@ -1787,49 +1846,66 @@ class StenoAdmin {
     });
 
     if (filtered.length === 0) {
-      const emptyText = this.currentSubView === 'deleted' ? '🗑️ डिलीट किए गए छात्रों की सूची खाली है (कोई डिलीटेड छात्र नहीं मिला)।' : 'कोई सक्रिय छात्र/सब्सक्राइबर नहीं मिला।';
-      tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding:32px; color:var(--text-muted); font-size:0.9rem;">${emptyText}</td></tr>`;
+      this.updateSubscribersPaginationUI(0, 1, 1, 0, 0);
+      const emptyText = this.currentSubView === 'deleted' ? '🗑️ डिलीट किए गए छात्रों की सूची खाली है।' : 'कोई सक्रिय छात्र नहीं मिला।';
+      tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:24px; color:var(--text-muted); font-size:0.85rem;">${emptyText}</td></tr>`;
       return;
     }
+
+    const totalItems = filtered.length;
+    const pageSize = this.subPageSize || 15;
+    const totalPages = Math.max(1, Math.ceil(totalItems / pageSize));
+    if ((this.currentSubPage || 1) > totalPages) this.currentSubPage = totalPages;
+    const curPage = Math.max(1, this.currentSubPage || 1);
+    const startIdx = (curPage - 1) * pageSize;
+    const endIdx = Math.min(totalItems, startIdx + pageSize);
+    const pageRows = filtered.slice(startIdx, endIdx);
+    this.updateSubscribersPaginationUI(totalItems, curPage, totalPages, startIdx, endIdx);
 
     if (!this.selectedSubscriberIds) this.selectedSubscriberIds = new Set();
 
     const isDeletedView = this.currentSubView === 'deleted';
 
-    tbody.innerHTML = filtered.map(u => {
+    tbody.innerHTML = pageRows.map(u => {
       const isFreeAccess = !!u.is_free_access;
-      const isDeletedUser = isDeletedView || !!u.is_deleted;
       const isPro = u.effective_status === 'active' || isFreeAccess;
       const isExpired = u.effective_status === 'expired';
       const hasCatAccess = !isPro && Array.isArray(u.unlocked_categories) && u.unlocked_categories.length > 0;
       const isChecked = this.selectedSubscriberIds.has(u.id);
 
-      let statusBadge = `<span class="sub-status-badge free">🆓 Free Tier</span>`;
+      let statusBadge = `<span class="sub-status-badge free">🆓 Free</span>`;
       let daysBadge = `लाइफटाइम`;
 
       const days = u.subscription_days_left || 0;
       if (isFreeAccess) {
-        statusBadge = `<span class="sub-status-badge active-pro" style="background:#ecfdf5; color:#059669; border-color:#a7f3d0;">🎁 30D फ्री प्रो</span>`;
-        daysBadge = `${days > 0 ? `${days} दिन शेष` : 'समाप्त'}`;
+        statusBadge = `<span class="sub-status-badge active-pro" style="background:#ecfdf5; color:#059669; border-color:#a7f3d0;">🎁 30D फ्री</span>`;
+        daysBadge = `${days > 0 ? `${days}d` : 'समाप्त'}`;
       } else if (isPro) {
-        statusBadge = `<span class="sub-status-badge active-pro">👑 Active Pro</span>`;
-        daysBadge = `${days >= 9999 ? 'असीमित' : (days > 0 ? `${days} दिन शेष` : 'समाप्त')}`;
+        statusBadge = `<span class="sub-status-badge active-pro">👑 Pro</span>`;
+        daysBadge = `${days >= 9999 ? 'असीमित' : (days > 0 ? `${days}d` : 'समाप्त')}`;
       } else if (hasCatAccess) {
         const catNames = u.unlocked_categories.map(c => c.category_name).join(', ');
-        statusBadge = `<span class="sub-status-badge active-pro" style="background:#e0e7ff; color:#3730a3; border-color:#c7d2fe;" title="${this.escapeHtml(catNames)}">🎯 ${u.unlocked_categories.length} कैटेगरीज</span>`;
+        statusBadge = `<span class="sub-status-badge active-pro" style="background:#e0e7ff; color:#3730a3; border-color:#c7d2fe;" title="${this.escapeHtml(catNames)}">🎯 ${u.unlocked_categories.length} श्रेणी</span>`;
         daysBadge = `सक्रिय`;
       } else if (isExpired) {
         statusBadge = `<span class="sub-status-badge expired">⏳ Expired</span>`;
         daysBadge = `<span style="color:#dc2626; font-weight:700;">समाप्त</span>`;
       }
 
-      let planName = u.subscription_plan || (isFreeAccess ? 'StenoMaster Pro (30D फ्री)' : (isPro ? 'StenoMaster Pro' : 'निःशुल्क (Free Tier)'));
+      let planName = u.subscription_plan || (isFreeAccess ? 'Pro (30D फ्री)' : (isPro ? 'StenoMaster Pro' : 'Free Tier'));
       if (hasCatAccess) {
         const catNames = u.unlocked_categories.map(c => c.category_name).join(', ');
-        planName = `🎯 ${u.unlocked_categories.length} श्रेणियां (${catNames})`;
+        planName = `🎯 ${catNames}`;
       }
 
-      const initialChar = (u.display_name || u.username || 'S').trim().charAt(0).toUpperCase();
+      const fullName = this.escapeHtml(u.display_name || u.username);
+      const safeNameJs = fullName.replace(/'/g, "\\'");
+      const fullReg = this.formatDateTimeCompact(u.created_at) || 'उपलब्ध नहीं';
+      const fullPass = this.formatDateTimeCompact(u.subscription_start) || 'कोई पास नहीं';
+      const fullDel = this.formatDateTimeCompact(u.deleted_at) || 'हाल ही में';
+      const shortReg = this.formatDateShort(u.created_at) || '—';
+      const shortPass = this.formatDateShort(u.subscription_start) || 'कोई नहीं';
+      const shortDel = this.formatDateShort(u.deleted_at) || 'हाल ही में';
 
       return `
         <tr class="${isChecked ? 'row-selected' : ''}">
@@ -1837,150 +1913,94 @@ class StenoAdmin {
           <td style="text-align:center;">
             <input type="checkbox" class="sub-row-checkbox" data-user-id="${u.id}" ${isChecked ? 'checked' : ''}
                    onchange="stenoAdmin.toggleSubscriberSelection(${u.id}, this.checked)"
-                   style="width:16px; height:16px; cursor:pointer; accent-color:#4f46e5;">
+                   style="width:14px; height:14px; cursor:pointer; accent-color:#4f46e5;">
           </td>
 
-          <!-- 1. छात्र (Student Info) -->
+          <!-- 1. छात्र व संपर्क -->
           <td>
-            <div style="display:flex; align-items:center; gap:10px;">
-              <div style="width:36px; height:36px; min-width:36px; border-radius:50%; background:var(--bg-subtle); display:flex; align-items:center; justify-content:center; font-weight:800; font-size:0.95rem; color:var(--primary); border:1.5px solid var(--border);">
-                ${initialChar}
-              </div>
-              <div style="min-width:0;">
-                <div style="font-weight:700; color:var(--text-main); font-size:0.9rem; line-height:1.2; word-break:break-word;">
-                  ${this.escapeHtml(u.display_name || u.username)}
-                </div>
-                <div style="font-size:0.75rem; color:var(--primary); font-weight:700; margin-top:2px;">
-                  ${this.escapeHtml(u.student_code || `#${u.id}`)}
-                </div>
-                ${u.referral_code ? `
-                  <div style="margin-top:2px;">
-                    <span class="badge" style="background:rgba(2,132,199,0.08); color:#0284c7; font-size:0.68rem; font-weight:600; padding:1px 6px;" title="रेफरल कोड">
-                      🔑 ${this.escapeHtml(u.referral_code)}
-                    </span>
-                  </div>
-                ` : ''}
-              </div>
+            <div style="display:flex; align-items:baseline; justify-content:space-between; gap:5px;">
+              <span class="sub-cell-name" title="${fullName}${u.referral_code ? ' • Ref: ' + this.escapeHtml(u.referral_code) : ''}">${fullName}</span>
+              <span class="sub-cell-code" title="${u.referral_code ? 'रेफरल कोड: ' + this.escapeHtml(u.referral_code) : ''}">${this.escapeHtml(u.student_code || `#${u.id}`)}</span>
+            </div>
+            <div class="sub-cell-ellipsis" title="${this.escapeHtml(u.email)}">✉️ ${this.escapeHtml(u.email || '—')}</div>
+            <div class="sub-cell-ellipsis">📞 ${this.escapeHtml(u.phone || '—')}</div>
+          </td>
+
+          <!-- 2. प्लान व स्थिति + 30D फ्री -->
+          <td>
+            <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
+              ${statusBadge}
+              <span style="font-size:10.5px; font-weight:700; color:var(--text-muted);">• ${daysBadge}</span>
+              <label class="sub-free-pill ${isFreeAccess ? 'is-on' : ''}" title="इस छात्र को 30 दिन का प्रो प्लान फ्री दें/हटाएं">
+                <input type="checkbox" ${isFreeAccess ? 'checked' : ''}
+                       onchange="stenoAdmin.toggleUserFreeAccess(${u.id}, this.checked, '${safeNameJs}')"
+                       style="width:11px; height:11px; cursor:pointer; accent-color:#059669;">
+                <span>${isFreeAccess ? '✓ 30D' : '30D फ्री'}</span>
+              </label>
+            </div>
+            <div class="sub-cell-ellipsis" style="margin-top:2px; font-weight:600; color:var(--text-secondary);" title="${this.escapeHtml(planName)}">
+              ${this.escapeHtml(planName)}
             </div>
           </td>
 
-          <!-- 2. संपर्क (Contact) -->
+          <!-- 3. तिथि व प्रोमो -->
           <td>
-            <div style="font-size:0.82rem; color:var(--text-main); font-weight:500; display:flex; align-items:center; gap:5px; word-break:break-all;">
-              <span style="opacity:0.7;">✉️</span>
-              <span title="${this.escapeHtml(u.email)}">${this.escapeHtml(u.email)}</span>
-            </div>
-            <div style="font-size:0.76rem; color:var(--text-muted); margin-top:3px; display:flex; align-items:center; gap:5px;">
-              <span style="opacity:0.7;">📞</span>
-              <span>${this.escapeHtml(u.phone || '—')}</span>
-            </div>
-          </td>
-
-          <!-- 3. प्लान व वैधता (Plan & Status) -->
-          <td>
-            <div style="display:flex; flex-direction:column; gap:4px;">
-              <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-                ${statusBadge}
-                <span style="font-size:0.76rem; font-weight:700; color:var(--text-muted);">• ${daysBadge}</span>
-              </div>
-              <div style="font-size:0.75rem; color:var(--text-secondary); font-weight:600; margin-top:1px;">
-                ${this.escapeHtml(planName)}
-              </div>
-              <!-- 1-Click 30D Free Quick Toggle -->
-              <div style="margin-top:3px;">
-                <label style="display:inline-flex; align-items:center; gap:5px; cursor:pointer; font-size:0.73rem; color:${isFreeAccess ? '#059669' : 'var(--text-muted)'}; font-weight:600; background:${isFreeAccess ? 'rgba(16,185,129,0.1)' : 'var(--bg-subtle)'}; padding:2px 7px; border-radius:12px; border:1px solid ${isFreeAccess ? 'rgba(16,185,129,0.3)' : 'var(--border)'};" title="इस छात्र को 30 दिन का प्रो प्लान फ्री दें/हटाएं">
-                  <input type="checkbox" ${isFreeAccess ? 'checked' : ''} 
-                         onchange="stenoAdmin.toggleUserFreeAccess(${u.id}, this.checked, '${this.escapeHtml(u.display_name || u.username).replace(/'/g, "\\'")}')" 
-                         style="width:13px; height:13px; cursor:pointer; accent-color:#059669;">
-                  <span>${isFreeAccess ? '✓ 30D फ्री चालू' : '🎁 30D फ्री दें'}</span>
-                </label>
-              </div>
-            </div>
-          </td>
-
-          <!-- 4. प्रोमो कोड (Promo Code Used) -->
-          <td>
-            <div style="display:flex; align-items:center; gap:6px;">
+            ${isDeletedView ? `
+              <div style="font-size:10.8px; color:#dc2626; font-weight:700;" title="हटाया गया: ${fullDel}">🗑️ ${shortDel}</div>
+              <div style="font-size:10.5px; color:var(--text-muted);" title="पंजीकरण: ${fullReg}">📝 ${shortReg}</div>
+            ` : `
+              <div style="font-size:10.8px; color:var(--text-main); font-weight:600;" title="पंजीकरण: ${fullReg}">📝 ${shortReg}</div>
+              <div style="font-size:10.8px; color:${u.subscription_start ? '#059669' : 'var(--text-muted)'}; font-weight:600;" title="पास सक्रिय: ${fullPass}">👑 ${shortPass}</div>
+            `}
+            <div style="margin-top:2px; display:flex; align-items:center; gap:3px;">
               ${u.used_promo_code ? `
-                <span class="badge" style="background:rgba(16,185,129,0.12); color:#047857; border:1px solid rgba(16,185,129,0.3); font-weight:700; font-size:0.78rem; padding:3px 8px; border-radius:6px; display:inline-flex; align-items:center; gap:4px;" title="कूपन / प्रोमो कोड: ${this.escapeHtml(u.used_promo_code)}">
-                  🏷️ ${this.escapeHtml(u.used_promo_code)}
+                <span class="sub-promo-pill" onclick="stenoAdmin.setStudentPromoCode(${u.id}, '${this.escapeHtml(u.used_promo_code).replace(/'/g, "\\'")}')" title="प्रोमो कोड बदलें: ${this.escapeHtml(u.used_promo_code)}">
+                  🏷️ ${this.escapeHtml(u.used_promo_code)} ✏️
                 </span>
               ` : `
-                <span style="color:var(--text-muted); font-size:0.78rem; font-weight:500;" title="कोई प्रोमो कोड प्रयुक्त नहीं">—</span>
-              `}
-              <button type="button" class="btn-icon" style="opacity:0.6; font-size:0.75rem; padding:2px 4px; cursor:pointer; background:none; border:none;" onclick="stenoAdmin.setStudentPromoCode(${u.id}, '${this.escapeHtml(u.used_promo_code || '').replace(/'/g, "\\'")}')" title="प्रोमो कोड बदलें / जोड़ें">
-                ✏️
-              </button>
-            </div>
-          </td>
-
-          <!-- 5. पंजीकरण व पास तिथि (Dates) -->
-          <td>
-            <div style="display:flex; flex-direction:column; gap:4px;">
-              ${isDeletedView ? `
-                <div style="font-size:0.78rem; color:#dc2626; font-weight:700; display:flex; align-items:center; gap:5px;" title="हटाए जाने की तिथि">
-                  <span>🗑️</span>
-                  <span><strong>हटाया गया:</strong> ${this.formatDateTimeCompact(u.deleted_at) || 'हाल ही में'}</span>
-                </div>
-                <div style="font-size:0.75rem; color:var(--text-muted); font-weight:500; display:flex; align-items:center; gap:5px;" title="रजिस्ट्रेशन तिथि">
-                  <span>📝</span>
-                  <span>पंजीकरण: ${this.formatDateTimeCompact(u.created_at) || '—'}</span>
-                </div>
-              ` : `
-                <!-- 1st Line: पंजीकरण तिथि -->
-                <div style="font-size:0.78rem; color:var(--text-main); font-weight:600; display:flex; align-items:center; gap:5px;" title="छात्र रजिस्ट्रेशन तिथि">
-                  <span style="opacity:0.85;">📝</span>
-                  <span><strong>पंजीकरण:</strong> ${this.formatDateTimeCompact(u.created_at) || 'उपलब्ध नहीं'}</span>
-                </div>
-                <!-- 2nd Line: पास मिलने की तिथि -->
-                <div style="font-size:0.77rem; color:${u.subscription_start ? '#059669' : 'var(--text-muted)'}; font-weight:600; display:flex; align-items:center; gap:5px;" title="पास सक्रियण तिथि">
-                  <span style="opacity:0.85;">👑</span>
-                  <span><strong>पास:</strong> ${this.formatDateTimeCompact(u.subscription_start) || 'कोई पास नहीं'}</span>
-                </div>
+                <button type="button" class="sub-promo-add-btn" onclick="stenoAdmin.setStudentPromoCode(${u.id}, '')" title="प्रोमो कोड जोड़ें">
+                  🏷️ प्रोमो +
+                </button>
               `}
             </div>
           </td>
 
-          <!-- 5. एक्टिविटी (Activity) -->
-          <td>
-            <div style="font-weight:700; font-size:0.86rem; color:var(--text-main);">
-              🎯 ${u.attempts_count || 0} अभ्यास
-            </div>
-            <div style="font-size:0.73rem; color:var(--text-muted); margin-top:2px;">
-              🔥 ${u.streak_days || 0} दिन • ⭐ ${u.points || 0} Pts
-            </div>
+          <!-- 4. अभ्यास -->
+          <td title="⭐ ${u.points || 0} अंक">
+            <div style="font-weight:700; font-size:11.5px; color:var(--text-main);">🎯 ${u.attempts_count || 0}</div>
+            <div style="font-size:10.5px; color:var(--text-muted);">🔥 ${u.streak_days || 0} दिन</div>
           </td>
 
-          <!-- 5. एक्शन (Actions) -->
-          <td style="text-align:right;">
-            <div style="display:inline-flex; gap:6px; align-items:center; justify-content:flex-end; flex-wrap:wrap;">
+          <!-- 5. एक्शन -->
+          <td style="text-align:right; white-space:nowrap;">
+            <div style="display:inline-flex; gap:4px; align-items:center; justify-content:flex-end;">
               ${isDeletedView ? `
-                <button class="btn-primary" style="padding:5px 10px; font-size:0.75rem; background:#059669; border-color:#059669; font-weight:700; display:inline-flex; align-items:center; gap:4px;"
-                        onclick="stenoAdmin.confirmRestoreSubscriber(${u.id}, '${this.escapeHtml(u.display_name || u.username).replace(/'/g, "\\'")}')"
+                <button class="btn-primary sub-action-btn" style="background:#059669; border-color:#059669; font-weight:700;"
+                        onclick="stenoAdmin.confirmRestoreSubscriber(${u.id}, '${safeNameJs}')"
                         title="इस छात्र को सक्रिय सूची में वापस लाएं">
                   ♻️ रीस्टोर
                 </button>
-                <button class="btn-secondary" style="padding:5px 8px; font-size:0.75rem; color:#dc2626; border-color:rgba(220,38,38,0.4); font-weight:700; display:inline-flex; align-items:center; gap:4px;"
-                        onclick="stenoAdmin.confirmPermanentDeleteSubscriber(${u.id}, '${this.escapeHtml(u.display_name || u.username).replace(/'/g, "\\'")}')"
-                        title="डेटाबेस से हमेशा के लिए हटाएं">
-                  ❌ स्थायी डिलीट
+                <button class="btn-secondary sub-action-btn" style="color:#dc2626; border-color:rgba(220,38,38,0.4); font-weight:700;"
+                        onclick="stenoAdmin.confirmPermanentDeleteSubscriber(${u.id}, '${safeNameJs}')"
+                        title="स्थायी डिलीट करें">
+                  ❌
                 </button>
               ` : `
-                <button class="btn-primary" style="padding:5px 10px; font-size:0.75rem; background:linear-gradient(135deg, #10b981, #059669); border-color:#059669; font-weight:700; display:inline-flex; align-items:center; gap:4px;"
-                        onclick="stenoAdmin.openGrantProModal(${u.id}, '${this.escapeHtml(u.display_name || u.username).replace(/'/g, "\\'")}', '${this.escapeHtml(u.student_code || '')}', '${u.effective_status}', ${u.subscription_days_left || 0})"
-                        title="प्रो प्लान अवधि या विशिष्ट कैटेगरीज सेट करें">
-                  👑 Pro दें
+                <button class="btn-primary sub-action-btn" style="background:linear-gradient(135deg, #10b981, #059669); border-color:#059669; font-weight:700;"
+                        onclick="stenoAdmin.openGrantProModal(${u.id}, '${safeNameJs}', '${this.escapeHtml(u.student_code || '')}', '${u.effective_status}', ${u.subscription_days_left || 0})"
+                        title="प्रो प्लान या कैटेगरी दें">
+                  👑 Pro
                 </button>
                 ${isPro && !isFreeAccess ? `
-                  <button class="btn-secondary" style="padding:5px 8px; font-size:0.75rem; color:var(--accent-red); border-color:rgba(239,68,68,0.3); font-weight:600;"
-                          onclick="stenoAdmin.revokePro(${u.id}, '${this.escapeHtml(u.display_name || u.username).replace(/'/g, "\\'")}')"
-                          title="प्रो प्लान तुरंत रद्द करें">
-                    ✕ रद्द
+                  <button class="btn-secondary sub-action-btn" style="color:var(--accent-red); border-color:rgba(239,68,68,0.3); font-weight:700;"
+                          onclick="stenoAdmin.revokePro(${u.id}, '${safeNameJs}')"
+                          title="प्रो रद्द करें">
+                    ✕
                   </button>
                 ` : ''}
-                <button class="btn-secondary" style="padding:5px 8px; font-size:0.75rem; color:#dc2626; border-color:rgba(220,38,38,0.3); font-weight:700;"
-                        onclick="stenoAdmin.confirmDeleteSubscriber(${u.id}, '${this.escapeHtml(u.display_name || u.username).replace(/'/g, "\\'")}')"
-                        title="इस छात्र को हटाएं (Delete Student)">
+                <button class="btn-secondary sub-action-btn" style="color:#dc2626; border-color:rgba(220,38,38,0.3); font-weight:700;"
+                        onclick="stenoAdmin.confirmDeleteSubscriber(${u.id}, '${safeNameJs}')"
+                        title="छात्र हटाएं">
                   🗑️
                 </button>
               `}
