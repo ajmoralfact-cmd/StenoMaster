@@ -13075,32 +13075,45 @@ html.is-mobile-device #dashboardActivePlanBanner #planBannerActionBtn {
 }
 
 .sidebar-header {
-  height: 68px !important;
-  padding: 0 18px !important;
+  height: 46px !important;
+  min-height: 46px !important;
+  padding: 0 12px !important;
   border-bottom: 1px solid #e2e8f0 !important;
   display: flex !important;
   align-items: center !important;
   justify-content: space-between !important;
 }
 
+.sidebar-header .brand-logo {
+  gap: 8px !important;
+}
+.sidebar-header .brand-logo-img {
+  width: 28px !important;
+  height: 28px !important;
+}
 .sidebar-header .brand-name-text {
-  font-size: 1.15rem !important;
+  font-size: 0.98rem !important;
   font-weight: 800 !important;
   color: #0a1128 !important;
   letter-spacing: -0.3px !important;
+  line-height: 1.1 !important;
+}
+.sidebar-header .brand-tagline-text {
+  font-size: 0.58rem !important;
+  line-height: 1.05 !important;
 }
 
 .sidebar-close-btn {
-  width: 32px !important;
-  height: 32px !important;
-  border-radius: 8px !important;
+  width: 26px !important;
+  height: 26px !important;
+  border-radius: 6px !important;
   background: #f1f5f9 !important;
   border: 1px solid #cbd5e1 !important;
   color: #475569 !important;
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
-  font-size: 1rem !important;
+  font-size: 0.85rem !important;
   cursor: pointer !important;
   transition: all 0.2s !important;
 }
@@ -13112,11 +13125,11 @@ html.is-mobile-device #dashboardActivePlanBanner #planBannerActionBtn {
 /* Sidebar Navigation Scrollbar */
 .sidebar-nav {
   flex: 1 !important;
-  padding: 14px 12px !important;
+  padding: 6px 10px !important;
   overflow-y: auto !important;
   display: flex !important;
   flex-direction: column !important;
-  gap: 4px !important;
+  gap: 2px !important;
   scrollbar-width: thin !important;
   scrollbar-color: rgba(148, 163, 184, 0.4) transparent !important;
 }
@@ -13138,18 +13151,18 @@ html.is-mobile-device #dashboardActivePlanBanner #planBannerActionBtn {
 .nav-item {
   display: flex !important;
   align-items: center !important;
-  gap: 12px !important;
-  padding: 9px 12px !important;
-  border-radius: 12px !important;
+  gap: 10px !important;
+  padding: 5px 10px !important;
+  border-radius: 9px !important;
   color: #334155 !important;
-  font-size: 0.90rem !important;
+  font-size: 0.85rem !important;
   font-weight: 600 !important;
   text-decoration: none !important;
   transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
   cursor: pointer !important;
   position: relative !important;
   border: 1px solid transparent !important;
-  margin-bottom: 2px !important;
+  margin-bottom: 0 !important;
 }
 
 .nav-item-title {
@@ -13162,14 +13175,14 @@ html.is-mobile-device #dashboardActivePlanBanner #planBannerActionBtn {
 
 /* Circular Pastel Icon Bubble (Stenoshala Style) */
 .nav-item-icon-bubble {
-  width: 36px !important;
-  height: 36px !important;
-  min-width: 36px !important;
+  width: 28px !important;
+  height: 28px !important;
+  min-width: 28px !important;
   border-radius: 50% !important;
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
-  font-size: 1.15rem !important;
+  font-size: 0.96rem !important;
   transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
   flex-shrink: 0 !important;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04) !important;
@@ -13208,9 +13221,9 @@ html.is-mobile-device #dashboardActivePlanBanner #planBannerActionBtn {
   content: '' !important;
   position: absolute !important;
   left: 0 !important;
-  top: 8px !important;
-  bottom: 8px !important;
-  width: 4px !important;
+  top: 5px !important;
+  bottom: 5px !important;
+  width: 3.5px !important;
   background: #2563eb !important;
   border-radius: 0 4px 4px 0 !important;
 }
@@ -13246,23 +13259,23 @@ html.is-mobile-device #dashboardActivePlanBanner #planBannerActionBtn {
 
 /* Sidebar Footer & User Profile Preview */
 .sidebar-footer {
-  padding: 14px 14px !important;
+  padding: 6px 10px !important;
   border-top: 1px solid #e2e8f0 !important;
   background: #fafbfc !important;
 }
 .sidebar-user-preview {
   display: flex !important;
   align-items: center !important;
-  gap: 12px !important;
-  padding: 8px 10px !important;
-  border-radius: 12px !important;
+  gap: 8px !important;
+  padding: 4px 8px !important;
+  border-radius: 8px !important;
   background: #ffffff !important;
   border: 1px solid #e2e8f0 !important;
-  margin-bottom: 8px !important;
+  margin-bottom: 5px !important;
 }
 .sidebar-avatar {
-  width: 36px !important;
-  height: 36px !important;
+  width: 26px !important;
+  height: 26px !important;
   border-radius: 50% !important;
   background: linear-gradient(135deg, #1e40af 0%, #2563eb 100%) !important;
   color: #ffffff !important;
@@ -13270,28 +13283,32 @@ html.is-mobile-device #dashboardActivePlanBanner #planBannerActionBtn {
   align-items: center !important;
   justify-content: center !important;
   font-weight: 800 !important;
-  font-size: 0.95rem !important;
+  font-size: 0.78rem !important;
+  flex-shrink: 0 !important;
 }
 .sidebar-user-name {
-  font-size: 0.88rem !important;
+  font-size: 0.8rem !important;
   font-weight: 800 !important;
   color: #0a1128 !important;
+  line-height: 1.15 !important;
 }
 .sidebar-user-role {
-  font-size: 0.72rem !important;
+  font-size: 0.66rem !important;
   color: #64748b !important;
   font-weight: 600 !important;
+  line-height: 1.1 !important;
 }
 .sidebar-logout-btn-item {
   width: 100% !important;
   background: #fee2e2 !important;
   border: 1px solid #fca5a5 !important;
-  border-radius: 10px !important;
+  border-radius: 8px !important;
   color: #b91c1c !important;
-  padding: 8px 14px !important;
+  padding: 4px 10px !important;
   display: flex !important;
   align-items: center !important;
-  gap: 10px !important;
+  gap: 8px !important;
+  font-size: 0.82rem !important;
   transition: all 0.2s !important;
 }
 .sidebar-logout-btn-item:hover {

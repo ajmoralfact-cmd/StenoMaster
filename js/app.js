@@ -3437,7 +3437,7 @@ class StenoApp {
 
     navContainer.innerHTML = `
       ${isAdmin ? `
-        <a href="/admin.html" class="nav-item admin-item" data-sidebar-item="admin-console-link" style="background:rgba(239,68,68,0.06); border:1px solid rgba(239,68,68,0.2); border-radius:12px; margin-bottom:8px; color:#dc2626;" title="${isEn ? 'Admin Console' : 'एडमिन कंसोल'}">
+        <a href="/admin.html" class="nav-item admin-item" data-sidebar-item="admin-console-link" style="background:rgba(239,68,68,0.06); border:1px solid rgba(239,68,68,0.2); border-radius:9px; margin-bottom:4px; color:#dc2626;" title="${isEn ? 'Admin Console' : 'एडमिन कंसोल'}">
           <div class="nav-item-icon-bubble" style="background:#fee2e2; color:#dc2626;">🛡️</div>
           <span class="nav-item-title" style="color:#dc2626; font-weight:700;">Admin Console</span>
           <span style="margin-left:auto; font-size:0.8rem; color:#dc2626;">➔</span>
@@ -3456,7 +3456,7 @@ class StenoApp {
         </a>`;
       }).join('')}
 
-      <div style="margin:12px 8px 6px 8px; padding-top:10px; border-top:1px solid var(--border); font-size:0.7rem; font-weight:800; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.4px;">
+      <div style="margin:6px 6px 3px 6px; padding-top:6px; border-top:1px solid var(--border); font-size:0.68rem; font-weight:800; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.4px;">
         ${isEn ? 'Practice Guides' : 'डिक्टेशन व गति गाइड'}
       </div>
       <a href="/hindi-steno-practice" class="nav-item" title="Hindi Steno Practice">
@@ -3514,20 +3514,20 @@ class StenoApp {
             </div>
           </div>
           <button class="nav-item sidebar-logout-btn-item" onclick="stenoApp.closeSidebar(); stenoApp.logout();">
-            <div class="nav-item-icon-bubble" style="background:#fee2e2; color:#ef4444; width:30px; height:30px; min-width:30px; font-size:0.95rem;">🚪</div>
+            <div class="nav-item-icon-bubble" style="background:#fee2e2; color:#ef4444; width:22px; height:22px; min-width:22px; font-size:0.82rem;">🚪</div>
             <span style="color:#dc2626; font-weight:700;">${isEn ? 'Logout' : 'लॉगआउट (Logout)'}</span>
           </button>
         `;
       } else {
         footerContainer.innerHTML = `
-          <div class="sidebar-user-preview" style="background: rgba(37, 99, 235, 0.05); border: 1px dashed rgba(37, 99, 235, 0.25); border-radius: 12px; padding: 10px 12px;">
+          <div class="sidebar-user-preview" style="background: rgba(37, 99, 235, 0.05); border: 1px dashed rgba(37, 99, 235, 0.25); border-radius: 8px; padding: 5px 8px;">
             <div class="sidebar-avatar" style="background: #2563eb; color: #fff;">👤</div>
             <div class="sidebar-user-details">
-              <div class="sidebar-user-name" style="font-size:0.92rem;">${isEn ? 'Guest User' : 'अतिथि पाठक (Guest)'}</div>
+              <div class="sidebar-user-name">${isEn ? 'Guest User' : 'अतिथि पाठक (Guest)'}</div>
               <div class="sidebar-user-role" style="color:#2563eb; font-weight:600;">${isEn ? '2 Free Classes Available' : '2 फ्री कक्षाएं उपलब्ध'}</div>
             </div>
           </div>
-          <button class="nav-item" style="background: linear-gradient(135deg, #1e40af 0%, #2563eb 100%); color: #fff; border-radius: 12px; margin-top: 8px; justify-content: center; font-weight: 700; box-shadow: 0 4px 12px rgba(37,99,235,0.25);" onclick="stenoApp.closeSidebar(); stenoApp.openModal('loginModal');">
+          <button class="nav-item" style="background: linear-gradient(135deg, #1e40af 0%, #2563eb 100%); color: #fff; border-radius: 8px; margin-top: 5px; justify-content: center; font-weight: 700; box-shadow: 0 3px 10px rgba(37,99,235,0.22);" onclick="stenoApp.closeSidebar(); stenoApp.openModal('loginModal');">
             <span>👤 ${isEn ? 'Login / Sign Up →' : 'लॉगिन / साइन-अप करें →'}</span>
           </button>
         `;
