@@ -1642,7 +1642,7 @@ class StenoAdmin {
   }
 
   _getSubCacheKey(viewMode, filter, sort, page, limitArg, q) {
-    return `steno_admin_subs_v4:${viewMode}:${filter}:${sort}:${page}:${limitArg}:${q}`;
+    return `steno_admin_subs_v5:${viewMode}:${filter}:${sort}:${page}:${limitArg}:${q}`;
   }
 
   _readSubCache(key) {
@@ -1765,7 +1765,7 @@ class StenoAdmin {
     const elAttempts = document.getElementById('subscribersStatAttempts');
     if (elTotal) elTotal.textContent = totalCount;
     if (elPaid) elPaid.textContent = paidUsersCount;
-    if (elRev) elRev.textContent = totalPaidRevenue;
+    if (elRev) elRev.textContent = `₹${Number(totalPaidRevenue || 0).toLocaleString('en-IN')}`;
     if (elPro) elPro.textContent = activeProCount;
     if (elFree) elFree.textContent = freeTierCount;
     if (elAttempts) elAttempts.textContent = totalAttempts;
@@ -2033,6 +2033,13 @@ class StenoAdmin {
       const paidTip = isPaidUser
         ? `अंतिम भुगतान: ₹${u.paid_last_amount} • ${u.paid_last_course || ''}${u.paid_count > 1 ? ` (कुल ₹${u.paid_total_amount} / ${u.paid_count} बार)` : ''}`
         : '';
+      const rawPhone = String(u.phone || '').trim();
+      const phoneDigits = rawPhone.replace(/\D/g, '');
+      const waDigits = phoneDigits.length === 10 ? `91${phoneDigits}` : (phoneDigits.length >= 11 ? phoneDigits : '');
+      const shareClicks = Number(u.share_clicks || 0);
+      const shareBal = Number(u.share_balance_inr || 0);
+      const pendingCnt = Number(u.pending_payment_count || 0);
+      const pendingAmt = Number(u.pending_payment_amount || 0);
 
       return `
         <tr class="${isChecked ? 'row-selected' : ''} ${isPaidUser ? 'sub-row-paid-gold' : ''}">
@@ -2054,8 +2061,18 @@ class StenoAdmin {
               <span class="sub-cell-name" title="${fullName}${u.referral_code ? ' • Ref: ' + this.escapeHtml(u.referral_code) : ''}">${fullName}</span>
               <span class="sub-cell-code" title="${u.referral_code ? 'रेफरल कोड: ' + this.escapeHtml(u.referral_code) : ''}">${this.escapeHtml(u.student_code || `#${u.id}`)}</span>
             </div>
+            ${pendingCnt > 0 ? `
+              <div>
+                <button type="button" class="sub-pending-utr-badge" onclick="stenoAdmin.switchTab('payments')" title="इस छात्र का भुगतान सत्यापन बाकी है — भुगतान टैब खोलें">
+                  ⏳ ${pendingAmt ? `₹${pendingAmt} ` : ''}UTR बाकी
+                </button>
+              </div>
+            ` : ''}
             <div class="sub-cell-ellipsis" title="${this.escapeHtml(u.email)}">✉️ ${this.escapeHtml(u.email || '—')}</div>
-            <div class="sub-cell-ellipsis">📞 ${this.escapeHtml(u.phone || '—')}</div>
+            <div class="sub-cell-ellipsis" style="display:flex; align-items:center;">
+              <span>📞 ${this.escapeHtml(rawPhone || '—')}</span>
+              ${waDigits ? `<a href="https://wa.me/${waDigits}" target="_blank" rel="noopener noreferrer" class="sub-wa-link" title="WhatsApp पर ${this.escapeHtml(rawPhone)} को मैसेज करें">💬 WA</a>` : ''}
+            </div>
           </td>
 
           <!-- 2. प्लान व स्थिति + 30D फ्री -->
@@ -2070,18 +2087,19 @@ class StenoAdmin {
                 <span>${isFreeAccess ? '✓ 30D' : '30D फ्री'}</span>
               </label>
             </div>
-            <div class="sub-cell-ellipsis" style="margin-top:2px; font-weight:600; color:var(--text-secondary);" title="${this.escapeHtml(planName)}">
-              ${this.escapeHtml(planName)}
-            </div>
             ${isPaidUser ? `
               <div class="sub-paid-gold-box" title="${this.escapeHtml(paidTip)}">
                 <div class="sub-paid-gold-top">
                   <span>💳 PAID</span>
                   <span class="sub-paid-amt-chip">₹${u.paid_last_amount}${u.paid_count > 1 ? ` (कुल ₹${u.paid_total_amount})` : ''}</span>
                 </div>
-                <div class="sub-paid-course-line">₹${u.paid_last_amount} → ${paidCourseTxt}</div>
+                <div class="sub-paid-course-line">${paidCourseTxt}</div>
               </div>
-            ` : ''}
+            ` : `
+              <div class="sub-cell-ellipsis" style="margin-top:2px; font-weight:600; color:var(--text-secondary);" title="${this.escapeHtml(planName)}">
+                ${this.escapeHtml(planName)}
+              </div>
+            `}
           </td>
 
           <!-- 3. तिथि व प्रोमो -->
@@ -2107,9 +2125,10 @@ class StenoAdmin {
           </td>
 
           <!-- 4. अभ्यास -->
-          <td title="⭐ ${u.points || 0} अंक">
+          <td title="⭐ ${u.points || 0} अंक${shareBal > 0 ? ` • शेयर छूट: ₹${shareBal}` : ''}">
             <div style="font-weight:700; font-size:11.5px; color:var(--text-main);">🎯 ${u.attempts_count || 0}</div>
             <div style="font-size:10.5px; color:var(--text-muted);">🔥 ${u.streak_days || 0} दिन</div>
+            ${shareClicks > 0 ? `<span class="sub-share-mini" title="शेयर विज़िट छूट: ₹${shareBal}">📤 ${shareClicks}/10</span>` : ''}
           </td>
 
           <!-- 5. एक्शन -->
@@ -2127,6 +2146,11 @@ class StenoAdmin {
                   ❌
                 </button>
               ` : `
+                <button class="btn-secondary sub-action-btn" style="font-weight:700;"
+                        onclick="stenoAdmin.openStudentDetailModal(${u.id})"
+                        title="पूरा विवरण, WPM गति व भुगतान इतिहास देखें">
+                  👁️
+                </button>
                 <button class="btn-primary sub-action-btn" style="background:linear-gradient(135deg, #10b981, #059669); border-color:#059669; font-weight:700;"
                         onclick="stenoAdmin.openGrantProModal(${u.id}, '${safeNameJs}', '${this.escapeHtml(u.student_code || '')}', '${u.effective_status}', ${u.subscription_days_left || 0})"
                         title="प्रो प्लान या कैटेगरी दें">
@@ -2153,6 +2177,109 @@ class StenoAdmin {
 
     // Update bulk action dock state
     this.updateBulkActionDock();
+  }
+
+  async openStudentDetailModal(userId) {
+    const body = document.getElementById('adminStudentDetailBody');
+    if (body) {
+      body.innerHTML = '<div style="text-align:center; padding:32px; color:var(--text-muted);"><div class="spinner-small" style="display:inline-block; margin-right:8px;"></div>छात्र का पूरा विवरण लोड हो रहा है...</div>';
+    }
+    stenoApp.openModal('adminStudentDetailModal');
+    try {
+      const res = await stenoApp.apiCall(`/api/admin/user-details?user_id=${encodeURIComponent(userId)}&_t=${Date.now()}`);
+      if (!res || !res.success || !res.student) {
+        if (body) body.innerHTML = '<div style="padding:20px; color:#dc2626;">विवरण लोड नहीं हो सका।</div>';
+        return;
+      }
+      const s = res.student;
+      const ps = res.practice_summary || {};
+      const payments = res.payments || [];
+      const attempts = res.recent_attempts || [];
+      const rawPhone = String(s.phone || '').trim();
+      const digits = rawPhone.replace(/\D/g, '');
+      const waDigits = digits.length === 10 ? `91${digits}` : (digits.length >= 11 ? digits : '');
+      const safeName = this.escapeHtml(s.display_name || s.username || 'Student');
+      const safeNameJs = safeName.replace(/'/g, "\\'");
+      const catsHtml = (s.unlocked_categories || []).length > 0
+        ? s.unlocked_categories.map(c => `<span class="badge" style="background:#e0e7ff; color:#3730a3; font-size:0.75rem; padding:3px 8px;">🎯 ${this.escapeHtml(c.category_name)}</span>`).join(' ')
+        : '<span style="font-size:0.8rem; color:var(--text-muted);">कोई अलग कैटेगरी अनलॉक नहीं</span>';
+
+      const payRows = payments.length > 0
+        ? payments.map(p => {
+            const st = String(p.status || '').toUpperCase();
+            const clr = st === 'APPROVED' ? '#059669' : (st === 'PENDING' ? '#d97706' : '#dc2626');
+            return `<tr style="border-bottom:1px solid var(--border-subtle);">
+              <td style="padding:6px; font-weight:700;">₹${Number(p.amount || 0)}</td>
+              <td style="padding:6px;">${this.escapeHtml(p.plan_name || '—')}</td>
+              <td style="padding:6px; font-size:0.76rem; color:var(--text-muted);">${this.escapeHtml(p.transaction_id || '—')}</td>
+              <td style="padding:6px; font-weight:800; color:${clr};">${st}</td>
+              <td style="padding:6px; font-size:0.75rem; color:var(--text-muted);">${this.formatDateShort(p.created_at) || '—'}</td>
+            </tr>`;
+          }).join('')
+        : '<tr><td colspan="5" style="padding:10px; text-align:center; color:var(--text-muted);">कोई भुगतान रिकॉर्ड नहीं है।</td></tr>';
+
+      const attRows = attempts.length > 0
+        ? attempts.map(a => `<tr style="border-bottom:1px solid var(--border-subtle);">
+            <td style="padding:6px;">${this.escapeHtml(a.passage_title || 'अभ्यास')}</td>
+            <td style="padding:6px; font-weight:700; color:var(--primary);">${Math.round(Number(a.net_wpm || 0))} WPM</td>
+            <td style="padding:6px; font-weight:700; color:#059669;">${Number(a.accuracy || 0).toFixed(1)}%</td>
+            <td style="padding:6px; font-size:0.75rem; color:var(--text-muted);">${this.formatDateShort(a.created_at) || '—'}</td>
+          </tr>`).join('')
+        : '<tr><td colspan="4" style="padding:10px; text-align:center; color:var(--text-muted);">अभी तक कोई डिक्टेशन टेस्ट नहीं दिया।</td></tr>';
+
+      if (body) {
+        body.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:10px; margin-bottom:12px; padding-bottom:10px; border-bottom:1px solid var(--border-subtle);">
+            <div>
+              <h3 style="margin:0; font-size:1.12rem; font-weight:800; color:var(--text-main);">${safeName} <span style="font-size:0.8rem; color:var(--primary);">(${this.escapeHtml(s.student_code || `#${s.id}`)})</span></h3>
+              <div style="font-size:0.8rem; color:var(--text-muted); margin-top:3px;">✉️ ${this.escapeHtml(s.email || '—')} &nbsp;•&nbsp; 📞 ${this.escapeHtml(rawPhone || '—')}</div>
+              <div style="font-size:0.76rem; color:var(--text-muted); margin-top:2px;">📝 पंजीकरण: ${this.formatDateTimeCompact(s.created_at) || '—'} &nbsp;•&nbsp; 🔑 रेफरल: ${this.escapeHtml(s.referral_code || '—')}</div>
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              ${waDigits ? `<a href="https://wa.me/${waDigits}" target="_blank" rel="noopener noreferrer" class="btn-primary" style="background:#16a34a; border-color:#16a34a; padding:5px 10px; font-size:0.78rem; text-decoration:none;">💬 WhatsApp</a>` : ''}
+              ${rawPhone ? `<a href="tel:${this.escapeHtml(rawPhone)}" class="btn-secondary" style="padding:5px 10px; font-size:0.78rem; text-decoration:none;">📞 कॉल</a>` : ''}
+              <button type="button" class="btn-primary" style="padding:5px 10px; font-size:0.78rem;" onclick="stenoApp.closeModal('adminStudentDetailModal'); stenoAdmin.openGrantProModal(${s.id}, '${safeNameJs}', '${this.escapeHtml(s.student_code || '')}', '${s.effective_status}', ${s.subscription_days_left || 0})">👑 Pro दें</button>
+            </div>
+          </div>
+
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(110px, 1fr)); gap:8px; margin-bottom:12px;">
+            <div style="background:var(--bg-subtle); padding:8px 10px; border-radius:9px; text-align:center;">
+              <div style="font-size:0.72rem; color:var(--text-muted);">कुल अभ्यास</div>
+              <div style="font-size:1.05rem; font-weight:800;">🎯 ${ps.total_attempts || 0}</div>
+            </div>
+            <div style="background:var(--bg-subtle); padding:8px 10px; border-radius:9px; text-align:center;">
+              <div style="font-size:0.72rem; color:var(--text-muted);">औसत / बेस्ट गति</div>
+              <div style="font-size:1rem; font-weight:800; color:var(--primary);">${ps.avg_wpm || 0} / ${ps.best_wpm || 0} WPM</div>
+            </div>
+            <div style="background:var(--bg-subtle); padding:8px 10px; border-radius:9px; text-align:center;">
+              <div style="font-size:0.72rem; color:var(--text-muted);">औसत शुद्धता</div>
+              <div style="font-size:1.05rem; font-weight:800; color:#059669;">${ps.avg_accuracy || 0}%</div>
+            </div>
+            <div style="background:rgba(245,158,11,0.12); padding:8px 10px; border-radius:9px; text-align:center; border:1px solid rgba(245,158,11,0.3);">
+              <div style="font-size:0.72rem; color:#92400e;">शेयर विज़िट</div>
+              <div style="font-size:1rem; font-weight:800; color:#b45309;">📤 ${s.share_clicks || 0}/10 (₹${s.share_balance_inr || 0})</div>
+            </div>
+          </div>
+
+          <div style="margin-bottom:12px;">
+            <div style="font-size:0.8rem; font-weight:700; margin-bottom:5px;">📂 अनलॉक की गई श्रेणियाँ:</div>
+            <div style="display:flex; flex-wrap:wrap; gap:5px;">${catsHtml}</div>
+          </div>
+
+          <div style="margin-bottom:12px;">
+            <div style="font-size:0.82rem; font-weight:800; margin-bottom:5px;">💳 भुगतान इतिहास (Payments):</div>
+            <div class="table-responsive"><table class="data-table" style="min-width:0 !important; font-size:0.78rem;"><thead><tr><th style="padding:6px;">राशि</th><th style="padding:6px;">प्लान/कोर्स</th><th style="padding:6px;">UTR</th><th style="padding:6px;">स्थिति</th><th style="padding:6px;">तिथि</th></tr></thead><tbody>${payRows}</tbody></table></div>
+          </div>
+
+          <div>
+            <div style="font-size:0.82rem; font-weight:800; margin-bottom:5px;">📝 हाल के अभ्यास (Recent Attempts):</div>
+            <div class="table-responsive"><table class="data-table" style="min-width:0 !important; font-size:0.78rem;"><thead><tr><th style="padding:6px;">आलेख</th><th style="padding:6px;">गति</th><th style="padding:6px;">शुद्धता</th><th style="padding:6px;">तिथि</th></tr></thead><tbody>${attRows}</tbody></table></div>
+          </div>
+        `;
+      }
+    } catch (err) {
+      if (body) body.innerHTML = `<div style="padding:20px; color:#dc2626;">त्रुटि: ${this.escapeHtml(err.message)}</div>`;
+    }
   }
 
   // ══════════════════════════════════════════════════════════════════════════

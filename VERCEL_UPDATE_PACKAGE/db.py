@@ -3708,7 +3708,7 @@ def get_admin_users_page(
                COALESCE(u.is_deleted, 0) as is_deleted,
                u.deleted_at,
                u.used_promo_code,
-               p.display_name, p.points, p.streak_days,
+               p.display_name, p.points, p.streak_days, COALESCE(p.gold_coins, 0) as share_balance_inr,
                COALESCE(pa.attempts_count, 0) as attempts_count
         FROM users u
         LEFT JOIN profiles p ON u.id = p.user_id
@@ -3782,11 +3782,48 @@ def get_admin_users_page(
 
     page_ids = [r['id'] for r in page_rows]
     unlocked_map = _fetch_unlocked_categories_map(c, page_ids)
+
+    per_visit_inr = 5
+    try:
+        c.execute("SELECT value FROM admin_settings WHERE key = 'coins_per_share'")
+        srow = c.fetchone()
+        if srow:
+            val = dict(srow).get('value') if isinstance(srow, dict) or hasattr(srow, 'keys') else srow[0]
+            per_visit_inr = max(1, int(float(val or 5)))
+    except Exception:
+        per_visit_inr = 5
+
+    pending_map: Dict[int, Dict[str, Any]] = {}
+    if page_ids:
+        try:
+            ph = ','.join(['?'] * len(page_ids))
+            c.execute(f"""
+                SELECT user_id, COUNT(*) as cnt, MAX(amount) as max_amt
+                FROM payment_requests
+                WHERE status = 'pending' AND user_id IN ({ph})
+                GROUP BY user_id
+            """, tuple(page_ids))
+            for pr in c.fetchall():
+                prd = dict(pr)
+                amt_v = float(prd.get('max_amt') or 0)
+                pending_map[int(prd['user_id'])] = {
+                    'cnt': int(prd.get('cnt') or 0),
+                    'amt': int(amt_v) if amt_v.is_integer() else round(amt_v, 2),
+                }
+        except Exception as e:
+            print(f"get_admin_users_page pending_map error: {e}")
+
     conn.close()
     for r in page_rows:
         u_cats = unlocked_map.get(r['id'], [])
         r['unlocked_category_ids'] = [x['category_id'] for x in u_cats]
         r['unlocked_categories'] = u_cats
+        sb_inr = int(r.get('share_balance_inr') or 0)
+        r['share_balance_inr'] = sb_inr
+        r['share_clicks'] = sb_inr // per_visit_inr
+        p_info = pending_map.get(r['id'])
+        r['pending_payment_count'] = p_info['cnt'] if p_info else 0
+        r['pending_payment_amount'] = p_info['amt'] if p_info else 0
 
     return {
         "users": page_rows,
@@ -3807,6 +3844,89 @@ def get_admin_users_page(
             "total_paid_revenue": int(total_paid_revenue) if total_paid_revenue.is_integer() else round(total_paid_revenue, 2),
             "total_attempts": total_attempts,
         },
+    }
+
+
+def get_admin_student_details(user_id: int) -> Dict[str, Any]:
+    """Lazy-loaded single-student detail profile for Admin modal (WPM stats, recent attempts, payments, unlocked categories)."""
+    conn = get_db()
+    c = conn.cursor()
+    c.execute("""
+        SELECT u.id, u.username, u.email, u.phone, u.student_code, u.referral_code, u.role, u.created_at,
+               u.subscription_status, u.subscription_plan, u.subscription_start, u.subscription_end,
+               COALESCE(u.is_free_access, 0) as is_free_access,
+               COALESCE(u.is_deleted, 0) as is_deleted,
+               u.used_promo_code,
+               p.display_name, p.target_exam, p.target_wpm, p.points, p.streak_days,
+               COALESCE(p.gold_coins, 0) as share_balance_inr
+        FROM users u
+        LEFT JOIN profiles p ON u.id = p.user_id
+        WHERE u.id = ?
+    """, (int(user_id),))
+    row = c.fetchone()
+    if not row:
+        conn.close()
+        return {"success": False, "error": "छात्र नहीं मिला"}
+
+    user_dict = dict(row)
+    _hydrate_admin_user_rows([user_dict], _fetch_unlocked_categories_map(c, [int(user_id)]))
+
+    per_visit_inr = 5
+    try:
+        c.execute("SELECT value FROM admin_settings WHERE key = 'coins_per_share'")
+        srow = c.fetchone()
+        if srow:
+            val = dict(srow).get('value') if isinstance(srow, dict) or hasattr(srow, 'keys') else srow[0]
+            per_visit_inr = max(1, int(float(val or 5)))
+    except Exception:
+        per_visit_inr = 5
+    sb_inr = int(user_dict.get('share_balance_inr') or 0)
+    user_dict['share_balance_inr'] = sb_inr
+    user_dict['share_clicks'] = sb_inr // per_visit_inr
+
+    c.execute("""
+        SELECT COUNT(*) as total_attempts,
+               COALESCE(AVG(net_wpm), 0) as avg_wpm,
+               COALESCE(MAX(net_wpm), 0) as best_wpm,
+               COALESCE(AVG(accuracy), 0) as avg_accuracy
+        FROM practice_attempts
+        WHERE user_id = ?
+    """, (int(user_id),))
+    agg = dict(c.fetchone() or {})
+
+    c.execute("""
+        SELECT pa.id, pa.net_wpm, pa.gross_wpm, pa.accuracy, pa.total_errors,
+               pa.time_taken_seconds, pa.typing_mode, pa.created_at,
+               COALESCE(ps.title, 'अभ्यास') as passage_title
+        FROM practice_attempts pa
+        LEFT JOIN passages ps ON ps.id = pa.passage_id
+        WHERE pa.user_id = ?
+        ORDER BY pa.id DESC
+        LIMIT 8
+    """, (int(user_id),))
+    recent_attempts = [dict(r) for r in c.fetchall()]
+
+    c.execute("""
+        SELECT id, plan_name, amount, transaction_id, status, created_at
+        FROM payment_requests
+        WHERE user_id = ?
+        ORDER BY id DESC
+        LIMIT 10
+    """, (int(user_id),))
+    payments = [dict(r) for r in c.fetchall()]
+    conn.close()
+
+    return {
+        "success": True,
+        "student": user_dict,
+        "practice_summary": {
+            "total_attempts": int(agg.get('total_attempts') or 0),
+            "avg_wpm": round(float(agg.get('avg_wpm') or 0), 1),
+            "best_wpm": round(float(agg.get('best_wpm') or 0), 1),
+            "avg_accuracy": round(float(agg.get('avg_accuracy') or 0), 1),
+        },
+        "recent_attempts": recent_attempts,
+        "payments": payments,
     }
 
 

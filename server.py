@@ -1005,6 +1005,15 @@ class StenoMasterHandler(http.server.SimpleHTTPRequestHandler):
                 })
                 return
 
+            if path == '/api/admin/user-details':
+                uid_str = params.get('user_id', [None])[0]
+                if not uid_str or not str(uid_str).isdigit():
+                    self._send_json(400, {"error": "मान्य user_id आवश्यक है"})
+                    return
+                res = db.get_admin_student_details(int(uid_str))
+                self._send_json(200 if res.get('success') else 404, res)
+                return
+
             if path == '/api/admin/payments':
                 payments = db.get_all_payment_requests()
                 self._send_json(200, {"payments": payments})
