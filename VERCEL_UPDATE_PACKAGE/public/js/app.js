@@ -7585,21 +7585,81 @@ class StenoApp {
     };
   }
 
+  _getCatCacheVer() {
+    try { return localStorage.getItem('stenomaster_passages_version') || ''; } catch (e) { return ''; }
+  }
+
+  _readCatLocalCache(cId) {
+    try {
+      const uid = this.user ? Number(this.user.id) : 0;
+      const ver = this._getCatCacheVer();
+      const raw = localStorage.getItem('stenomaster_cat_detail_v2_' + cId);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      const maxAgeMs = 1800000; // 30 minutes SWR persistent cache
+      if (
+        parsed &&
+        Array.isArray(parsed.passages) &&
+        parsed.passages.length > 0 &&
+        Number(parsed.uid || 0) === uid &&
+        String(parsed.ver || '') === ver &&
+        (Date.now() - Number(parsed.ts || 0)) < maxAgeMs
+      ) {
+        return {
+          category: parsed.category,
+          passages: parsed.passages,
+          subcategories: parsed.subcategories || [],
+          _ts: Number(parsed.ts || 0)
+        };
+      }
+      localStorage.removeItem('stenomaster_cat_detail_v2_' + cId);
+    } catch (e) {}
+    return null;
+  }
+
+  _writeCatLocalCache(cId, data) {
+    try {
+      const payload = {
+        ts: Date.now(),
+        ver: this._getCatCacheVer(),
+        uid: this.user ? Number(this.user.id) : 0,
+        category: data.category,
+        passages: data.passages,
+        subcategories: data.subcategories || (data.category && data.category.subcategories) || []
+      };
+      localStorage.setItem('stenomaster_cat_detail_v2_' + cId, JSON.stringify(payload));
+    } catch (e) {}
+  }
+
   prefetchCategoryDetail(categoryId) {
     if (!categoryId) return;
     const cId = parseInt(categoryId, 10);
-    // Always purge cached detail for Kailash Chandra so the fresh 24 volumes directory displays
-    if (cId === 132 || (cId >= 133 && cId <= 156)) {
-      try { sessionStorage.removeItem('stenomaster_cat_detail_' + cId); } catch(e){}
-      if (this._categoryDetailCache) this._categoryDetailCache.delete(cId);
-    }
+    if (!cId) return;
     if (!this._categoryDetailCache) this._categoryDetailCache = new Map();
-    if (this._categoryDetailCache.has(cId)) return;
+    if (!this._prefetchInFlight) this._prefetchInFlight = new Set();
+
+    const mem = this._categoryDetailCache.get(cId);
+    if (mem && mem._ts && (Date.now() - mem._ts) < 60000) return;
+
+    if (!mem) {
+      const localCached = this._readCatLocalCache(cId);
+      if (localCached) {
+        this._categoryDetailCache.set(cId, localCached);
+        if ((Date.now() - localCached._ts) < 60000) return;
+      }
+    }
+
+    if (this._prefetchInFlight.has(cId)) return;
+    this._prefetchInFlight.add(cId);
     this.apiCall(`/api/categories/detail?id=${cId}`).then(res => {
       if (res && res.category) {
+        res._ts = Date.now();
         this._categoryDetailCache.set(cId, res);
+        this._writeCatLocalCache(cId, res);
       }
-    }).catch(() => {});
+    }).catch(() => {}).finally(() => {
+      if (this._prefetchInFlight) this._prefetchInFlight.delete(cId);
+    });
   }
 
   renderHorizontalCategories() {
@@ -7741,6 +7801,11 @@ class StenoApp {
       categoryId = firstCat;
     }
     const cIdInt = parseInt(categoryId, 10);
+    const isSwitchingCategory = (this.currentCategoryId !== cIdInt || this.activeView !== 'category-detail');
+    if (isSwitchingCategory) {
+      this.currentCatPage = 1;
+      this._currentCatFilter = 'all';
+    }
     this.currentCategoryId = cIdInt;
     this.navigate('category-detail', { id: cIdInt });
 
@@ -7756,19 +7821,10 @@ class StenoApp {
     if (!this._categoryDetailCache) this._categoryDetailCache = new Map();
     let cached = this._categoryDetailCache.get(cIdInt);
     if (!cached) {
-      try {
-        const stored = sessionStorage.getItem('stenomaster_cat_detail_' + cIdInt);
-        if (stored) {
-          const parsed = JSON.parse(stored);
-          // Only use cache if it actually contains passages
-          if (parsed && Array.isArray(parsed.passages) && parsed.passages.length > 0) {
-            cached = parsed;
-            this._categoryDetailCache.set(cIdInt, cached);
-          } else {
-            sessionStorage.removeItem('stenomaster_cat_detail_' + cIdInt);
-          }
-        }
-      } catch (e) {}
+      cached = this._readCatLocalCache(cIdInt);
+      if (cached) {
+        this._categoryDetailCache.set(cIdInt, cached);
+      }
     }
 
     const isEn = this.currentLang === 'en';
@@ -7840,17 +7896,17 @@ class StenoApp {
         }
         return {
           ...p,
+          _viewIdx: idx,
           is_accessible: isUnlocked || (idx < 2),
           user_result: uRes
         };
       });
 
-      try {
-        sessionStorage.setItem('stenomaster_cat_detail_' + cIdInt, JSON.stringify({
-          category: cat,
-          passages: this.currentCategoryPassages
-        }));
-      } catch (e) {}
+      this._writeCatLocalCache(cIdInt, {
+        category: cat,
+        passages: this.currentCategoryPassages,
+        subcategories: res.subcategories || (cat && cat.subcategories) || []
+      });
 
       if (nameEl) {
         nameEl.innerHTML = '<hindi-root text="' + this.escapeHtml(cat.name || 'डिक्टेशन टेस्ट सीरीज') + '"></hindi-root>';
@@ -7936,16 +7992,22 @@ class StenoApp {
             listEl.style.removeProperty('display');
           }
           if (filterBar) filterBar.style.display = 'flex';
-          this.renderCategoryPassagesList(this.currentCategoryPassages);
+          const listToRender = this._getFilteredCategoryPassages();
+          this.renderCategoryPassagesList(listToRender, false);
         }
       }
     };
 
     const isKcDirectoryView = (cIdInt === 132 || String(catMeta?.slug || '').startsWith('kailash-chandra'));
+    const pagBarEl = document.getElementById('catDetailPaginationBar');
     if (isKcDirectoryView && listEl) {
       listEl.classList.add('is-hidden-dir');
       listEl.style.setProperty('display', 'none', 'important');
       listEl.innerHTML = '';
+      if (pagBarEl) {
+        pagBarEl.innerHTML = '';
+        pagBarEl.style.display = 'none';
+      }
     }
 
     // 0ms Instant Hydration if already prefetched, visited, or reconstructed from memory
@@ -7954,6 +8016,10 @@ class StenoApp {
     } else if (listEl && !isKcDirectoryView) {
       listEl.classList.remove('is-hidden-dir');
       listEl.style.removeProperty('display');
+      if (pagBarEl) {
+        pagBarEl.innerHTML = '';
+        pagBarEl.style.display = 'none';
+      }
       listEl.innerHTML = `
         <div style="display:flex; flex-direction:column; gap:12px; margin-top:8px;">
           ${[1, 2, 3, 4].map(() => `
@@ -7969,12 +8035,21 @@ class StenoApp {
       `;
     }
 
+    // Skip duplicate network call only if freshly cached/prefetched within last 30s
+    const cacheAgeMs = cached && cached._ts ? (Date.now() - cached._ts) : 999999;
+    if (cached && cacheAgeMs < 30000) {
+      return;
+    }
+
     try {
       const res = await this.apiCall(`/api/categories/detail?id=${cIdInt}`);
       if (res && res.category) {
+        res._ts = Date.now();
         this._categoryDetailCache.set(cIdInt, res);
         if (this.currentCategoryId === cIdInt) {
           applyDetailData(res);
+        } else {
+          this._writeCatLocalCache(cIdInt, res);
         }
       } else {
         throw new Error('श्रेणी डेटा लोड नहीं हो सका');
@@ -8114,6 +8189,11 @@ class StenoApp {
       listEl.style.setProperty('display', 'none', 'important');
       listEl.innerHTML = '';
     }
+    const pagBarEl = document.getElementById('catDetailPaginationBar');
+    if (pagBarEl) {
+      pagBarEl.innerHTML = '';
+      pagBarEl.style.display = 'none';
+    }
     if (filterBar) filterBar.style.display = 'none';
     if (pdfWrap) pdfWrap.style.display = 'none';
 
@@ -8221,8 +8301,10 @@ class StenoApp {
 
     this.renderKcVolumePdfBanner(pdfWrap, volNum, isEn);
 
-    const filtered = (this.currentCategoryPassages || []).filter(p => Number(p.category_id) === Number(subCatId));
-    this.renderCategoryPassagesList(filtered.length > 0 ? filtered : this.currentCategoryPassages);
+    const rawFiltered = (this.currentCategoryPassages || []).filter(p => Number(p.category_id) === Number(subCatId));
+    const listSrc = (rawFiltered.length > 0 ? rawFiltered : (this.currentCategoryPassages || [])).map((p, i) => ({ ...p, _viewIdx: i }));
+    this._currentCatFilter = 'all';
+    this.renderCategoryPassagesList(listSrc, true);
   }
 
   filterVolume(subCatId, btnEl, volNum) {
@@ -8240,14 +8322,28 @@ class StenoApp {
     }
     const isEn = true; // Kailash Chandra is an English shorthand course, always pure English
     const pdfWrap = document.getElementById('volumePdfBannerWrap');
+    this._currentCatFilter = 'all';
     if (subCatId === 'all') {
       this.renderKcVolumePdfBanner(pdfWrap, 0, isEn);
-      this.renderCategoryPassagesList(this.currentCategoryPassages);
+      this.renderCategoryPassagesList(this.currentCategoryPassages, true);
     } else {
       this.renderKcVolumePdfBanner(pdfWrap, volNum, isEn);
-      const filtered = (this.currentCategoryPassages || []).filter(p => Number(p.category_id) === Number(subCatId));
-      this.renderCategoryPassagesList(filtered);
+      const filtered = (this.currentCategoryPassages || []).filter(p => Number(p.category_id) === Number(subCatId)).map((p, i) => ({ ...p, _viewIdx: i }));
+      this.renderCategoryPassagesList(filtered, true);
     }
+  }
+
+  _getFilteredCategoryPassages() {
+    const type = this._currentCatFilter || 'all';
+    let filtered = [...(this.currentCategoryPassages || [])];
+    if (type === 'free') {
+      filtered = filtered.filter(p => this.isTopTwoDemoPassage(p));
+    } else if (type === '80') {
+      filtered = filtered.filter(p => (p.target_wpm || 80) <= 85);
+    } else if (type === '100') {
+      filtered = filtered.filter(p => (p.target_wpm || 80) >= 95);
+    }
+    return filtered;
   }
 
   filterCategoryPassages(type, btnEl) {
@@ -8261,22 +8357,83 @@ class StenoApp {
     }
 
     if (!this.currentCategoryPassages) return;
-    let filtered = [...this.currentCategoryPassages];
-    if (type === 'free') {
-      filtered = filtered.filter(p => this.isTopTwoDemoPassage(p));
-    } else if (type === '80') {
-      filtered = filtered.filter(p => (p.target_wpm || 80) <= 85);
-    } else if (type === '100') {
-      filtered = filtered.filter(p => (p.target_wpm || 80) >= 95);
-    }
-    this.renderCategoryPassagesList(filtered);
+    this._currentCatFilter = type || 'all';
+    this.renderCategoryPassagesList(this._getFilteredCategoryPassages(), true);
   }
 
-  renderCategoryPassagesList(passages) {
+  goToCategoryPage(pageNum) {
+    const p = parseInt(pageNum, 10) || 1;
+    this.currentCatPage = p;
+    this.renderCategoryPassagesList(this.currentFilteredPassages || this.currentCategoryPassages, false);
+    const anchor = document.getElementById('catDetailPassagesList');
+    if (anchor) {
+      anchor.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }
+
+  _renderCategoryPaginationBar(totalItems, pageSize, currentPage, totalPages) {
+    const pagEl = document.getElementById('catDetailPaginationBar');
+    if (!pagEl) return;
+    if (!totalItems || totalPages <= 1) {
+      pagEl.innerHTML = '';
+      pagEl.style.display = 'none';
+      return;
+    }
+
+    const isEn = this.currentLang === 'en';
+    const startItem = (currentPage - 1) * pageSize + 1;
+    const endItem = Math.min(totalItems, currentPage * pageSize);
+
+    // Build compact page number list with ellipsis when > 7 pages
+    const pages = [];
+    if (totalPages <= 7) {
+      for (let i = 1; i <= totalPages; i++) pages.push(i);
+    } else {
+      pages.push(1);
+      if (currentPage > 3) pages.push('...');
+      const fromP = Math.max(2, currentPage - 1);
+      const toP = Math.min(totalPages - 1, currentPage + 1);
+      for (let i = fromP; i <= toP; i++) pages.push(i);
+      if (currentPage < totalPages - 2) pages.push('...');
+      pages.push(totalPages);
+    }
+
+    const infoTxt = isEn
+      ? `Showing ${startItem}–${endItem} of ${totalItems} (Page ${currentPage}/${totalPages})`
+      : `दिखा रहे हैं ${startItem}–${endItem} / कुल ${totalItems} (पेज ${currentPage}/${totalPages})`;
+
+    const prevLabel = isEn ? '◀ Prev' : '◀ पिछला';
+    const nextLabel = isEn ? 'Next (20) ▶' : 'अगला पेज (20) ▶';
+
+    const btnsHtml = pages.map(pg => {
+      if (pg === '...') return '<span class="cat-page-ellipsis">…</span>';
+      return `<button type="button" class="cat-page-btn ${pg === currentPage ? 'active' : ''}" onclick="stenoApp.goToCategoryPage(${pg})">${pg}</button>`;
+    }).join('');
+
+    pagEl.style.display = 'flex';
+    pagEl.innerHTML = `
+      <div class="cat-page-info">${infoTxt}</div>
+      <div class="cat-page-controls">
+        <button type="button" class="cat-page-btn" ${currentPage <= 1 ? 'disabled' : `onclick="stenoApp.goToCategoryPage(${currentPage - 1})"`}>${prevLabel}</button>
+        ${btnsHtml}
+        <button type="button" class="cat-page-btn" ${currentPage >= totalPages ? 'disabled' : `onclick="stenoApp.goToCategoryPage(${currentPage + 1})"`}>${nextLabel}</button>
+      </div>
+    `;
+  }
+
+  renderCategoryPassagesList(passages, resetPage = false) {
     const container = document.getElementById('catDetailPassagesList');
     if (!container) return;
 
+    this.currentFilteredPassages = passages || [];
+    const pageSize = 20;
+    this.catPageSize = pageSize;
+    if (resetPage || !this.currentCatPage || this.currentCatPage < 1) {
+      this.currentCatPage = 1;
+    }
+
     if (!passages || passages.length === 0) {
+      this._renderCategoryPaginationBar(0, pageSize, 1, 1);
       container.innerHTML = `
         <div style="text-align:center; padding:45px 20px; background:var(--bg-subtle); border-radius:16px; border:1.5px dashed var(--border); margin-top:14px; grid-column:1/-1;">
           <div style="font-size:2.5rem; margin-bottom:12px;">🎧</div>
@@ -8290,11 +8447,18 @@ class StenoApp {
       return;
     }
 
+    const totalItems = passages.length;
+    const totalPages = Math.max(1, Math.ceil(totalItems / pageSize));
+    if (this.currentCatPage > totalPages) this.currentCatPage = totalPages;
+    const startIdx = (this.currentCatPage - 1) * pageSize;
+    const pagePassages = passages.slice(startIdx, startIdx + pageSize);
+
     const isEn = this.currentLang === 'en';
     const catId = Number(this.currentCategoryId || (this.currentCategoryData && this.currentCategoryData.id));
     const catPriceFallback = (this.currentCategoryData && this.currentCategoryData.price) || 49;
 
-    container.innerHTML = passages.map((p, idx) => {
+    container.innerHTML = pagePassages.map((p, localIdx) => {
+      const idx = (typeof p._viewIdx === 'number') ? p._viewIdx : (startIdx + localIdx);
       const pCatId = Number(p.category_id || catId);
       const userHasAccess = this.isUserProOrUnlocked(pCatId) || this.isUserProOrUnlocked(catId);
       const subCatObj = (this.subcategoriesCache || []).find(s => Number(s.id) === pCatId)
@@ -8426,6 +8590,8 @@ class StenoApp {
         </div>
       `;
     }).join('');
+
+    this._renderCategoryPaginationBar(totalItems, pageSize, this.currentCatPage, totalPages);
   }
 
 

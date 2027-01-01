@@ -16902,6 +16902,8 @@ body.dark .vol-progress-track,
   transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1) !important;
   position: relative !important;
   overflow: hidden !important;
+  content-visibility: auto;
+  contain-intrinsic-size: 245px;
 }
 
 .modern-dict-box:hover {
@@ -17699,6 +17701,104 @@ body.dark .sub-paid-gold-box,
   color: #b45309;
   font-size: 10px;
   font-weight: 700;
+}
+
+/* Category Dictations Pagination (20 per page) */
+.cat-pagination-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 18px 0 12px;
+  padding: 12px 16px;
+  background: var(--bg-card, #ffffff);
+  border: 1.5px solid var(--border, #e2e8f0);
+  border-radius: 14px;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+}
+.cat-page-info {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--text-muted, #475569);
+}
+.cat-page-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.cat-page-btn {
+  min-width: 36px;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1.5px solid var(--border, #cbd5e1);
+  background: var(--bg-subtle, #f8fafc);
+  color: var(--text-main, #0f172a);
+  font-size: 0.83rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.16s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.cat-page-btn:hover:not(:disabled):not(.active) {
+  border-color: #2563eb;
+  color: #2563eb;
+  background: rgba(37, 99, 235, 0.08);
+}
+.cat-page-btn.active {
+  background: linear-gradient(135deg, #2563eb, #1d4ed8);
+  color: #ffffff;
+  border-color: #1d4ed8;
+  box-shadow: 0 3px 10px rgba(37, 99, 235, 0.28);
+}
+.cat-page-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.cat-page-ellipsis {
+  padding: 0 4px;
+  color: var(--text-muted, #64748b);
+  font-weight: 800;
+  user-select: none;
+}
+body.dark-mode .cat-pagination-bar {
+  background: #1e293b;
+  border-color: #334155;
+}
+body.dark-mode .cat-page-btn {
+  background: #0f172a;
+  border-color: #334155;
+  color: #e2e8f0;
+}
+body.dark-mode .cat-page-btn.active {
+  background: #2563eb;
+  border-color: #3b82f6;
+  color: #ffffff;
+}
+@media (max-width: 640px) {
+  .cat-pagination-bar {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 10px 12px;
+    gap: 8px;
+  }
+  .cat-page-info {
+    text-align: center;
+    font-size: 0.8rem;
+  }
+  .cat-page-controls {
+    justify-content: center;
+  }
+  .cat-page-btn {
+    min-width: 32px;
+    height: 33px;
+    padding: 0 9px;
+    font-size: 0.78rem;
+  }
 }
 
 

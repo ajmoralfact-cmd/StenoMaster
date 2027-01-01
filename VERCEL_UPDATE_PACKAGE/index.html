@@ -72,7 +72,7 @@
   <link rel="apple-touch-icon" sizes="192x192" href="/assets/icon-192.png">
   <link rel="apple-touch-icon" sizes="512x512" href="/assets/icon-512.png">
 
-  <link rel="stylesheet" href="/css/style.min.css?v=34.1">
+  <link rel="stylesheet" href="/css/style.min.css?v=34.2">
 
   <!-- Shield Root Hindi Shorthand Content from Chrome / Browser Auto-Translation -->
   <script>
@@ -2103,6 +2103,7 @@
 
         <!-- Horizontal Class Cards List -->
         <div id="catDetailPassagesList" class="cat-passages-grid"></div>
+        <div id="catDetailPaginationBar" class="cat-pagination-bar" style="display:none;"></div>
 
         <!-- Sticky Floating Bottom Bar (if category is locked) -->
         <div id="catDetailStickyBar" style="display:none; position:fixed; bottom:0; left:0; right:0; background:rgba(15,23,42,0.95); backdrop-filter:blur(10px); border-top:1px solid rgba(255,255,255,0.12); padding:14px 20px; z-index:9000; box-shadow:0 -10px 25px rgba(0,0,0,0.3);">
@@ -4137,7 +4138,7 @@
   
 
   <!-- Core Shell Script (audio_player, keyboard_map, typing_engine, charts & i18n_translations are lazy-loaded on demand) -->
-  <script defer src="/js/app.min.js?v=36.6"></script>
+  <script defer src="/js/app.min.js?v=36.7"></script>
   <!-- Strict Exam Hall Anti-Cheat Warning Modal -->
   <div class="modal-overlay" id="examHallWarningModal" style="z-index:99999;" onclick="if(event.target === this) { if (window.stenoTypingEngine) stenoTypingEngine.exitExamModeFromModal(); else stenoApp.closeModal('examHallWarningModal'); }">
     <div class="modal-card" style="max-width: 480px; text-align:center; border:2px solid #ef4444; box-shadow:0 10px 40px rgba(239,68,68,0.3); position:relative; padding:28px 24px;">

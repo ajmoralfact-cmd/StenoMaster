@@ -6505,107 +6505,124 @@ def get_passages_by_category(category_id: Any, user_id: Optional[int] = None) ->
 
     now = time.time()
     cached_entry = _CATEGORY_DETAIL_CACHE.get(category_id)
-
-    if cached_entry and (now - cached_entry["timestamp"]) < _CATEGORY_DETAIL_CACHE_TTL:
-        cat_dict = cached_entry["cat_dict"]
-        p_rows = cached_entry["raw_passages"]
-        free_ids = cached_entry["free_ids"]
-    else:
-        conn = get_db()
-        c = conn.cursor()
-        c.execute("SELECT * FROM categories WHERE id = ?", (category_id,))
-        cat_row = c.fetchone()
-        if not cat_row:
-            conn.close()
-            return {"category": None, "passages": []}
-
-        cat_dict = dict(cat_row)
-        cat_dict['price'] = int(cat_dict.get('price')) if cat_dict.get('price') is not None else 49
-        cat_dict['prices'] = get_category_tier_prices(cat_dict['price'])
-
-        # Check for subcategories (e.g. 24 Volumes for Kailash Chandra)
-        c.execute("""
-            SELECT c.*,
-                   COUNT(p.id) as passage_count,
-                   COUNT(CASE WHEN p.is_premium = 0 THEN 1 END) as free_count
-            FROM categories c
-            LEFT JOIN passages p ON c.id = p.category_id AND p.status = 'published'
-            WHERE c.parent_id = ?
-            GROUP BY c.id
-            ORDER BY c.sort_order ASC, c.id ASC
-        """, (category_id,))
-        sub_rows = [dict(r) for r in c.fetchall()]
-        for s in sub_rows:
-            s['icon_emoji'] = '📖'
-            s['price'] = int(s.get('price')) if s.get('price') is not None else 49
-            s['prices'] = get_category_tier_prices(s['price'])
-        cat_dict['subcategories'] = sub_rows
-
-        c.execute("""
-            SELECT id, title, category_id, language, difficulty, target_wpm, duration_seconds,
-                   typing_system, is_premium, audio_url, created_at,
-                   ROUND(LENGTH(official_text) / 5) as word_count
-            FROM passages
-            WHERE (category_id = ? OR category_id IN (SELECT id FROM categories WHERE parent_id = ?)) AND status = 'published'
-            ORDER BY id ASC
-        """, (category_id, category_id))
-        p_rows = [dict(r) for r in c.fetchall()]
-        for p in p_rows:
-            p['word_count'] = resolve_canonical_word_count(p.get('category_id'), p.get('title'), p.get('word_count'))
-
-        # Query free passage ids in same connection: strictly top 2 of this category
-        free_ids = set([p['id'] for p in p_rows[:2]])
-        conn.close()
-
-        _CATEGORY_DETAIL_CACHE[category_id] = {
-            "timestamp": now,
-            "cat_dict": cat_dict,
-            "raw_passages": p_rows,
-            "free_ids": free_ids
-        }
-
+    shared_conn = None
     is_unlocked = False
     user_results = {}
-    if user_id:
-        cache = _USER_ATTEMPTS_CACHE.get(user_id)
-        if cache and (now - cache.get("time", 0)) < 60:
-            user_results = cache.get("data", {})
-            is_unlocked = cache.get("unlocked", {}).get(category_id, False)
+
+    try:
+        if cached_entry and (now - cached_entry["timestamp"]) < _CATEGORY_DETAIL_CACHE_TTL:
+            cat_dict = cached_entry["cat_dict"]
+            p_rows = cached_entry["raw_passages"]
+            free_ids = cached_entry["free_ids"]
         else:
+            shared_conn = get_db()
+            c = shared_conn.cursor()
+            c.execute("SELECT * FROM categories WHERE id = ?", (category_id,))
+            cat_row = c.fetchone()
+            if not cat_row:
+                return {"category": None, "passages": []}
+
+            cat_dict = dict(cat_row)
+            cat_dict['price'] = int(cat_dict.get('price')) if cat_dict.get('price') is not None else 49
+            cat_dict['prices'] = get_category_tier_prices(cat_dict['price'])
+
+            # Check for subcategories (e.g. 24 Volumes for Kailash Chandra)
+            c.execute("""
+                SELECT c.*,
+                       COUNT(p.id) as passage_count,
+                       COUNT(CASE WHEN p.is_premium = 0 THEN 1 END) as free_count
+                FROM categories c
+                LEFT JOIN passages p ON c.id = p.category_id AND p.status = 'published'
+                WHERE c.parent_id = ?
+                GROUP BY c.id
+                ORDER BY c.sort_order ASC, c.id ASC
+            """, (category_id,))
+            sub_rows = [dict(r) for r in c.fetchall()]
+            for s in sub_rows:
+                s['icon_emoji'] = '📖'
+                s['price'] = int(s.get('price')) if s.get('price') is not None else 49
+                s['prices'] = get_category_tier_prices(s['price'])
+            cat_dict['subcategories'] = sub_rows
+
+            target_cat_ids = [category_id] + [int(s['id']) for s in sub_rows if s.get('id') is not None]
+            if len(target_cat_ids) == 1:
+                cat_where = "category_id = ?"
+                cat_params = (category_id,)
+            else:
+                ph = ",".join(["?"] * len(target_cat_ids))
+                cat_where = f"category_id IN ({ph})"
+                cat_params = tuple(target_cat_ids)
+
+            # Skip reading/measuring large official_text blobs on categories whose word counts are fixed canonical
+            word_count_sql = "0 as word_count" if (len(target_cat_ids) == 1 and category_id in (126, 129, 130)) else "ROUND(LENGTH(official_text) / 5) as word_count"
+            c.execute(f"""
+                SELECT id, title, category_id, language, difficulty, target_wpm, duration_seconds,
+                       typing_system, is_premium, audio_url, created_at,
+                       {word_count_sql}
+                FROM passages
+                WHERE {cat_where} AND status = 'published'
+                ORDER BY id ASC
+            """, cat_params)
+            p_rows = [dict(r) for r in c.fetchall()]
+            for p in p_rows:
+                p['word_count'] = resolve_canonical_word_count(p.get('category_id'), p.get('title'), p.get('word_count'))
+
+            # Query free passage ids in same connection: strictly top 2 of this category
+            free_ids = set([p['id'] for p in p_rows[:2]])
+
+            _CATEGORY_DETAIL_CACHE[category_id] = {
+                "timestamp": now,
+                "cat_dict": cat_dict,
+                "raw_passages": p_rows,
+                "free_ids": free_ids
+            }
+
+        if user_id:
+            cache = _USER_ATTEMPTS_CACHE.get(user_id)
+            if cache and (now - cache.get("time", 0)) < 60:
+                user_results = cache.get("data", {})
+                is_unlocked = cache.get("unlocked", {}).get(category_id, False)
+            else:
+                try:
+                    if shared_conn is None:
+                        shared_conn = get_db()
+                    is_unlocked = is_category_unlocked_for_user(user_id, category_id, conn=shared_conn)
+                    c = shared_conn.cursor()
+                    c.execute("""
+                        SELECT passage_id, net_wpm, accuracy, error_rate, total_errors, time_taken_seconds, total_words, created_at
+                        FROM practice_attempts
+                        WHERE user_id = ? AND total_words > 0 AND time_taken_seconds >= 5
+                        ORDER BY id DESC
+                    """, (user_id,))
+                    rows = c.fetchall()
+                    for r in rows:
+                        r_dict = dict(r)
+                        pid = r_dict.get('passage_id')
+                        if pid and pid not in user_results:
+                            acc = float(r_dict.get('accuracy') or 0)
+                            wpm = float(r_dict.get('net_wpm') or 0)
+                            is_passed = bool(acc >= 90.0 and wpm >= 25.0)
+                            user_results[pid] = {
+                                'net_wpm': round(wpm, 1),
+                                'accuracy': round(acc, 1),
+                                'total_errors': int(r_dict.get('total_errors') or 0),
+                                'time_taken_seconds': int(r_dict.get('time_taken_seconds') or 0),
+                                'total_words': int(r_dict.get('total_words') or 0),
+                                'is_passed': is_passed,
+                                'created_at': r_dict.get('created_at')
+                            }
+                    if cache is None:
+                        cache = {"time": now, "data": user_results, "unlocked": {}}
+                    cache["time"] = now
+                    cache["data"] = user_results
+                    cache["unlocked"][category_id] = is_unlocked
+                    _USER_ATTEMPTS_CACHE[user_id] = cache
+                except Exception:
+                    pass
+    finally:
+        if shared_conn is not None:
             try:
-                conn = get_db()
-                is_unlocked = is_category_unlocked_for_user(user_id, category_id, conn=conn)
-                c = conn.cursor()
-                c.execute("""
-                    SELECT passage_id, net_wpm, accuracy, error_rate, total_errors, time_taken_seconds, total_words, created_at
-                    FROM practice_attempts
-                    WHERE user_id = ? AND total_words > 0 AND time_taken_seconds >= 5
-                    ORDER BY id DESC
-                """, (user_id,))
-                rows = c.fetchall()
-                conn.close()
-                for r in rows:
-                    r_dict = dict(r)
-                    pid = r_dict.get('passage_id')
-                    if pid and pid not in user_results:
-                        acc = float(r_dict.get('accuracy') or 0)
-                        wpm = float(r_dict.get('net_wpm') or 0)
-                        is_passed = bool(acc >= 90.0 and wpm >= 25.0)
-                        user_results[pid] = {
-                            'net_wpm': round(wpm, 1),
-                            'accuracy': round(acc, 1),
-                            'total_errors': int(r_dict.get('total_errors') or 0),
-                            'time_taken_seconds': int(r_dict.get('time_taken_seconds') or 0),
-                            'total_words': int(r_dict.get('total_words') or 0),
-                            'is_passed': is_passed,
-                            'created_at': r_dict.get('created_at')
-                        }
-                if cache is None:
-                    cache = {"time": now, "data": user_results, "unlocked": {}}
-                cache["time"] = now
-                cache["data"] = user_results
-                cache["unlocked"][category_id] = is_unlocked
-                _USER_ATTEMPTS_CACHE[user_id] = cache
+                shared_conn.close()
             except Exception:
                 pass
 
