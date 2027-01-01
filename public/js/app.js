@@ -859,9 +859,6 @@ class StenoApp {
         this.loadCategories().catch(() => {}),
         needsPassagesNow ? this.loadPassages().catch(() => {}) : Promise.resolve()
       ]);
-      if (!needsPassagesNow) {
-        this._scheduleDeferredPassagesLoad();
-      }
       return;
     }
 
@@ -884,9 +881,6 @@ class StenoApp {
         this.loadCategories().catch(() => {}),
         guestNeedsPassagesNow ? this.loadPassages().catch(() => {}) : Promise.resolve()
       ]);
-      if (!guestNeedsPassagesNow) {
-        this._scheduleDeferredPassagesLoad();
-      }
 
       // Check if URL specifically requested login or signup (e.g. redirected from practice studio, result CTA, or purchase)
       const urlParams = new URLSearchParams(window.location.search);
@@ -3583,7 +3577,20 @@ class StenoApp {
       }, { passive: false });
     });
 
-    // Mount typing engine
+    // Mount typing & audio engines only if already present (practice.html loads them upfront; index.html lazy-loads on demand)
+    if (window.stenoTypingEngine && window.stenoAudioPlayer) {
+      this.bindPracticeEngineHooks();
+    }
+
+    // Initial sidebar render
+    this.renderSidebarNav();
+  }
+
+  bindPracticeEngineHooks() {
+    if (this._practiceHooksBound) return;
+    if (!window.stenoTypingEngine || !window.stenoAudioPlayer) return;
+    this._practiceHooksBound = true;
+
     stenoTypingEngine.mount({
       textarea: document.getElementById('typingTextarea'),
       wordCount: document.getElementById('liveWordCount'),
@@ -3599,7 +3606,6 @@ class StenoApp {
       speedometer: document.getElementById('liveSpeedometerWidget')
     });
 
-    // Mount Audio callbacks
     stenoAudioPlayer.onTimeUpdateCallback = (current, duration) => {
       const curEl = document.getElementById('audioCurrentTime');
       const remEl = document.getElementById('audioRemainingTime');
@@ -3618,7 +3624,6 @@ class StenoApp {
       this.showToast('डिक्टेशन समाप्त! अब अपना टंकण पूरा करें और सबमिट करें। (Dictation Completed)', 'info');
     };
 
-    // Scrubber click
     const scrubberTrack = document.getElementById('scrubberTrack');
     if (scrubberTrack) {
       scrubberTrack.addEventListener('click', (e) => {
@@ -3627,9 +3632,27 @@ class StenoApp {
         stenoAudioPlayer.seek(pos * stenoAudioPlayer.duration);
       });
     }
+  }
 
-    // Initial sidebar render
-    this.renderSidebarNav();
+  async ensurePracticeEngines() {
+    if (window.stenoAudioPlayer && window.stenoTypingEngine && window.stenoKeyboardMap) {
+      this.bindPracticeEngineHooks();
+      return true;
+    }
+    if (!this._practiceEnginesPromise) {
+      this._practiceEnginesPromise = Promise.all([
+        window.stenoAudioPlayer ? Promise.resolve() : this.loadScript('/js/audio_player.min.js?v=24.2'),
+        window.stenoKeyboardMap ? Promise.resolve() : this.loadScript('/js/keyboard_map.min.js?v=8.2'),
+        window.stenoTypingEngine ? Promise.resolve() : this.loadScript('/js/typing_engine.min.js?v=24.3')
+      ]).then(() => {
+        this.bindPracticeEngineHooks();
+      }).catch((err) => {
+        console.warn('Lazy practice engines load failed:', err);
+        this._practiceEnginesPromise = null;
+      });
+    }
+    await this._practiceEnginesPromise;
+    return Boolean(window.stenoAudioPlayer && window.stenoTypingEngine);
   }
 
   goBack() {
@@ -5074,8 +5097,9 @@ class StenoApp {
     this.startPracticeWithSystem(selectedSystem);
   }
 
-  startPracticeWithSystem(selectedSystem) {
+  async startPracticeWithSystem(selectedSystem) {
     if (!this.currentPassage) return;
+    await this.ensurePracticeEngines();
     const isPassageEnglish = this.isEnglishPassage(this.currentPassage);
     if (isPassageEnglish) {
       selectedSystem = 'english';
@@ -6774,8 +6798,12 @@ class StenoApp {
     const speed = document.getElementById('settingsAudioSpeedSelect').value;
 
     this.setTheme(theme);
-    stenoTypingEngine.setTypingMode(mode);
-    stenoAudioPlayer.setSpeed(speed);
+    try {
+      localStorage.setItem('stenomaster_typing_mode', mode);
+      localStorage.setItem('stenomaster_audio_speed', speed);
+    } catch (err) {}
+    if (window.stenoTypingEngine) stenoTypingEngine.setTypingMode(mode);
+    if (window.stenoAudioPlayer) stenoAudioPlayer.setSpeed(speed);
 
     this.showToast('सेटिंग्स सुरक्षित कर ली गईं! ✅', 'success');
   }
@@ -7180,6 +7208,7 @@ class StenoApp {
   // Self Practice / Custom Audio & Text Handlers (v6.8 - ai 03 Steno Engine)
   // -------------------------------------------------------------------------
   initSelfPractice() {
+    this.ensurePracticeEngines();
     this.selfAudioMode = this.selfAudioMode || 'ai';
     const voiceSel = document.getElementById('selfAiVoiceSelect');
     if (voiceSel && !voiceSel.value) {

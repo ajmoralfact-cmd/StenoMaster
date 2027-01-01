@@ -666,7 +666,7 @@
           <span>कोर्ट डिक्टेशन सत्र • 80 WPM</span>
         </div>
 
-        <picture style="display:contents;"><source srcset="/assets/steno_vector_hero.webp" type="image/webp"><img src="/assets/steno_vector_hero.jpg" alt="Steno Master हिंदी स्टेनोग्राफी और कोर्ट रूम डिक्टेशन अभ्यास" class="auth-hero-img" width="1200" height="896" loading="lazy" decoding="async"></picture>
+        <img src="/assets/steno_vector_hero.webp" alt="Steno Master हिंदी स्टेनोग्राफी और कोर्ट रूम डिक्टेशन अभ्यास" class="auth-hero-img" width="1200" height="896" loading="lazy" decoding="async">
 
         <div class="hero-bottom-tag">
           <span>⚖️ 100% कोर्ट व SSC आशुलिपिक ओरिएंटेड</span>
@@ -1097,7 +1097,7 @@
               </div>
 
               <div class="poster-visual-right">
-                <picture style="display:contents;"><source srcset="/assets/banners/banner_demo1_male_student.webp" type="image/webp"><img src="/assets/banners/banner_demo1_male_student.jpg" alt="Steno Master पर 80 और 100 WPM हिंदी स्टेनोग्राफी व ऑनलाइन टाइपिंग अभ्यास करते विद्यार्थी" class="poster-bg-photo" width="1376" height="768" loading="eager" fetchpriority="high" decoding="async"></picture>
+                <img src="/assets/banners/banner_demo1_male_student.webp" alt="Steno Master पर 80 और 100 WPM हिंदी स्टेनोग्राफी व ऑनलाइन टाइपिंग अभ्यास करते विद्यार्थी" class="poster-bg-photo" width="1376" height="768" loading="eager" fetchpriority="high" decoding="async">
                 <div class="floating-card-top">
                   <div style="font-size: 1.6rem;">🏆</div>
                   <div>
@@ -1156,7 +1156,7 @@
               </div>
 
               <div class="poster-visual-right">
-                <picture style="display:contents;"><source srcset="/assets/banners/banner_demo2_court_workspace.webp" type="image/webp"><img src="/assets/banners/banner_demo2_court_workspace.jpg" alt="SSC Stenographer और हाई कोर्ट परीक्षा के लिए हिंदी डिक्टेशन व स्टेनोग्राफी अभ्यास स्टूडियो" class="poster-bg-photo" width="1376" height="768" loading="lazy" decoding="async"></picture>
+                <img src="/assets/banners/banner_demo2_court_workspace.webp" alt="SSC Stenographer और हाई कोर्ट परीक्षा के लिए हिंदी डिक्टेशन व स्टेनोग्राफी अभ्यास स्टूडियो" class="poster-bg-photo" width="1376" height="768" loading="lazy" decoding="async">
                 <div class="floating-card-top">
                   <div style="font-size: 1.6rem;">⚡</div>
                   <div>
@@ -1215,7 +1215,7 @@
               </div>
 
               <div class="poster-visual-right">
-                <picture style="display:contents;"><source srcset="/assets/banners/banner_demo3_selection_success.webp" type="image/webp"><img src="/assets/banners/banner_demo3_selection_success.jpg" alt="Steno Master ऑनलाइन डिक्टेशन टेस्ट से चयनित सफल स्टेनोग्राफर अभ्यर्थी" class="poster-bg-photo" width="1376" height="768" loading="lazy" decoding="async"></picture>
+                <img src="/assets/banners/banner_demo3_selection_success.webp" alt="Steno Master ऑनलाइन डिक्टेशन टेस्ट से चयनित सफल स्टेनोग्राफर अभ्यर्थी" class="poster-bg-photo" width="1376" height="768" loading="lazy" decoding="async">
                 <div class="floating-card-top">
                   <div style="font-size: 1.6rem;">📊</div>
                   <div>
@@ -4136,18 +4136,15 @@
   <!-- Cashfree Payment Gateway SDK (v3) - Defer to prevent blocking page render -->
   
 
-  <!-- Core Lightweight Scripts (charts, comparison_view & i18n_translations are lazy-loaded on demand) -->
-  <script defer src="/js/audio_player.min.js?v=24.2"></script>
-  <script defer src="/js/keyboard_map.min.js?v=8.2"></script>
-  <script defer src="/js/typing_engine.min.js?v=24.3"></script>
-  <script defer src="/js/app.min.js?v=36.5"></script>
+  <!-- Core Shell Script (audio_player, keyboard_map, typing_engine, charts & i18n_translations are lazy-loaded on demand) -->
+  <script defer src="/js/app.min.js?v=36.6"></script>
   <!-- Strict Exam Hall Anti-Cheat Warning Modal -->
-  <div class="modal-overlay" id="examHallWarningModal" style="z-index:99999;" onclick="if(event.target === this) stenoTypingEngine.exitExamModeFromModal()">
+  <div class="modal-overlay" id="examHallWarningModal" style="z-index:99999;" onclick="if(event.target === this) { if (window.stenoTypingEngine) stenoTypingEngine.exitExamModeFromModal(); else stenoApp.closeModal('examHallWarningModal'); }">
     <div class="modal-card" style="max-width: 480px; text-align:center; border:2px solid #ef4444; box-shadow:0 10px 40px rgba(239,68,68,0.3); position:relative; padding:28px 24px;">
       <!-- Small Cross (✕) Close / Exit Button -->
       <button type="button" 
               class="modal-close-btn exam-warning-close-btn" 
-              onclick="stenoTypingEngine.exitExamModeFromModal()" 
+              onclick="if (window.stenoTypingEngine) stenoTypingEngine.exitExamModeFromModal(); else stenoApp.closeModal('examHallWarningModal');" 
               title="परीक्षा हॉल मोड बंद करें और बाहर निकलें"
               style="position:absolute; top:14px; right:14px; width:34px; height:34px; border-radius:50%; background:#f3f4f6; border:1px solid #e5e7eb; color:#4b5563; font-size:1.15rem; font-weight:700; display:flex; align-items:center; justify-content:center; cursor:pointer; transition:all 0.2s; z-index:10; padding:0; line-height:1;"
               onmouseover="this.style.background='#fee2e2'; this.style.color='#dc2626'; this.style.borderColor='#fca5a5';"
