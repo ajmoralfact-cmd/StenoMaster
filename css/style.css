@@ -18065,47 +18065,56 @@ body.dark-mode .cat-page-btn.active {
 }
 
 @media (max-width: 767px), (max-device-width: 767px) {
+  html.is-mobile-device .top-header,
   .top-header {
     padding: 0 8px !important;
     gap: 4px !important;
   }
+  html.is-mobile-device .top-header .header-left,
   .top-header .header-left {
     gap: 5px !important;
     min-width: 0 !important;
   }
-  .top-header .sidebar-toggle-btn,
-  .top-header .hamburger-btn {
+  html.is-mobile-device .top-header .three-dot-btn,
+  .top-header .three-dot-btn {
     width: 30px !important;
     min-width: 30px !important;
     height: 30px !important;
   }
+  html.is-mobile-device .top-header .header-brand-logo,
   .top-header .header-brand-logo {
-    width: 24px !important;
-    height: 24px !important;
-    min-width: 24px !important;
+    width: 23px !important;
+    height: 23px !important;
+    min-width: 23px !important;
   }
+  html.is-mobile-device .top-header .header-brand-name,
   .top-header .header-brand-name {
-    font-size: 0.82rem !important;
+    font-size: 0.78rem !important;
+    letter-spacing: -0.4px !important;
   }
+  html.is-mobile-device .top-header .header-right,
   .top-header .header-right {
     gap: 4px !important;
   }
-  .top-header .plan-validity-pill {
+  html.is-mobile-device .top-header .plan-validity-pill,
+  .top-header #headerPlanValidityBadge.plan-validity-pill {
     padding: 3px 6px !important;
-    font-size: 0.64rem !important;
+    font-size: 0.63rem !important;
     gap: 2px !important;
   }
+  html.is-mobile-device .top-header .notif-btn,
   .top-header .notif-btn {
-    width: 28px !important;
-    height: 28px !important;
-    min-width: 28px !important;
+    width: 26px !important;
+    height: 26px !important;
+    min-width: 26px !important;
     padding: 0 !important;
-    font-size: 0.85rem !important;
+    font-size: 0.8rem !important;
   }
+  html.is-mobile-device .top-header .header-guest-login-btn,
   .top-header .header-guest-login-btn {
     padding: 4px 7px !important;
-    font-size: 0.68rem !important;
-    gap: 3px !important;
+    font-size: 0.66rem !important;
+    gap: 2px !important;
     flex-shrink: 0 !important;
   }
   .mobile-dashboard-section {
