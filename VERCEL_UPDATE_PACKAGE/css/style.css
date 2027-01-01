@@ -13671,8 +13671,8 @@ eft: 12px;
 .poster-slides-container {
   position: relative;
   width: 100%;
-  height: 250px;
-  min-height: 250px;
+  height: 192px;
+  min-height: 192px;
 }
 
 .poster-slide {
@@ -13749,7 +13749,7 @@ eft: 12px;
 /* Left Content - Slim & Compact */
 .poster-content-left {
   flex: 1.25;
-  padding: 14px 24px 10px 24px;
+  padding: 10px 22px;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -13757,38 +13757,39 @@ eft: 12px;
 }
 
 .poster-headline {
-  font-size: 1.35rem;
+  font-size: 1.18rem;
   font-weight: 900;
-  line-height: 1.22;
+  line-height: 1.2;
   color: #0f172a;
-  letter-spacing: -0.4px;
-  margin-bottom: 5px;
+  letter-spacing: -0.35px;
+  margin-bottom: 4px;
 }
 
 .poster-gold-line {
-  width: 30px;
-  height: 3px;
+  width: 28px;
+  height: 2.5px;
   background: #f59e0b;
   border-radius: 3px;
-  margin-bottom: 7px;
+  margin-bottom: 5px;
 }
 
 .poster-feature-list {
   display: flex;
   flex-direction: column;
-  gap: 5px;
-  margin-bottom: 8px;
+  gap: 4px;
+  margin-bottom: 6px;
   max-width: 480px;
 }
 
 .poster-feature-pill {
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 8px;
   background: rgba(255, 255, 255, 0.92);
   border: 1px solid rgba(219, 234, 254, 0.85);
-  border-radius: 10px;
-  padding: 4px 10px;
+  border-radius: 8px;
+  padding: 3px 9px;
+  font-size: 0.77rem;
   backdrop-filter: blur(8px);
   box-shadow: 0 1px 4px rgba(37, 99, 235, 0.04);
   transition: transform 0.15s ease;
@@ -17799,6 +17800,368 @@ body.dark-mode .cat-page-btn.active {
     padding: 0 9px;
     font-size: 0.78rem;
   }
+}
+
+/* ==========================================================================
+   Homepage High-Conversion 1-Click Free Test Launchpad & Zero-State UI
+   ========================================================================== */
+.zero-state-hidden {
+  display: none !important;
+}
+
+.plan-validity-pill.free-demo-pill {
+  background: linear-gradient(135deg, #10b981, #2563eb) !important;
+  color: #ffffff !important;
+  border-color: transparent !important;
+  box-shadow: 0 3px 10px rgba(16, 185, 129, 0.25) !important;
+}
+
+.home-live-pulse-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: rgba(16, 185, 129, 0.1);
+  border: 1px solid rgba(16, 185, 129, 0.28);
+  color: #047857;
+  font-size: 0.76rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.pulse-dot-green {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #10b981;
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
+  flex-shrink: 0;
+}
+
+.quick-free-launchpad {
+  background: var(--bg-card, #ffffff);
+  border: 1.5px solid #dbeafe;
+  border-radius: 16px;
+  padding: 12px 14px;
+  margin-bottom: 12px;
+  box-shadow: 0 4px 16px rgba(37, 99, 235, 0.06);
+}
+.qft-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+.qft-title-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.96rem;
+}
+.qft-title-row h3 {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: var(--text-main, #0f172a);
+}
+.qft-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+.qft-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 12px;
+  border-radius: 12px;
+  border: 1.5px solid transparent;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  font-family: inherit;
+}
+.qft-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 14px rgba(15, 23, 42, 0.08);
+}
+.qft-card-top {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+}
+.qft-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.1rem;
+  flex-shrink: 0;
+  background: rgba(255, 255, 255, 0.85);
+}
+.qft-meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.qft-meta strong {
+  font-size: 0.86rem;
+  font-weight: 800;
+  color: #0f172a;
+  line-height: 1.25;
+}
+.qft-meta small {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #475569;
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.qft-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: 7px 10px;
+  border-radius: 8px;
+  color: #ffffff;
+  font-size: 0.79rem;
+  font-weight: 800;
+}
+.qft-blue { background: #eff6ff; border-color: #bfdbfe; }
+.qft-blue .qft-btn { background: #2563eb; }
+.qft-indigo { background: #eef2ff; border-color: #c7d2fe; }
+.qft-indigo .qft-btn { background: #4f46e5; }
+.qft-emerald { background: #ecfdf5; border-color: #a7f3d0; }
+.qft-emerald .qft-btn { background: #059669; }
+.qft-amber { background: #fffbeb; border-color: #fde68a; }
+.qft-amber .qft-btn { background: #d97706; }
+
+/* Poster CTA Row */
+.poster-cta-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+  flex-wrap: wrap;
+}
+.poster-cta-primary {
+  padding: 7px 15px;
+  border-radius: 9px;
+  border: none;
+  background: linear-gradient(135deg, #10b981, #059669);
+  color: #ffffff;
+  font-size: 0.82rem;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 3px 10px rgba(16, 185, 129, 0.28);
+}
+.poster-cta-primary:hover { filter: brightness(1.06); }
+.poster-cta-secondary {
+  padding: 6px 12px;
+  border-radius: 9px;
+  border: 1.5px solid #cbd5e1;
+  background: rgba(255, 255, 255, 0.92);
+  color: #0f172a;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* Zero-State Challenge Banner */
+.zero-state-challenge-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 16px;
+  margin-bottom: 14px;
+  border-radius: 14px;
+  background: linear-gradient(90deg, #eff6ff 0%, #f0fdf4 100%);
+  border: 1.5px solid #bfdbfe;
+  box-shadow: 0 3px 10px rgba(37, 99, 235, 0.06);
+}
+.zsc-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.zsc-target-icon {
+  font-size: 1.25rem;
+  flex-shrink: 0;
+}
+.zsc-copy {
+  font-size: 0.85rem;
+  color: #1e293b;
+  line-height: 1.35;
+}
+.zsc-btn {
+  padding: 8px 14px;
+  border-radius: 10px;
+  border: none;
+  background: #2563eb;
+  color: #ffffff;
+  font-size: 0.8rem;
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+  flex-shrink: 0;
+  box-shadow: 0 3px 10px rgba(37, 99, 235, 0.25);
+}
+
+/* Mobile Compact Circles + CSS-Only Promo Strip */
+.mobile-compact-circles-row {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+  margin: 4px 0 12px 0;
+}
+.mobile-compact-promo-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 14px;
+  margin-bottom: 14px;
+  border-radius: 14px;
+  background: linear-gradient(110deg, #eff6ff 0%, #ecfdf5 100%);
+  border: 1.5px solid #bfdbfe;
+}
+.mcps-title {
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: #0f172a;
+  margin-bottom: 6px;
+}
+.mcps-cta {
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: none;
+  background: linear-gradient(135deg, #10b981, #059669);
+  color: #ffffff;
+  font-size: 0.76rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+.mcps-badge-art {
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  text-align: center;
+  font-size: 0.74rem;
+  font-weight: 900;
+  color: #1d4ed8;
+  line-height: 1.15;
+  flex-shrink: 0;
+}
+
+@media (max-width: 767px), (max-device-width: 767px) {
+  .mobile-dashboard-section {
+    padding-bottom: 8px !important;
+    gap: 10px !important;
+  }
+  .mwc-live-sub {
+    font-size: 0.7rem !important;
+    color: #047857 !important;
+    font-weight: 700 !important;
+  }
+  .quick-free-launchpad {
+    margin: 0 0 10px 0 !important;
+    padding: 10px !important;
+    border-radius: 14px !important;
+  }
+  #homeLaunchpadPulsePill {
+    display: none !important;
+  }
+  .qft-title-row h3 {
+    font-size: 0.86rem !important;
+  }
+  .qft-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+  }
+  .qft-card {
+    padding: 9px !important;
+    gap: 8px !important;
+  }
+  .qft-icon {
+    width: 28px !important;
+    height: 28px !important;
+    font-size: 0.95rem !important;
+  }
+  .qft-meta strong {
+    font-size: 0.78rem !important;
+  }
+  .qft-meta small {
+    font-size: 0.66rem !important;
+  }
+  .qft-btn {
+    padding: 6px 6px !important;
+    font-size: 0.72rem !important;
+  }
+  .zero-state-challenge-card {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 10px 12px;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .zsc-copy {
+    font-size: 0.77rem;
+  }
+  .zsc-btn {
+    width: 100%;
+    text-align: center;
+  }
+}
+
+/* Dark Mode for New Homepage Conversion Elements */
+body.dark-mode .quick-free-launchpad {
+  background: #1e293b;
+  border-color: #334155;
+}
+body.dark-mode .qft-title-row h3,
+body.dark-mode .qft-meta strong,
+body.dark-mode .mcps-title,
+body.dark-mode .zsc-copy {
+  color: #f1f5f9;
+}
+body.dark-mode .qft-meta small {
+  color: #cbd5e1;
+}
+body.dark-mode .qft-blue { background: rgba(37, 99, 235, 0.16); border-color: rgba(59, 130, 246, 0.35); }
+body.dark-mode .qft-indigo { background: rgba(79, 70, 229, 0.16); border-color: rgba(99, 102, 241, 0.35); }
+body.dark-mode .qft-emerald { background: rgba(5, 150, 105, 0.16); border-color: rgba(16, 185, 129, 0.35); }
+body.dark-mode .qft-amber { background: rgba(217, 119, 6, 0.16); border-color: rgba(245, 158, 11, 0.35); }
+body.dark-mode .qft-icon { background: rgba(15, 23, 42, 0.7); }
+body.dark-mode .zero-state-challenge-card,
+body.dark-mode .mobile-compact-promo-strip {
+  background: linear-gradient(90deg, rgba(30, 58, 138, 0.35), rgba(6, 78, 59, 0.35));
+  border-color: #334155;
+}
+body.dark-mode .home-live-pulse-pill {
+  background: rgba(16, 185, 129, 0.18);
+  color: #6ee7b7;
+  border-color: rgba(16, 185, 129, 0.35);
+}
+body.dark-mode .poster-cta-secondary {
+  background: #0f172a;
+  color: #e2e8f0;
+  border-color: #334155;
+}
+body.dark-mode .mcps-badge-art {
+  background: #0f172a;
+  border-color: #334155;
+  color: #93c5fd;
 }
 
 

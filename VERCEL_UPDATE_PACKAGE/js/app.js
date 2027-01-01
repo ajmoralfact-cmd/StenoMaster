@@ -845,7 +845,7 @@ class StenoApp {
         this.updateUserUI();
       }
       this.restoreRouteOnLoad();
-      this.initStatsCarousel(); this.initHeroPosterCarousel(); this.renderHorizontalCategories();
+      this.initStatsCarousel(); this.initHeroPosterCarousel(); this.renderHorizontalCategories(); this.loadHomePulse();
 
       // Parallel background refresh without blocking initial render; defer full 822-passage list unless needed immediately
       const initHash = (window.location.hash || '').toLowerCase();
@@ -873,7 +873,7 @@ class StenoApp {
       this.hideAuthGateway();
       this.updateUserUI();
       this.restoreRouteOnLoad();
-      this.initStatsCarousel(); this.initHeroPosterCarousel(); this.renderHorizontalCategories();
+      this.initStatsCarousel(); this.initHeroPosterCarousel(); this.renderHorizontalCategories(); this.loadHomePulse();
 
       // Parallel background load of categories for guest browsing; defer full passages list off critical path
       const guestNeedsPassagesNow = hash.toLowerCase().includes('classes') || hash.toLowerCase().includes('bookmarks');
@@ -1101,6 +1101,7 @@ class StenoApp {
     } else if (this._origDocTitle) {
       document.title = this._origDocTitle;
     }
+    this.syncHomeLaunchpadLang();
 
     // Update all language toggle buttons (header/nav/etc)
     document.querySelectorAll('.lang-toggle-btn').forEach(btn => {
@@ -3311,8 +3312,29 @@ class StenoApp {
       if (logoutBtn) {
         logoutBtn.style.display = isLogged ? 'inline-flex' : 'none';
       }
-      if (planBadge && (window.location.pathname.startsWith('/practice') || window.location.pathname.endsWith('practice.html'))) {
-        planBadge.style.display = isLogged ? 'inline-flex' : 'none';
+      if (planBadge) {
+        const isProHeader = Boolean(isLogged && this.user && (this.user.subscription_status === 'active' || this.user.subscription_status === 'pro' || this.user.role === 'admin'));
+        const pIcon = document.getElementById('headerPlanValidityIcon');
+        const pText = document.getElementById('headerPlanValidityText');
+        if (isProHeader) {
+          planBadge.classList.remove('free-demo-pill');
+          if (pIcon) pIcon.textContent = '👑';
+          if (pText) pText.innerHTML = isEnUi ? 'PRO<span class="hide-mobile"> Active</span>' : 'PRO<span class="hide-mobile"> सक्रिय</span>';
+          planBadge.title = isEnUi ? 'View Active Plan' : 'सक्रिय प्लान देखें';
+        } else {
+          planBadge.classList.add('free-demo-pill');
+          if (pIcon) pIcon.textContent = '🎁';
+          if (pText) pText.innerHTML = isEnUi ? 'Free Demo<span class="hide-mobile"> Test</span>' : 'फ्री डेमो<span class="hide-mobile"> शुरू करें</span>';
+          planBadge.title = isEnUi ? 'Start 1-Click Free Demo Test' : '1 क्लिक में फ्री डेमो टेस्ट शुरू करें';
+        }
+        if (window.location.pathname.startsWith('/practice') || window.location.pathname.endsWith('practice.html')) {
+          planBadge.style.display = isLogged ? 'inline-flex' : 'none';
+        }
+      }
+      if (!isLogged) {
+        this.updateZeroStateVisibility(0);
+      } else if (!this.userSummary) {
+        this.updateZeroStateVisibility(0);
       }
       if (streakBadge && (window.location.pathname.startsWith('/practice') || window.location.pathname.endsWith('practice.html'))) {
         streakBadge.style.display = isLogged ? 'inline-flex' : 'none';
@@ -3388,8 +3410,122 @@ class StenoApp {
       if (typeof this.renderSidebarNav === 'function') {
         this.renderSidebarNav();
       }
+      this.syncHomeLaunchpadLang();
     } catch (e) {
       console.warn('updateUserUI non-fatal error:', e);
+    }
+  }
+
+  handleHeaderPlanOrDemoClick() {
+    const isPro = Boolean(this.user && (this.user.subscription_status === 'active' || this.user.subscription_status === 'pro' || this.user.role === 'admin'));
+    if (isPro) {
+      this.goToPlans();
+    } else {
+      this.openPractice(1);
+    }
+  }
+
+  updateZeroStateVisibility(totalPractices = 0) {
+    const hasPractice = Number(totalPractices || 0) > 0;
+    const zCard = document.getElementById('homeZeroStateChallengeCard');
+    const contCard = document.getElementById('continuePracticeCard');
+    const desktopStats = document.getElementById('desktopStatsCarouselSection') || document.querySelector('.stats-carousel-section');
+    const mobileStats = document.getElementById('mobileReturningStatsWrap');
+
+    if (zCard) zCard.style.display = hasPractice ? 'none' : 'flex';
+    if (contCard) contCard.classList.toggle('zero-state-hidden', !hasPractice);
+    if (desktopStats) desktopStats.classList.toggle('zero-state-hidden', !hasPractice);
+    if (mobileStats) mobileStats.classList.toggle('zero-state-hidden', !hasPractice);
+  }
+
+  syncHomeLaunchpadLang() {
+    const isEn = this.currentLang === 'en';
+    const map = isEn ? {
+      qftHeading: 'Start Free Test in 1 Click (No Login Needed)',
+      qftTitle1: 'Hindi Steno 80 WPM', qftSub1: 'Ramdhari Vol 1 • Class 1', qftBtn1: '▶ Start Free',
+      qftTitle2: 'Hindi Steno 100 WPM', qftSub2: 'Speed Test • 100 WPM', qftBtn2: '▶ Start Free',
+      qftTitle3: 'English Steno 80/100', qftSub3: 'Kailash Chandra Vol 1', qftBtn3: '▶ Start Free',
+      qftTitle4: 'Typing Speed Test', qftSub4: 'Hindi / English • No Audio', qftBtn4: '▶ Start Typing',
+      zeroChallengeBtn: '▶ Start 5-Min Challenge',
+      mcpsTitle: 'Complete Shorthand Mastery • 60–160 WPM',
+      mcpsCtaBtn: '🎁 Take 1st Free Test →'
+    } : {
+      qftHeading: '1 क्लिक में फ्री टेस्ट शुरू करें (बिना लॉगिन)',
+      qftTitle1: 'हिंदी स्टेनो 80 WPM', qftSub1: 'रामधारी खंड 1 • अभ्यास 1', qftBtn1: '▶ फ्री शुरू करें',
+      qftTitle2: 'हिंदी स्टेनो 100 WPM', qftSub2: 'स्पीड टेस्ट • 100 WPM', qftBtn2: '▶ फ्री शुरू करें',
+      qftTitle3: 'English Steno 80/100', qftSub3: 'Kailash Chandra Vol 1', qftBtn3: '▶ फ्री शुरू करें',
+      qftTitle4: 'टाइपिंग स्पीड टेस्ट', qftSub4: 'हिंदी / English • बिना ऑडियो', qftBtn4: '▶ टाइपिंग शुरू',
+      zeroChallengeBtn: '▶ 5-मिनट चैलेंज शुरू करें',
+      mcpsTitle: 'Complete Shorthand Mastery • 60–160 WPM',
+      mcpsCtaBtn: '🎁 पहला फ्री टेस्ट दें →'
+    };
+    Object.keys(map).forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = map[id];
+    });
+    const zTxt = document.getElementById('zeroChallengeText');
+    if (zTxt) {
+      zTxt.innerHTML = isEn
+        ? '<strong>First Step:</strong> Complete 1 Free Dictation Test to unlock your <strong>Live WPM Speedometer, Accuracy &amp; All-India Rank</strong>'
+        : '<strong>पहला कदम:</strong> 1 फ्री डिक्टेशन टेस्ट पूरा करें और अपनी <strong>लाइव WPM स्पीडमीटर, सटीकता व ऑल-इंडिया रैंक</strong> अनलॉक करें';
+    }
+    document.querySelectorAll('.poster-cta-primary-txt').forEach(el => {
+      el.textContent = isEn ? 'Take 1st Free Test Now →' : 'पहला फ्री टेस्ट अभी दें →';
+    });
+    document.querySelectorAll('.poster-cta-sec-txt').forEach(el => {
+      el.textContent = isEn ? 'View Pro Plans (56% OFF)' : 'प्लान देखें (56% OFF)';
+    });
+    if (this._lastHomePulse) this._applyHomePulseText(this._lastHomePulse);
+  }
+
+  _applyHomePulseText(p) {
+    if (!p) return;
+    this._lastHomePulse = p;
+    const isEn = this.currentLang === 'en';
+    const total = Number(p.total_tests || 0);
+    const today = Number(p.today_tests || 0);
+    const topAcc = Number(p.top_accuracy || 0);
+    const txt = isEn
+      ? `Live: ${total}+ tests completed${today > 0 ? ` (${today} today)` : ''} • Top Accuracy: ${topAcc}%`
+      : `लाइव: ${total}+ अभ्यास पूर्ण${today > 0 ? ` (आज ${today})` : ''} • सर्वश्रेष्ठ सटीकता: ${topAcc}%`;
+    ['homePulseTextShared', 'homePulseTextDesktop'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = txt;
+    });
+    const mEl = document.getElementById('mobileHomeLivePulse');
+    if (mEl) mEl.textContent = `🟢 ${txt}`;
+  }
+
+  loadHomePulse() {
+    if (!document.getElementById('homePulseTextShared')) return;
+    try {
+      const raw = localStorage.getItem('stenomaster_home_pulse_v1');
+      if (raw) {
+        const cached = JSON.parse(raw);
+        if (cached && cached.data) {
+          this._applyHomePulseText(cached.data);
+          if (cached.ts && (Date.now() - cached.ts) < 300000) return;
+        }
+      }
+    } catch (e) {}
+
+    const runFetch = () => {
+      fetch('/api/home-pulse')
+        .then(r => (r.ok ? r.json() : null))
+        .then(data => {
+          if (data && typeof data.total_tests === 'number') {
+            this._applyHomePulseText(data);
+            try {
+              localStorage.setItem('stenomaster_home_pulse_v1', JSON.stringify({ ts: Date.now(), data }));
+            } catch (e) {}
+          }
+        })
+        .catch(() => {});
+    };
+    if (typeof requestIdleCallback === 'function') {
+      requestIdleCallback(runFetch, { timeout: 1200 });
+    } else {
+      setTimeout(runFetch, 150);
     }
   }
 
@@ -4505,6 +4641,7 @@ class StenoApp {
     const hTotalWords = document.getElementById('hStatTotalWords');
     const totalPrac = stats.total_practices || 0;
     const totalWords = stats.total_words || 0;
+    this.updateZeroStateVisibility(totalPrac);
     if (hPractices) hPractices.innerHTML = `<span class="h-stat-num">${totalPrac}</span><span class="h-stat-unit hide-mobile">${isEn ? ' Sessions' : ' सत्र'}</span>`;
     if (hPracticesSub) hPracticesSub.textContent = isEn ? 'Successfully completed dictations' : 'सफलतापूर्वक पूर्ण डिक्टेशन';
     if (hPracticesTag) hPracticesTag.textContent = isEn ? `${totalPrac} Completed` : `${totalPrac} पूर्ण`;
@@ -10340,7 +10477,7 @@ class StenoApp {
     if (!pId && this.allPassages && this.allPassages.length > 0) {
       pId = this.allPassages[0].id;
     }
-    if (!pId) pId = 47; // Default Ramdhari Gupta Khand 1 Class 1
+    if (!pId) pId = 1; // Default Ramdhari Gupta Khand 1 Class 1 (Free Demo)
     this.openPractice(pId);
   }
 

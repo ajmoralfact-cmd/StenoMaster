@@ -72,7 +72,7 @@
   <link rel="apple-touch-icon" sizes="192x192" href="/assets/icon-192.png">
   <link rel="apple-touch-icon" sizes="512x512" href="/assets/icon-512.png">
 
-  <link rel="stylesheet" href="/css/style.min.css?v=34.2">
+  <link rel="stylesheet" href="/css/style.min.css?v=34.3">
 
   <!-- Shield Root Hindi Shorthand Content from Chrome / Browser Auto-Translation -->
   <script>
@@ -742,10 +742,10 @@
         </div>
 
         <div class="header-right">
-          <!-- Live Plan Validity Badge (Top Bar) -->
-          <div class="plan-validity-pill" id="headerPlanValidityBadge" onclick="stenoApp.goToPlans()" title="प्लान स्थिति एवं सदस्यता देखें">
-            <span class="validity-icon" id="headerPlanValidityIcon">👑</span>
-            <span class="validity-text" id="headerPlanValidityText">2 फ्री<span class="hide-mobile"> कक्षाएं</span></span>
+          <!-- Live Plan Validity Badge / Free Demo CTA (Top Bar) -->
+          <div class="plan-validity-pill free-demo-pill" id="headerPlanValidityBadge" onclick="stenoApp.handleHeaderPlanOrDemoClick()" title="1 क्लिक में फ्री डेमो टेस्ट शुरू करें">
+            <span class="validity-icon" id="headerPlanValidityIcon">🎁</span>
+            <span class="validity-text" id="headerPlanValidityText">फ्री डेमो<span class="hide-mobile"> शुरू करें</span></span>
           </div>
 
           <!-- Streak Indicator -->
@@ -906,7 +906,7 @@
              MOBILE NATIVE DASHBOARD (Strictly Mobile View: <=767px)
              ================================================================= -->
         <div class="mobile-dashboard-section hide-desktop">
-          <!-- 1. Personalized Welcome Card -->
+          <!-- 1. Personalized Welcome Card + Live Activity Pulse -->
           <div class="mobile-welcome-card" id="mobileWelcomeCard">
             <div class="mwc-left">
               <div class="mwc-avatar-ring">
@@ -914,7 +914,7 @@
               </div>
               <div class="mwc-text-group">
                 <h3 class="mwc-greeting">Namaste, <span id="mwcStudentName">विद्यार्थी</span>! 👋</h3>
-                <p class="mwc-sub">आज अपनी स्टेनोग्राफी प्रैक्टिस को नेक्स्ट लेवल पर ले जाइए।</p>
+                <p class="mwc-sub mwc-live-sub" id="mobileHomeLivePulse">🟢 लाइव: 59+ अभ्यास पूर्ण • 92.8% सटीकता</p>
               </div>
             </div>
             <div class="mwc-badge" id="mwcProBadge">
@@ -922,106 +922,66 @@
             </div>
           </div>
 
-          <!-- 2. Featured Continue Practice Card -->
-          <div class="mobile-continue-card" onclick="stenoApp.continueLastPractice()" id="mobileContinuePracticeCard" title="पिछला अभ्यास जारी रखें">
-            <div class="mcc-top">
-              <span class="mcc-badge">CONTINUE PRACTICE • जारी रखें ▶</span>
-              <span class="mcc-wpm-pill" id="mccWpmTag">80 WPM</span>
-            </div>
-            <h4 class="mcc-title" id="mccPassageTitle">रामधारी गुप्ता – खंड 1</h4>
-            <div class="mcc-meta">
-              <span>🎧 हिंदी डिक्टेशन</span>
-              <span>•</span>
-              <span id="mccExerciseNum">अभ्यास 1</span>
-            </div>
-            <button type="button" class="mcc-cta-btn">
-              <span>अभ्यास जारी रखें →</span>
-            </button>
-          </div>
-
-          <!-- 3. Student Performance 2x2 Grid -->
-          <div class="mobile-perf-header">
-            <span>📊 आपकी प्रगति</span>
-          </div>
-          <div class="mobile-perf-grid">
-            <!-- 1. Avg Speed -->
-            <div class="perf-metric-card" onclick="stenoApp.navigate('my-practice')">
-              <div class="perf-metric-top">
-                <span class="perf-icon icon-speed">⚡</span>
-                <span class="perf-tag">औसत गति</span>
+          <!-- Returning Students Only (Hidden when total_practices == 0 to avoid empty 0 cards) -->
+          <div id="mobileReturningStatsWrap" class="zero-state-hidden">
+            <div class="mobile-continue-card" onclick="stenoApp.continueLastPractice()" id="mobileContinuePracticeCard" title="पिछला अभ्यास जारी रखें">
+              <div class="mcc-top">
+                <span class="mcc-badge">CONTINUE PRACTICE • जारी रखें ▶</span>
+                <span class="mcc-wpm-pill" id="mccWpmTag">80 WPM</span>
               </div>
-              <div class="perf-metric-val" id="perfAvgWpm">0.0 <small>WPM</small></div>
-              <div class="perf-metric-sub">नेट स्पीड</div>
-            </div>
-
-            <!-- 2. Accuracy -->
-            <div class="perf-metric-card" onclick="stenoApp.navigate('my-practice')">
-              <div class="perf-metric-top">
-                <span class="perf-icon icon-acc">🎯</span>
-                <span class="perf-tag">सटीकता</span>
+              <h4 class="mcc-title" id="mccPassageTitle">रामधारी गुप्ता – खंड 1</h4>
+              <div class="mcc-meta">
+                <span>🎧 हिंदी डिक्टेशन</span>
+                <span>•</span>
+                <span id="mccExerciseNum">अभ्यास 1</span>
               </div>
-              <div class="perf-metric-val" id="perfAccuracy">0.0<small>%</small></div>
-              <div class="perf-metric-sub">सटीक शब्द शुद्धता</div>
+              <button type="button" class="mcc-cta-btn">
+                <span>अभ्यास जारी रखें →</span>
+              </button>
             </div>
 
-            <!-- 3. Practice Streak -->
-            <div class="perf-metric-card" onclick="stenoApp.navigate('leaderboard')">
-              <div class="perf-metric-top">
-                <span class="perf-icon icon-streak">🔥</span>
-                <span class="perf-tag">स्ट्रीक</span>
+            <div class="mobile-perf-header" style="margin-top:12px;">
+              <span>📊 आपकी प्रगति</span>
+            </div>
+            <div class="mobile-perf-grid">
+              <div class="perf-metric-card" onclick="stenoApp.navigate('my-practice')">
+                <div class="perf-metric-top">
+                  <span class="perf-icon icon-speed">⚡</span>
+                  <span class="perf-tag">औसत गति</span>
+                </div>
+                <div class="perf-metric-val" id="perfAvgWpm">0.0 <small>WPM</small></div>
+                <div class="perf-metric-sub">नेट स्पीड</div>
               </div>
-              <div class="perf-metric-val" id="perfStreak">0 <small>दिन</small></div>
-              <div class="perf-metric-sub">नियमित अभ्यास</div>
-            </div>
-
-            <!-- 4. Completed Classes -->
-            <div class="perf-metric-card" onclick="stenoApp.navigate('classes')">
-              <div class="perf-metric-top">
-                <span class="perf-icon icon-classes">🏆</span>
-                <span class="perf-tag">पूर्ण अभ्यास</span>
+              <div class="perf-metric-card" onclick="stenoApp.navigate('my-practice')">
+                <div class="perf-metric-top">
+                  <span class="perf-icon icon-acc">🎯</span>
+                  <span class="perf-tag">सटीकता</span>
+                </div>
+                <div class="perf-metric-val" id="perfAccuracy">0.0<small>%</small></div>
+                <div class="perf-metric-sub">सटीक शब्द शुद्धता</div>
               </div>
-              <div class="perf-metric-val" id="perfCompleted">0 <small>कक्षाएं</small></div>
-              <div class="perf-metric-sub">कुल अभ्यास सत्र</div>
-            </div>
-          </div>
-
-          <!-- 4. Practice Categories (2x2 Clean Mobile Tiles) -->
-          <div class="mobile-perf-header" style="margin-top:16px;">
-            <span>📚 अभ्यास श्रेणियां</span>
-          </div>
-          <div class="mobile-categories-2x2-grid">
-            <div class="mobile-cat-tile tile-hindi" onclick="stenoApp.navigate('classes')">
-              <div class="cat-tile-icon">🎧</div>
-              <div class="cat-tile-title">हिंदी डिक्टेशन</div>
-              <div class="cat-tile-desc">रामधारी खंड 1, 2, पत्रिका व KC (822+)</div>
-              <span class="cat-tile-arrow">शुरू करें →</span>
-            </div>
-
-            <div class="mobile-cat-tile tile-english" onclick="stenoApp.navigate('self-practice')">
-              <div class="cat-tile-icon">⌨️</div>
-              <div class="cat-tile-title">सेल्फ टाइपिंग</div>
-              <div class="cat-tile-desc">स्वतंत्र टाइपिंग व फॉन्ट अभ्यास</div>
-              <span class="cat-tile-arrow">शुरू करें →</span>
-            </div>
-
-            <div class="mobile-cat-tile tile-exam" onclick="stenoApp.openPractice(47)">
-              <div class="cat-tile-icon">📜</div>
-              <div class="cat-tile-title">परीक्षा मोड</div>
-              <div class="cat-tile-desc">SSC व हाई कोर्ट रियल टेस्ट हॉल</div>
-              <span class="cat-tile-arrow">टेस्ट दें →</span>
-            </div>
-
-            <div class="mobile-cat-tile tile-perf" onclick="stenoApp.navigate('my-practice')">
-              <div class="cat-tile-icon">📊</div>
-              <div class="cat-tile-title">मेरा प्रदर्शन</div>
-              <div class="cat-tile-desc">विस्तृत इतिहास व गलती रिपोर्ट</div>
-              <span class="cat-tile-arrow">देखें →</span>
+              <div class="perf-metric-card" onclick="stenoApp.navigate('leaderboard')">
+                <div class="perf-metric-top">
+                  <span class="perf-icon icon-streak">🔥</span>
+                  <span class="perf-tag">स्ट्रीक</span>
+                </div>
+                <div class="perf-metric-val" id="perfStreak">0 <small>दिन</small></div>
+                <div class="perf-metric-sub">नियमित अभ्यास</div>
+              </div>
+              <div class="perf-metric-card" onclick="stenoApp.navigate('classes')">
+                <div class="perf-metric-top">
+                  <span class="perf-icon icon-classes">🏆</span>
+                  <span class="perf-tag">पूर्ण अभ्यास</span>
+                </div>
+                <div class="perf-metric-val" id="perfCompleted">0 <small>कक्षाएं</small></div>
+                <div class="perf-metric-sub">कुल अभ्यास सत्र</div>
+              </div>
             </div>
           </div>
         </div>
 
         <!-- Dashboard Section Title & Real-Time Sync Bar -->
-        <div class="section-header hide-mobile" style="margin-bottom: 20px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+        <div class="section-header hide-mobile" style="margin-bottom: 10px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
           <div>
             <h2 class="section-title" data-i18n="nav_dashboard">डैशबोर्ड</h2>
             <p class="section-subtitle" data-i18n="dash_welcome_sub">आपकी दैनिक स्टेनो अभ्यास प्रगति, गति एवं सटीकता का संपूर्ण विवरण</p>
@@ -1034,21 +994,86 @@
           </div>
         </div>
 
-        <!-- Mockup Style: Mobile User Greeting Header Card (Hidden for guests; populated dynamically on login) -->
-        <div class="mobile-student-greeting-card" id="mobileStudentGreetingCard" style="display:none !important; align-items:center; gap:12px; margin-bottom:14px; padding:12px 14px; background:var(--bg-card, #ffffff); border-radius:16px; border:1px solid var(--border-subtle, #e2e8f0); box-shadow:0 2px 8px rgba(0,0,0,0.03);">
-          <div class="msg-avatar-wrap" style="width:44px; height:44px; border-radius:50%; background:linear-gradient(135deg, #0284c7, #2563eb); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:1.15rem; flex-shrink:0; overflow:hidden; border:2px solid #e0e7ff;">
-            <span id="msgAvatarInitial">S</span>
+        <!-- Desktop Greeting Card + Live Social Proof Pill -->
+        <div class="mobile-student-greeting-card" id="mobileStudentGreetingCard" style="display:none !important; align-items:center; justify-content:space-between; gap:12px; margin-bottom:10px; padding:10px 14px; background:var(--bg-card, #ffffff); border-radius:14px; border:1px solid var(--border-subtle, #e2e8f0); box-shadow:0 2px 8px rgba(0,0,0,0.03);">
+          <div style="display:flex; align-items:center; gap:10px; min-width:0;">
+            <div class="msg-avatar-wrap" style="width:38px; height:38px; border-radius:50%; background:linear-gradient(135deg, #0284c7, #2563eb); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:1.02rem; flex-shrink:0; overflow:hidden; border:2px solid #e0e7ff;">
+              <span id="msgAvatarInitial">S</span>
+            </div>
+            <div style="min-width:0;">
+              <div style="display:flex; align-items:center; gap:6px;">
+                <strong id="msgUserName" style="font-size:0.96rem; color:var(--text-main, #0f172a); font-weight:800;">विद्यार्थी</strong>
+                <span>👋</span>
+                <span style="font-size:0.72rem; color:var(--text-muted, #64748b); font-weight:600;">• <span id="msgUserIdBadge">—</span></span>
+              </div>
+            </div>
           </div>
-          <div style="flex:1; min-width:0;">
-            <div style="display:flex; align-items:center; gap:6px;">
-              <strong id="msgUserName" style="font-size:1.02rem; color:var(--text-main, #0f172a); font-weight:800;">विद्यार्थी</strong>
-              <span>👋</span>
-            </div>
-            <div id="msgUserMeta" style="font-size:0.75rem; color:var(--text-muted, #64748b); font-weight:600; margin-top:1px;">
-              Student ID: <span id="msgUserIdBadge">—</span>
-            </div>
+          <div class="home-live-pulse-pill hide-mobile" id="homeGreetingPulsePill">
+            <span class="pulse-dot-green"></span>
+            <span id="homePulseTextDesktop">लाइव: 59+ अभ्यास पूर्ण • 92.8% सटीकता</span>
           </div>
         </div>
+
+        <!-- =====================================================================
+             ⚡ 1-Click Free Test Launchpad (Shared Responsive Desktop 4-Col / Mobile 2x2)
+             ===================================================================== -->
+        <section class="quick-free-launchpad" id="homeQuickFreeTests" aria-label="1 क्लिक फ्री टेस्ट">
+          <div class="qft-header">
+            <div class="qft-title-row">
+              <span>⚡</span>
+              <h3 id="qftHeading">1 क्लिक में फ्री टेस्ट शुरू करें (बिना लॉगिन)</h3>
+            </div>
+            <div class="home-live-pulse-pill" id="homeLaunchpadPulsePill">
+              <span class="pulse-dot-green"></span>
+              <span id="homePulseTextShared">लाइव: 59+ अभ्यास • 92.8% सटीकता</span>
+            </div>
+          </div>
+          <div class="qft-grid">
+            <button type="button" class="qft-card qft-blue" onclick="stenoApp.openPractice(1)">
+              <div class="qft-card-top">
+                <span class="qft-icon">🎧</span>
+                <div class="qft-meta">
+                  <strong id="qftTitle1">हिंदी स्टेनो 80 WPM</strong>
+                  <small id="qftSub1">रामधारी खंड 1 • अभ्यास 1</small>
+                </div>
+              </div>
+              <span class="qft-btn" id="qftBtn1">▶ फ्री शुरू करें</span>
+            </button>
+
+            <button type="button" class="qft-card qft-indigo" onclick="stenoApp.openPractice(860)">
+              <div class="qft-card-top">
+                <span class="qft-icon">🚀</span>
+                <div class="qft-meta">
+                  <strong id="qftTitle2">हिंदी स्टेनो 100 WPM</strong>
+                  <small id="qftSub2">स्पीड टेस्ट • 100 WPM</small>
+                </div>
+              </div>
+              <span class="qft-btn" id="qftBtn2">▶ फ्री शुरू करें</span>
+            </button>
+
+            <button type="button" class="qft-card qft-emerald" onclick="stenoApp.openPractice(331)">
+              <div class="qft-card-top">
+                <span class="qft-icon">📘</span>
+                <div class="qft-meta">
+                  <strong id="qftTitle3">English Steno 80/100</strong>
+                  <small id="qftSub3">Kailash Chandra Vol 1</small>
+                </div>
+              </div>
+              <span class="qft-btn" id="qftBtn3">▶ फ्री शुरू करें</span>
+            </button>
+
+            <button type="button" class="qft-card qft-amber" onclick="window.location.href='/hindi-typing-speed-test'">
+              <div class="qft-card-top">
+                <span class="qft-icon">⌨️</span>
+                <div class="qft-meta">
+                  <strong id="qftTitle4">टाइपिंग स्पीड टेस्ट</strong>
+                  <small id="qftSub4">हिंदी / English • बिना ऑडियो</small>
+                </div>
+              </div>
+              <span class="qft-btn" id="qftBtn4">▶ टाइपिंग शुरू</span>
+            </button>
+          </div>
+        </section>
 
         <!-- =====================================================================
              StenoMaster Hero Poster Carousel (Dashboard Exclusive - 3 Demos)
@@ -1090,9 +1115,13 @@
                   </div>
                 </div>
 
-                <div class="poster-laurel-badge">
-                  <div class="laurel-shield">#1</div>
-                  <div class="laurel-text">🏆 भारत का सर्वश्रेष्ठ हिंदी एवं अंग्रेजी आशुलिपि अभ्यास मंच</div>
+                <div class="poster-cta-row">
+                  <button type="button" class="poster-cta-primary" onclick="event.stopPropagation(); stenoApp.openPractice(1)">
+                    🎁 <span class="poster-cta-primary-txt">पहला फ्री टेस्ट अभी दें →</span>
+                  </button>
+                  <button type="button" class="poster-cta-secondary" onclick="event.stopPropagation(); stenoApp.goToPlans()">
+                    <span class="poster-cta-sec-txt">प्लान देखें (56% OFF)</span>
+                  </button>
                 </div>
               </div>
 
@@ -1149,9 +1178,13 @@
                   </div>
                 </div>
 
-                <div class="poster-laurel-badge" style="background:linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%); border-color:#86efac;">
-                  <div class="laurel-shield" style="background:#059669;">PRO</div>
-                  <div class="laurel-text">⚡ 60 → 120 WPM सर्टिफाइड स्पीड ग्रोथ गारंटी</div>
+                <div class="poster-cta-row">
+                  <button type="button" class="poster-cta-primary" onclick="event.stopPropagation(); stenoApp.openPractice(1)">
+                    🎁 <span class="poster-cta-primary-txt">पहला फ्री टेस्ट अभी दें →</span>
+                  </button>
+                  <button type="button" class="poster-cta-secondary" onclick="event.stopPropagation(); stenoApp.goToPlans()">
+                    <span class="poster-cta-sec-txt">प्लान देखें (56% OFF)</span>
+                  </button>
                 </div>
               </div>
 
@@ -1208,9 +1241,13 @@
                   </div>
                 </div>
 
-                <div class="poster-laurel-badge" style="background:linear-gradient(135deg, #faf5ff 0%, #f3e8ff 100%); border-color:#d8b4fe;">
-                  <div class="laurel-shield" style="background:#7c3aed;">AI</div>
-                  <div class="laurel-text">🤖 लाइव स्कोरकार्ड, नेट WPM व ऑल-इंडिया रैंक तुरंत</div>
+                <div class="poster-cta-row">
+                  <button type="button" class="poster-cta-primary" onclick="event.stopPropagation(); stenoApp.openPractice(1)">
+                    🎁 <span class="poster-cta-primary-txt">पहला फ्री टेस्ट अभी दें →</span>
+                  </button>
+                  <button type="button" class="poster-cta-secondary" onclick="event.stopPropagation(); stenoApp.goToPlans()">
+                    <span class="poster-cta-sec-txt">प्लान देखें (56% OFF)</span>
+                  </button>
                 </div>
               </div>
 
@@ -1253,8 +1290,17 @@
           </div>
         </div>
 
-        <!-- Mobile Testbook-Style 5 Quick Action Circles (Visible strictly on mobile) -->
-        <div class="mobile-quick-circles-row hide-desktop" id="mobileQuickCirclesRow">
+        <!-- Zero-State "First 5-Min Challenge" Banner (Shown when user has 0 tests, replaces empty 0 stat cards) -->
+        <div class="zero-state-challenge-card" id="homeZeroStateChallengeCard">
+          <div class="zsc-left">
+            <span class="zsc-target-icon">🎯</span>
+            <span class="zsc-copy" id="zeroChallengeText"><strong>पहला कदम:</strong> 1 फ्री डिक्टेशन टेस्ट पूरा करें और अपनी <strong>लाइव WPM स्पीडमीटर, सटीकता व ऑल-इंडिया रैंक</strong> अनलॉक करें</span>
+          </div>
+          <button type="button" class="zsc-btn" id="zeroChallengeBtn" onclick="stenoApp.openPractice(1)">▶ 5-मिनट चैलेंज शुरू करें</button>
+        </div>
+
+        <!-- Mobile Quick 5 Circles Row -->
+        <div class="mobile-compact-circles-row hide-desktop" id="mobileQuickCirclesRow">
           <div class="mobile-circle-item" onclick="stenoApp.navigate('classes')" title="सभी डिक्टेशन कक्षाएं">
             <div class="mobile-circle-icon-box circle-classes">
               <span class="circle-badge-tag badge-free">FREE</span>
@@ -1295,17 +1341,26 @@
           </div>
         </div>
 
-        <!-- Prominent 'Continue Practice' Action Card (Always Accessible) -->
-        <div class="continue-practice-card" id="continuePracticeCard" onclick="stenoApp.continueLastPractice()" style="margin-bottom:16px; padding:14px 18px; border-radius:14px; background:linear-gradient(135deg, #0284c7 0%, #1d4ed8 100%); color:#ffffff; display:flex; align-items:center; justify-content:space-between; gap:12px; box-shadow:0 6px 18px rgba(2, 132, 199, 0.25); cursor:pointer; transition:transform 0.15s ease;">
+        <!-- Slim CSS-Only Mobile Promo Strip (No heavy image decode) -->
+        <div class="mobile-compact-promo-strip hide-desktop" id="mobileCompactPromoStrip">
+          <div class="mcps-left">
+            <div class="mcps-title" id="mcpsTitle">Complete Shorthand Mastery • 60–160 WPM</div>
+            <button type="button" class="mcps-cta" id="mcpsCtaBtn" onclick="stenoApp.openPractice(1)">🎁 पहला फ्री टेस्ट दें →</button>
+          </div>
+          <div class="mcps-badge-art" aria-hidden="true">🎧 80–160<br><small>WPM</small></div>
+        </div>
+
+        <!-- Prominent 'Continue Practice' Action Card (Shown for returning students with >=1 attempt) -->
+        <div class="continue-practice-card zero-state-hidden" id="continuePracticeCard" onclick="stenoApp.continueLastPractice()" style="margin-bottom:14px; padding:12px 18px; border-radius:14px; background:linear-gradient(135deg, #0284c7 0%, #1d4ed8 100%); color:#ffffff; display:flex; align-items:center; justify-content:space-between; gap:12px; box-shadow:0 6px 18px rgba(2, 132, 199, 0.25); cursor:pointer; transition:transform 0.15s ease;">
           <div style="display:flex; align-items:center; gap:12px; min-width:0;">
-            <div style="width:44px; height:44px; min-width:44px; border-radius:12px; background:rgba(255,255,255,0.18); display:flex; align-items:center; justify-content:center; font-size:1.4rem;">
+            <div style="width:40px; height:40px; min-width:40px; border-radius:12px; background:rgba(255,255,255,0.18); display:flex; align-items:center; justify-content:center; font-size:1.25rem;">
               ▶️
             </div>
             <div style="min-width:0;">
               <div style="font-size:0.72rem; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; opacity:0.9;">
                 ⚡ अगला अभ्यास जारी रखें
               </div>
-              <div id="continuePracticeTitle" style="font-size:0.98rem; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-top:2px;">
+              <div id="continuePracticeTitle" style="font-size:0.95rem; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-top:2px;">
                 रामधारी गुप्ता खंड 1 - अभ्यास 1 (80 WPM)
               </div>
             </div>
@@ -1315,8 +1370,8 @@
           </button>
         </div>
 
-        <!-- Option 3: Stats Carousel Section (Horizontal on Mobile, 2x4 Grid on Desktop) -->
-        <div class="stats-carousel-section">
+        <!-- Option 3: Stats Carousel Section (Shown once student completes >=1 test) -->
+        <div class="stats-carousel-section zero-state-hidden" id="desktopStatsCarouselSection">
           <div class="stats-carousel-header hide-desktop">
             <h3 class="stats-carousel-title" id="statsCarouselTitle">Your Progress</h3>
           </div>
@@ -4138,7 +4193,7 @@
   
 
   <!-- Core Shell Script (audio_player, keyboard_map, typing_engine, charts & i18n_translations are lazy-loaded on demand) -->
-  <script defer src="/js/app.min.js?v=36.7"></script>
+  <script defer src="/js/app.min.js?v=36.8"></script>
   <!-- Strict Exam Hall Anti-Cheat Warning Modal -->
   <div class="modal-overlay" id="examHallWarningModal" style="z-index:99999;" onclick="if(event.target === this) { if (window.stenoTypingEngine) stenoTypingEngine.exitExamModeFromModal(); else stenoApp.closeModal('examHallWarningModal'); }">
     <div class="modal-card" style="max-width: 480px; text-align:center; border:2px solid #ef4444; box-shadow:0 10px 40px rgba(239,68,68,0.3); position:relative; padding:28px 24px;">

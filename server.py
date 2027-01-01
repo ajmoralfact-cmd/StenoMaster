@@ -724,6 +724,11 @@ class StenoMasterHandler(http.server.SimpleHTTPRequestHandler):
             self._send_json(200, summary)
             return
 
+        if path == '/api/home-pulse':
+            pulse = db.get_home_pulse()
+            self._send_json(200, pulse, cache_control='public, max-age=120, stale-while-revalidate=300')
+            return
+
         if path == '/api/leaderboard':
             period = params.get('period', ['all'])[0]
             leaderboard = db.get_leaderboard(period=period)

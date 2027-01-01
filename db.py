@@ -7757,3 +7757,50 @@ def set_user_promo_code(user_id: int, promo_code: str):
     c.execute("UPDATE users SET used_promo_code = ? WHERE id = ?", (code_val, user_id))
     conn.commit()
     conn.close()
+
+
+_HOME_PULSE_CACHE = {"ts": 0.0, "data": None}
+_HOME_PULSE_TTL = 300  # 5 minutes cache for ultra-fast homepage loads
+
+
+def get_home_pulse() -> Dict[str, Any]:
+    """Return lightweight public practice pulse metrics for the homepage ticker."""
+    now = time.time()
+    if _HOME_PULSE_CACHE["data"] and (now - _HOME_PULSE_CACHE["ts"]) < _HOME_PULSE_TTL:
+        return _HOME_PULSE_CACHE["data"]
+
+    conn = get_db()
+    try:
+        c = conn.cursor()
+        c.execute("""
+            SELECT
+                COUNT(*) AS total_tests,
+                COUNT(CASE WHEN DATE(created_at) = CURRENT_DATE THEN 1 END) AS today_tests,
+                COALESCE(MAX(CASE WHEN net_wpm > 0 AND net_wpm < 180 THEN accuracy END), 0) AS top_accuracy,
+                COALESCE(MAX(CASE WHEN net_wpm > 0 AND net_wpm < 180 THEN net_wpm END), 0) AS top_wpm
+            FROM practice_attempts
+            WHERE total_words > 0
+        """)
+        row = c.fetchone()
+        r = dict(row) if row else {}
+        data = {
+            "total_tests": int(r.get("total_tests") or 0),
+            "today_tests": int(r.get("today_tests") or 0),
+            "top_accuracy": round(float(r.get("top_accuracy") or 0.0), 1),
+            "top_wpm": round(float(r.get("top_wpm") or 0.0), 1),
+        }
+        _HOME_PULSE_CACHE["ts"] = now
+        _HOME_PULSE_CACHE["data"] = data
+        return data
+    except Exception:
+        return _HOME_PULSE_CACHE["data"] or {
+            "total_tests": 0,
+            "today_tests": 0,
+            "top_accuracy": 0.0,
+            "top_wpm": 0.0,
+        }
+    finally:
+        try:
+            conn.close()
+        except Exception:
+            pass
