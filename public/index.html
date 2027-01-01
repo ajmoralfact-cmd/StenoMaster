@@ -72,7 +72,7 @@
   <link rel="apple-touch-icon" sizes="192x192" href="/assets/icon-192.png">
   <link rel="apple-touch-icon" sizes="512x512" href="/assets/icon-512.png">
 
-  <link rel="stylesheet" href="/css/style.min.css?v=34.3">
+  <link rel="stylesheet" href="/css/style.min.css?v=34.4">
 
   <!-- Shield Root Hindi Shorthand Content from Chrome / Browser Auto-Translation -->
   <script>
@@ -745,7 +745,7 @@
           <!-- Live Plan Validity Badge / Free Demo CTA (Top Bar) -->
           <div class="plan-validity-pill free-demo-pill" id="headerPlanValidityBadge" onclick="stenoApp.handleHeaderPlanOrDemoClick()" title="1 क्लिक में फ्री डेमो टेस्ट शुरू करें">
             <span class="validity-icon" id="headerPlanValidityIcon">🎁</span>
-            <span class="validity-text" id="headerPlanValidityText">फ्री डेमो<span class="hide-mobile"> शुरू करें</span></span>
+            <span class="validity-text notranslate" translate="no" id="headerPlanValidityText">फ्री डेमो</span>
           </div>
 
           <!-- Streak Indicator -->
@@ -910,7 +910,7 @@
           <div class="mobile-welcome-card" id="mobileWelcomeCard">
             <div class="mwc-left">
               <div class="mwc-avatar-ring">
-                <span id="mwcAvatarInitial">H</span>
+                <span id="mwcAvatarInitial">S</span>
               </div>
               <div class="mwc-text-group">
                 <h3 class="mwc-greeting">Namaste, <span id="mwcStudentName">विद्यार्थी</span>! 👋</h3>
@@ -918,7 +918,7 @@
               </div>
             </div>
             <div class="mwc-badge" id="mwcProBadge">
-              <span>👑 PRO</span>
+              <span>🎁 फ्री</span>
             </div>
           </div>
 
@@ -4193,7 +4193,7 @@
   
 
   <!-- Core Shell Script (audio_player, keyboard_map, typing_engine, charts & i18n_translations are lazy-loaded on demand) -->
-  <script defer src="/js/app.min.js?v=36.8"></script>
+  <script defer src="/js/app.min.js?v=36.9"></script>
   <!-- Strict Exam Hall Anti-Cheat Warning Modal -->
   <div class="modal-overlay" id="examHallWarningModal" style="z-index:99999;" onclick="if(event.target === this) { if (window.stenoTypingEngine) stenoTypingEngine.exitExamModeFromModal(); else stenoApp.closeModal('examHallWarningModal'); }">
     <div class="modal-card" style="max-width: 480px; text-align:center; border:2px solid #ef4444; box-shadow:0 10px 40px rgba(239,68,68,0.3); position:relative; padding:28px 24px;">

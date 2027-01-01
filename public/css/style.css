@@ -18065,6 +18065,21 @@ body.dark-mode .cat-page-btn.active {
 }
 
 @media (max-width: 767px), (max-device-width: 767px) {
+  .top-header {
+    padding: 0 8px !important;
+  }
+  .top-header .header-right {
+    gap: 4px !important;
+  }
+  .top-header .plan-validity-pill {
+    padding: 3px 7px !important;
+    font-size: 0.68rem !important;
+  }
+  .top-header .header-guest-login-btn {
+    padding: 5px 8px !important;
+    font-size: 0.72rem !important;
+    flex-shrink: 0 !important;
+  }
   .mobile-dashboard-section {
     padding-bottom: 8px !important;
     gap: 10px !important;

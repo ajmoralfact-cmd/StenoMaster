@@ -3287,6 +3287,7 @@ class StenoApp {
   updateUserUI() {
     try {
       const isLogged = Boolean(this.token && this.user);
+      const isEnUi = this.currentLang === 'en';
       const guestLoginBtn = document.getElementById('headerGuestLoginBtn');
       const userProfileBtn = document.getElementById('headerUserProfileBtn');
       const logoutBtn = document.getElementById('headerLogoutBtn');
@@ -3319,12 +3320,12 @@ class StenoApp {
         if (isProHeader) {
           planBadge.classList.remove('free-demo-pill');
           if (pIcon) pIcon.textContent = '👑';
-          if (pText) pText.innerHTML = isEnUi ? 'PRO<span class="hide-mobile"> Active</span>' : 'PRO<span class="hide-mobile"> सक्रिय</span>';
+          if (pText) pText.textContent = isEnUi ? 'PRO Active' : 'PRO सक्रिय';
           planBadge.title = isEnUi ? 'View Active Plan' : 'सक्रिय प्लान देखें';
         } else {
           planBadge.classList.add('free-demo-pill');
           if (pIcon) pIcon.textContent = '🎁';
-          if (pText) pText.innerHTML = isEnUi ? 'Free Demo<span class="hide-mobile"> Test</span>' : 'फ्री डेमो<span class="hide-mobile"> शुरू करें</span>';
+          if (pText) pText.textContent = isEnUi ? 'Free Demo' : 'फ्री डेमो';
           planBadge.title = isEnUi ? 'Start 1-Click Free Demo Test' : '1 क्लिक में फ्री डेमो टेस्ट शुरू करें';
         }
         if (window.location.pathname.startsWith('/practice') || window.location.pathname.endsWith('practice.html')) {
@@ -3344,7 +3345,6 @@ class StenoApp {
       }
 
       // Sync Mobile Sub-Toolbar Auth Button (Login for Guest, Logout for Logged-in User)
-      const isEnUi = this.currentLang === 'en';
       if (mobileSubAuthBtn) {
         if (isLogged) {
           if (mobileSubAuthText) mobileSubAuthText.textContent = '🚪 Logout';
@@ -3485,9 +3485,11 @@ class StenoApp {
     const total = Number(p.total_tests || 0);
     const today = Number(p.today_tests || 0);
     const topAcc = Number(p.top_accuracy || 0);
+    const enSuffix = today > 0 ? (' (' + today + ' today)') : '';
+    const hiSuffix = today > 0 ? (' (आज ' + today + ')') : '';
     const txt = isEn
-      ? `Live: ${total}+ tests completed${today > 0 ? ` (${today} today)` : ''} • Top Accuracy: ${topAcc}%`
-      : `लाइव: ${total}+ अभ्यास पूर्ण${today > 0 ? ` (आज ${today})` : ''} • सर्वश्रेष्ठ सटीकता: ${topAcc}%`;
+      ? ('Live: ' + total + '+ tests completed' + enSuffix + ' • Top Accuracy: ' + topAcc + '%')
+      : ('लाइव: ' + total + '+ अभ्यास पूर्ण' + hiSuffix + ' • सर्वश्रेष्ठ सटीकता: ' + topAcc + '%');
     ['homePulseTextShared', 'homePulseTextDesktop'].forEach(id => {
       const el = document.getElementById(id);
       if (el) el.textContent = txt;
