@@ -18376,11 +18376,29 @@ body.dark-mode .poster-cta-secondary {
 }
 #homeCategoriesList.home-categories-2col .cat-action-section {
   justify-content: flex-start !important;
-  padding-top: 4px;
+  padding-top: 6px;
   border-top: 1px dashed rgba(148, 163, 184, 0.25);
+}
+#homeCategoriesList.home-categories-2col .category-series-card .cat-action-section button.btn-secondary,
+#homeCategoriesList.home-categories-2col .category-series-card button.btn-secondary {
+  background: #ecfdf5 !important;
+  color: #047857 !important;
+  border: 1.5px solid #10b981 !important;
+  box-shadow: none !important;
+}
+body.dark-mode #homeCategoriesList.home-categories-2col .category-series-card .cat-action-section button.btn-secondary,
+body.dark-mode #homeCategoriesList.home-categories-2col .category-series-card button.btn-secondary {
+  background: rgba(16, 185, 129, 0.16) !important;
+  color: #6ee7b7 !important;
+  border-color: rgba(16, 185, 129, 0.45) !important;
 }
 
 @media (max-width: 767px), (max-device-width: 767px) {
+  .mobile-compact-circles-row {
+    width: 100% !important;
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+    justify-items: center !important;
+  }
   .home-exam-switcher-bar {
     flex-direction: column;
     align-items: stretch;
