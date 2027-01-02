@@ -801,17 +801,37 @@
         }
       }
     }
+  });
 
-    // In-Browser Hindi IME interception for Remington GAIL & Inscript
-    if (currentLang === 'hindi' && (typingMode === 'remington' || typingMode === 'inscript')) {
-      if (!e.ctrlKey && !e.altKey && !e.metaKey && e.key && e.key.length === 1) {
-        var map = typingMode === 'remington' ? REMINGTON_MAP : INSCRIPT_MAP;
-        if (Object.prototype.hasOwnProperty.call(map, e.key)) {
+  // Intercept beforeinput so Desktop, Android virtual keyboards & Chromium IME never double-insert raw ASCII
+  typingInput.addEventListener('beforeinput', function (e) {
+    if (isFinished) {
+      e.preventDefault();
+      return;
+    }
+    if (e.inputType === 'deleteContentBackward') {
+      if (backspaceMode === 'off') {
+        e.preventDefault();
+        noticeEl.textContent = '🔒 Backspace is OFF in strict exam mode.';
+        return;
+      }
+      if (backspaceMode === 'word') {
+        var pos2 = typingInput.selectionStart || 0;
+        if (pos2 === 0 || /\s/.test(typingInput.value.charAt(pos2 - 1))) {
           e.preventDefault();
-          insertHindiChar(map[e.key]);
+          noticeEl.textContent = '🔐 Word Lock: Previous completed words cannot be edited.';
+          return;
+        }
+      }
+    }
+    if (currentLang === 'hindi' && (typingMode === 'remington' || typingMode === 'inscript')) {
+      if (e.inputType === 'insertText' && e.data && e.data.length === 1 && !e.isComposing) {
+        var map = typingMode === 'remington' ? REMINGTON_MAP : INSCRIPT_MAP;
+        if (Object.prototype.hasOwnProperty.call(map, e.data)) {
+          e.preventDefault();
+          insertHindiChar(map[e.data]);
           startTimerIfNeeded();
           updateTelemetry();
-          return;
         }
       }
     }
