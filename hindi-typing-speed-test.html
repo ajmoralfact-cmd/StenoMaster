@@ -25,331 +25,7 @@
   <link rel="icon" type="image/png" href="/assets/logo.png">
   <link rel="stylesheet" href="/css/seo_landing.min.css?v=1.2">
 
-  <style>
-    @font-face {
-      font-family: 'Kruti Dev 010';
-      src: url('/assets/fonts/Kruti_Dev_010.ttf') format('truetype');
-      font-weight: normal;
-      font-style: normal;
-      font-display: swap;
-    }
-    @font-face {
-      font-family: 'Mangal';
-      src: url('/assets/fonts/Mangal.ttf') format('truetype');
-      font-weight: normal;
-      font-style: normal;
-      font-display: swap;
-    }
-
-    .ht-lang-tabs {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-    .ht-tab-group {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-    .ht-lang-btn {
-      padding: 8px 16px;
-      border-radius: 10px;
-      border: 1.5px solid var(--seo-border);
-      background: var(--seo-bg);
-      color: var(--seo-text);
-      font-size: 0.9rem;
-      font-weight: 800;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-    .ht-lang-btn.active {
-      background: linear-gradient(135deg, #2563eb, #1d4ed8);
-      color: #ffffff;
-      border-color: #1d4ed8;
-      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.24);
-    }
-
-    .ht-controls-bar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 12px;
-      padding-bottom: 12px;
-      border-bottom: 1px solid var(--seo-border);
-    }
-    .ht-control-group {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-    }
-    .ht-label {
-      font-size: 0.78rem;
-      font-weight: 800;
-      color: var(--seo-muted);
-      text-transform: uppercase;
-      letter-spacing: 0.03em;
-    }
-    .ht-select {
-      padding: 7px 11px;
-      border-radius: 9px;
-      border: 1.5px solid var(--seo-border);
-      background: var(--seo-bg);
-      color: var(--seo-text);
-      font-size: 0.85rem;
-      font-weight: 700;
-      cursor: pointer;
-      max-width: 100%;
-    }
-    .ht-pill-btn {
-      padding: 7px 12px;
-      border-radius: 9px;
-      border: 1.5px solid var(--seo-border);
-      background: var(--seo-bg);
-      color: var(--seo-text);
-      font-size: 0.82rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-    .ht-pill-btn.active {
-      background: linear-gradient(135deg, #2563eb, #1d4ed8);
-      color: #ffffff;
-      border-color: #1d4ed8;
-    }
-    .ht-pill-btn.danger-active {
-      background: #dc2626;
-      color: #ffffff;
-      border-color: #b91c1c;
-    }
-    .ht-source-banner {
-      display: none;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 8px;
-      padding: 8px 12px;
-      margin-bottom: 12px;
-      border-radius: 10px;
-      background: rgba(37, 99, 235, 0.08);
-      border: 1px solid rgba(37, 99, 235, 0.24);
-      font-size: 0.84rem;
-      font-weight: 700;
-    }
-    .ht-source-banner.open {
-      display: flex;
-    }
-    .ht-source-banner a {
-      color: #1d4ed8;
-      text-decoration: none;
-      font-weight: 800;
-    }
-    [data-theme="dark"] .ht-source-banner a {
-      color: #93c5fd;
-    }
-
-    /* Live Telemetry Strip */
-    .ht-stats-strip {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-    .ht-stat-card {
-      background: var(--seo-bg);
-      border: 1px solid var(--seo-border);
-      border-radius: 12px;
-      padding: 10px 12px;
-      text-align: center;
-    }
-    .ht-stat-card.highlight {
-      background: linear-gradient(135deg, rgba(37, 99, 235, 0.12), rgba(5, 150, 105, 0.08));
-      border-color: rgba(37, 99, 235, 0.35);
-    }
-    .ht-stat-val {
-      font-size: 1.35rem;
-      font-weight: 900;
-      color: var(--seo-primary);
-      line-height: 1.15;
-    }
-    .ht-stat-card.highlight .ht-stat-val {
-      color: #059669;
-    }
-    .ht-stat-lbl {
-      font-size: 0.74rem;
-      font-weight: 700;
-      color: var(--seo-muted);
-      margin-top: 2px;
-    }
-
-    /* Passage Reference Box */
-    .ht-passage-box {
-      background: var(--seo-bg);
-      border: 1.5px solid var(--seo-border);
-      border-radius: 12px;
-      padding: 14px 16px;
-      max-height: 205px;
-      overflow-y: auto;
-      font-family: 'Mangal', 'Noto Sans Devanagari', sans-serif;
-      font-size: 1.1rem;
-      line-height: 1.88;
-      color: var(--seo-text);
-      margin-bottom: 12px;
-      user-select: none;
-    }
-    .ht-passage-box.font-english {
-      font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
-      line-height: 1.78;
-    }
-    .ht-word {
-      display: inline-block;
-      padding: 1px 4px;
-      margin: 1px 1px;
-      border-radius: 5px;
-      transition: background 0.1s ease;
-    }
-    .ht-word.active {
-      background: rgba(37, 99, 235, 0.18);
-      color: #1d4ed8;
-      font-weight: 800;
-      outline: 1.5px solid rgba(37, 99, 235, 0.45);
-    }
-    [data-theme="dark"] .ht-word.active {
-      color: #93c5fd;
-    }
-    .ht-word.correct {
-      color: #059669;
-    }
-    .ht-word.wrong {
-      color: #dc2626;
-      text-decoration: underline wavy #dc2626;
-    }
-
-    /* Typing Area */
-    .ht-input-area {
-      width: 100%;
-      min-height: 145px;
-      padding: 14px 16px;
-      border-radius: 12px;
-      border: 2px solid var(--seo-border);
-      background: var(--seo-card);
-      color: var(--seo-text);
-      font-size: 1.14rem;
-      line-height: 1.75;
-      resize: vertical;
-      outline: none;
-      transition: border-color 0.15s ease;
-    }
-    .ht-input-area:focus {
-      border-color: var(--seo-primary);
-      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
-    }
-    .ht-input-area.font-mangal {
-      font-family: 'Mangal', 'Noto Sans Devanagari', sans-serif;
-    }
-    .ht-input-area.font-krutidev {
-      font-family: 'Kruti Dev 010', monospace;
-      font-size: 1.38rem;
-    }
-    .ht-input-area.font-english {
-      font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
-      font-size: 1.08rem;
-    }
-
-    .ht-action-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-top: 12px;
-    }
-    .ht-custom-box {
-      display: none;
-      margin-bottom: 12px;
-    }
-    .ht-custom-box.open {
-      display: block;
-    }
-    .ht-custom-textarea {
-      width: 100%;
-      min-height: 88px;
-      padding: 10px 12px;
-      border-radius: 10px;
-      border: 1.5px solid var(--seo-border);
-      background: var(--seo-card);
-      color: var(--seo-text);
-      font-family: inherit;
-      font-size: 0.98rem;
-      margin-bottom: 8px;
-    }
-
-    /* Result Scorecard */
-    .ht-result-panel {
-      display: none;
-      margin-top: 18px;
-      padding: 18px;
-      border-radius: 14px;
-      border: 2px solid #10b981;
-      background: linear-gradient(135deg, rgba(16, 185, 129, 0.08), rgba(37, 99, 235, 0.06));
-    }
-    .ht-result-panel.open {
-      display: block;
-    }
-    .ht-result-header {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-    .ht-verdict-badge {
-      padding: 6px 14px;
-      border-radius: 999px;
-      font-size: 0.85rem;
-      font-weight: 800;
-      background: #059669;
-      color: #ffffff;
-    }
-    .ht-diff-box {
-      margin-top: 12px;
-      padding: 12px 14px;
-      border-radius: 10px;
-      background: var(--seo-card);
-      border: 1px solid var(--seo-border);
-      font-family: 'Mangal', 'Noto Sans Devanagari', sans-serif;
-      font-size: 1rem;
-      line-height: 1.85;
-      max-height: 220px;
-      overflow-y: auto;
-    }
-    .ht-diff-box.font-english {
-      font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
-      line-height: 1.75;
-    }
-    .diff-ok { color: #059669; margin-right: 4px; }
-    .diff-err {
-      background: rgba(239, 68, 68, 0.14);
-      color: #b91c1c;
-      padding: 1px 5px;
-      border-radius: 4px;
-      margin-right: 5px;
-      font-weight: 700;
-    }
-    [data-theme="dark"] .diff-err { color: #fca5a5; }
-    .diff-exp { font-size: 0.82rem; color: var(--seo-muted); font-weight: 500; }
-    .ht-notice {
-      font-size: 0.84rem;
-      color: var(--seo-muted);
-      font-weight: 600;
-    }
-  </style>
+  <link rel="stylesheet" href="/css/typing-studio.min.css?v=1.0">
 
   <!-- JSON-LD Structured Data (WebApplication + BreadcrumbList + FAQPage) -->
   <script type="application/ld+json">
@@ -455,160 +131,184 @@
     </div>
   </header>
 
-  <main class="seo-container">
-    <nav class="seo-breadcrumb" aria-label="Breadcrumb">
-      <a href="/">होम (Steno Master)</a>
-      <span>›</span>
-      <a href="/hindi-steno-practice">हिंदी स्टेनो प्रैक्टिस</a>
-      <span>›</span>
-      <span>Hindi &amp; English Typing Speed Test Online</span>
-    </nav>
+  <main class="ts-container">
+    <!-- Slim 1-Line Top Bar Header (Zero-Scroll Above Fold) -->
+    <div class="ts-topbar-header">
+      <div class="ts-title-cluster">
+        <nav class="ts-breadcrumb" aria-label="Breadcrumb">
+          <a href="/">Home</a>
+          <span>›</span>
+          <a href="/hindi-steno-practice">हिंदी स्टेनो प्रैक्टिस</a>
+          <span>›</span>
+          <span>Hindi Typing Speed Test Online</span>
+        </nav>
+        <h1 class="ts-page-h1">⌨️ Hindi Typing Speed Test Online</h1>
+      </div>
 
-    <section class="seo-landing-hero">
-      <span class="seo-hero-badge">⌨️ मुफ़्त ऑनलाइन हिंदी टाइपिंग टेस्ट • Mangal Unicode &amp; Kruti Dev 010 • बिना लॉगिन</span>
-      <h1>Hindi Typing Speed Test Online (Free WPM &amp; Accuracy Test)</h1>
-      <p class="hero-lead">
-        SSC, UPSSSC, CPCT और High Court परीक्षाओं के पैटर्न पर <strong>Mangal (Unicode)</strong> व <strong>Kruti Dev 010</strong> में अपनी लाइव हिंदी टाइपिंग स्पीड जाँचें — अब वेबसाइट के वास्तविक <strong>रामधारी गुप्ता और आनंद पत्रिका</strong> गद्यांशों के साथ! (<a href="/english-typing-speed-test" style="color:var(--seo-primary); font-weight:700;">English Typing Test के लिए यहाँ क्लिक करें →</a>)
-      </p>
+      <div class="ts-top-right-controls">
+        <div class="ts-lang-switcher" role="tablist" aria-label="Typing Language">
+          <button type="button" id="tsLangBtnEn" class="ts-lang-btn" onclick="tsSetLanguage('english')">🇬🇧 English</button>
+          <button type="button" id="tsLangBtnHi" class="ts-lang-btn active" onclick="tsSetLanguage('hindi')">🇮🇳 हिंदी</button>
+        </div>
+        <select id="tsPassageSelect" class="ts-passage-select" aria-label="Select Typing Passage"></select>
+      </div>
+    </div>
+
+    <!-- Main Steno Classes-Styled Typing Studio Card -->
+    <section class="ts-editor-card" id="typingTestWorkspace">
+      <div class="ts-toolbar-top">
+        <div class="ts-rule-group">
+          <span class="ts-mini-lbl">🎯 Exam Rule:</span>
+          <div class="ts-rule-pills">
+            <button type="button" class="ts-rule-pill" onclick="tsSetExamRule('ssc_steno', this)">SSC Steno (5%/7%)</button>
+            <button type="button" class="ts-rule-pill active" onclick="tsSetExamRule('upsssc', this)">UPSSSC (25 WPM + 5%)</button>
+            <button type="button" class="ts-rule-pill" onclick="tsSetExamRule('high_court', this)">High Court (40 WPM)</button>
+          </div>
+        </div>
+
+        <div class="ts-timer-group">
+          <span class="ts-mini-lbl">⏱️ Timer:</span>
+          <div class="colorful-timer-slider" role="group" aria-label="Select Duration">
+            <button type="button" class="timer-slider-pill active" data-sec="300" onclick="tsSetDuration(300, this)">5 Min</button>
+            <button type="button" class="timer-slider-pill" data-sec="600" onclick="tsSetDuration(600, this)">10 Min</button>
+            <button type="button" class="timer-slider-pill" data-sec="900" onclick="tsSetDuration(900, this)">15 Min</button>
+            <button type="button" class="timer-slider-pill" data-sec="60" onclick="tsSetDuration(60, this)">1 Min</button>
+          </div>
+        </div>
+
+        <div class="ts-mode-group">
+          <span class="ts-mini-lbl">⌨️ Mode:</span>
+          <select id="tsModeSelect" class="ts-mode-select" aria-label="Typing Keyboard Mode">
+            <option value="mangal">Mangal Unicode (OS)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="ts-toolbar-bottom">
+        <div class="ts-controls-cluster">
+          <div class="font-size-btn-group" role="group" aria-label="Font Size">
+            <button type="button" class="font-size-btn" onclick="tsSetFontSize('dec', this)" title="Decrease Font">A-</button>
+            <button type="button" class="font-size-btn active" data-px="18" onclick="tsSetFontSize(18, this)">18</button>
+            <button type="button" class="font-size-btn" data-px="22" onclick="tsSetFontSize(22, this)">22</button>
+            <button type="button" class="font-size-btn" onclick="tsSetFontSize('inc', this)" title="Increase Font">A+</button>
+          </div>
+          <button type="button" id="tsKeyboardBtn" class="ts-ctrl-pill" onclick="tsToggleKeyboard()">⌨️ Keyboard: OFF</button>
+          <button type="button" id="tsBackspaceBtn" class="ts-ctrl-pill is-warn" onclick="tsCycleBackspace()">🔐 Backspace: Word Lock</button>
+          <button type="button" id="tsHighlightBtn" class="ts-ctrl-pill is-good" onclick="tsToggleHighlight()">👁️ Highlight: ON</button>
+          <button type="button" id="tsSoundBtn" class="ts-ctrl-pill" onclick="tsToggleSound()">🔇 Sound: OFF</button>
+          <button type="button" id="tsFocusBtn" class="ts-ctrl-pill" onclick="tsToggleFocus()">🎯 3-Line Focus</button>
+          <button type="button" class="ts-ctrl-pill" onclick="tsOpenAltCodes()">🔢 Alt Codes</button>
+        </div>
+
+        <div class="ts-live-stats-wrap">
+            <div class="live-speedometer-watch" id="liveSpeedometerWidget" title="Live Net WPM Speedometer">
+              <div class="watch-dial-wrap">
+                <svg class="watch-dial-svg" viewBox="0 0 84 62" aria-hidden="true">
+                  <defs>
+                    <linearGradient id="tsSpeedArcGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+                      <stop offset="0%" stop-color="#38bdf8"></stop>
+                      <stop offset="45%" stop-color="#10b981"></stop>
+                      <stop offset="75%" stop-color="#f59e0b"></stop>
+                      <stop offset="100%" stop-color="#a855f7"></stop>
+                    </linearGradient>
+                  </defs>
+                  <circle class="watch-bezel-ring" cx="42" cy="36" r="34"></circle>
+                  <circle class="watch-track" cx="42" cy="36" r="32" fill="none" stroke-width="5" stroke-linecap="round" stroke-dasharray="134.04 201.06" transform="rotate(150 42 36)"></circle>
+                  <circle id="liveSpeedArc" class="watch-arc" cx="42" cy="36" r="32" fill="none" stroke="url(#tsSpeedArcGrad)" stroke-width="5" stroke-linecap="round" stroke-dasharray="134.04" stroke-dashoffset="134.04" transform="rotate(150 42 36)"></circle>
+                  <g class="watch-ticks">
+                    <line x1="15" y1="51" x2="19" y2="49"></line>
+                    <line x1="10" y1="36" x2="15" y2="36"></line>
+                    <line x1="42" y1="4" x2="42" y2="9"></line>
+                    <line x1="74" y1="36" x2="69" y2="36"></line>
+                    <line x1="69" y1="51" x2="65" y2="49"></line>
+                  </g>
+                  <g id="liveSpeedNeedle" class="watch-needle" style="transform-origin: 42px 36px; transform: rotate(-120deg);">
+                    <polygon class="watch-needle-blade" points="42,10 40.3,36 43.7,36"></polygon>
+                    <circle class="watch-needle-hub" cx="42" cy="36" r="3.4"></circle>
+                  </g>
+                </svg>
+              </div>
+              <div class="watch-digital-col">
+                <div class="watch-digital-top">
+                  <strong id="liveWpmValue">0</strong>
+                  <span class="watch-unit">WPM</span>
+                </div>
+                <div class="watch-digital-bottom">
+                  <span id="liveWpmLangTag" class="watch-lang-pill ">HINDI</span>
+                  <span id="liveWpmTier" class="watch-tier-text">Ready</span>
+                </div>
+              </div>
+            </div>
+          <div class="ts-stat-pill">Words: <strong id="tsLiveWordsVal">0</strong></div>
+          <div class="ts-stat-pill">Acc: <strong id="tsLiveAccVal">100%</strong></div>
+          <div class="ts-stat-pill timer-pill" id="tsTimerPill">⏱️ <strong id="tsLiveTimeVal">05:00</strong></div>
+        </div>
+      </div>
+
+      <div class="ts-source-banner" id="tsSourceBanner">
+        <span id="tsSourceInfoText"></span>
+        <a id="tsSourceAudioLink" href="/#practice">🎧 Practice this passage with Audio Dictation →</a>
+      </div>
+
+      <div class="ts-custom-box" id="tsCustomBox">
+        <textarea id="tsCustomInput" class="ts-custom-textarea" placeholder="Paste any custom Hindi or English paragraph here..."></textarea>
+        <button type="button" class="seo-btn-secondary" onclick="tsApplyCustomPassage()" style="padding:7px 14px; font-size:0.84rem;">✅ Apply Custom Passage</button>
+      </div>
+
+      <div id="tsPassageBox" class="ts-passage-box" aria-label="Reference Passage"></div>
+
+      <textarea id="tsTypingInput" class="ts-typing-textarea" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" placeholder="यहाँ क्लिक करें और सीधे हिंदी या अंग्रेजी में टाइपिंग शुरू करें... पहली कुंजी दबाते ही टाइमर चालू हो जाएगा।"></textarea>
+
+      <div id="practiceKeyboardDrawer" style="display:none; margin-top:12px;"></div>
+
+      <div class="ts-footer-row">
+        <span class="ts-status-note" id="tsStatusNotice">✓ Auto-Saved • Timer starts on your first keystroke (5 min)</span>
+        <div class="ts-footer-btns">
+          <button type="button" class="seo-btn-secondary" onclick="tsClearDraft()" style="padding:8px 14px; font-size:0.84rem;">🧹 Clear Draft</button>
+          <button type="button" class="seo-btn-secondary" onclick="tsResetTest()" style="padding:8px 14px; font-size:0.84rem;">🔄 Restart</button>
+          <button type="button" class="seo-btn-primary" onclick="tsSubmitTest(false)" style="padding:9px 18px; font-size:0.88rem;">✅ टेस्ट सबमिट करें और रिज़ल्ट देखें</button>
+        </div>
+      </div>
+
+      <!-- Result Scorecard Panel -->
+      <div class="ts-result-panel" id="tsResultPanel">
+        <div class="ts-result-top">
+          <div>
+            <h2 style="margin:0 0 2px; font-size:1.15rem; font-weight:900;">📊 Typing Test Official Scorecard</h2>
+            <div style="font-size:0.8rem; color:var(--seo-muted,#475569);" id="tsResultSummaryText">Evaluation Ready</div>
+          </div>
+          <span class="ts-verdict-badge" id="tsVerdictBadge">Scorecard</span>
+        </div>
+
+        <div class="ts-result-metrics">
+          <div class="ts-res-card highlight"><div class="ts-res-val" id="resNetWpm">0</div><div class="ts-res-lbl">Net WPM</div></div>
+          <div class="ts-res-card"><div class="ts-res-val" id="resGrossWpm">0</div><div class="ts-res-lbl">Gross WPM</div></div>
+          <div class="ts-res-card"><div class="ts-res-val" id="resAccuracy">0%</div><div class="ts-res-lbl">Accuracy</div></div>
+          <div class="ts-res-card"><div class="ts-res-val" id="resCorrect">0</div><div class="ts-res-lbl">Correct Words</div></div>
+          <div class="ts-res-card"><div class="ts-res-val" id="resWrong" style="color:#dc2626;">0</div><div class="ts-res-lbl">Errors / Skips</div></div>
+          <div class="ts-res-card"><div class="ts-res-val"><span id="resKeystrokes">0</span> / <span id="resBackspaces">0</span></div><div class="ts-res-lbl">Keys / Backspace</div></div>
+        </div>
+
+        <div style="font-weight:800; font-size:0.84rem;">🔍 Smart LCS Word-by-Word Comparison (<span style="color:#059669;">Green = Exact</span> • <span style="color:#dc2626;">Red = Wrong [Expected]</span> • <span style="color:#b45309;">Strike = Skipped</span>)</div>
+        <div class="ts-diff-box" id="tsDiffBox"></div>
+
+        <div class="ts-footer-btns" style="margin-top:12px;">
+          <button type="button" id="tsWeakDrillBtn" class="seo-btn-primary" onclick="tsPracticeWeakWords()" style="display:none; padding:8px 16px; font-size:0.84rem; background:linear-gradient(135deg,#d97706,#b45309);">🎯 Practice Weak Words (60s Drill)</button>
+          <button type="button" class="seo-btn-secondary" onclick="window.print()" style="padding:8px 14px; font-size:0.84rem;">🖨️ Print / Save PDF</button>
+          <a id="resPracticeCta" href="/#practice" class="seo-btn-secondary" style="padding:8px 14px; font-size:0.84rem;">🎧 Audio Dictation Practice</a>
+        </div>
+      </div>
+
+      <!-- Recent Local History Strip -->
+      <div class="ts-history-card" id="tsHistoryWrap" style="display:none;">
+        <div style="font-size:0.8rem; font-weight:800;">📈 Recent Tests on This Device:</div>
+        <div class="ts-history-chips" id="tsHistoryChips"></div>
+      </div>
     </section>
 
-    <section class="seo-section-block" id="typingTestWorkspace">
-      <div class="ht-lang-tabs">
-        <div class="ht-tab-group" role="tablist" aria-label="टाइपिंग भाषा चुनें">
-          <button type="button" id="htTabHindi" class="ht-lang-btn active" onclick="setTestLanguage('hindi')">🇮🇳 हिंदी टाइपिंग टेस्ट (Mangal / Kruti Dev)</button>
-          <a href="/english-typing-speed-test" id="htTabEnglishLink" class="ht-lang-btn" style="text-decoration:none;">🇬🇧 English Typing Test →</a>
-        </div>
-        <span class="ht-notice" id="htSitePassagesBadge">⏳ वेबसाइट के वास्तविक हिंदी गद्यांश लोड हो रहे हैं...</span>
-      </div>
-
-      <div class="ht-controls-bar">
-        <div class="ht-control-group">
-          <span class="ht-label">गद्यांश:</span>
-          <select id="htPassageSelect" class="ht-select" aria-label="टाइपिंग अभ्यास गद्यांश चुनें"></select>
-
-          <div id="htModeWrap" class="ht-control-group">
-            <span class="ht-label">फ़ॉन्ट:</span>
-            <select id="htModeSelect" class="ht-select" aria-label="हिंदी टाइपिंग फ़ॉन्ट चुनें">
-              <option value="mangal">Mangal / Unicode Hindi</option>
-              <option value="krutidev">Kruti Dev 010</option>
-            </select>
-          </div>
-          <span id="htEnglishBadge" class="ht-pill-btn active" style="display:none; cursor:default;">English QWERTY</span>
-        </div>
-
-        <div class="ht-control-group">
-          <span class="ht-label">समय:</span>
-          <select id="htDurationSelect" class="ht-select" aria-label="टेस्ट समय चुनें">
-            <option value="60">1 मिनट</option>
-            <option value="120">2 मिनट</option>
-            <option value="300" selected>5 मिनट</option>
-            <option value="600">10 मिनट</option>
-            <option value="900">15 मिनट</option>
-          </select>
-          <button type="button" id="htBackspaceBtn" class="ht-pill-btn" onclick="toggleHtBackspace()">⌫ Backspace: ON</button>
-          <button type="button" class="ht-pill-btn" onclick="adjustHtFont(-1)">A-</button>
-          <button type="button" class="ht-pill-btn" onclick="adjustHtFont(1)">A+</button>
-        </div>
-      </div>
-
-      <div id="htSourceBanner" class="ht-source-banner">
-        <span id="htSourceInfoText">📘 वेबसाइट का वास्तविक गद्यांश</span>
-        <a id="htSourceAudioLink" href="/practice?id=1">🎧 इसी गद्यांश का ऑडियो डिक्टेशन टेस्ट दें →</a>
-      </div>
-
-      <div id="htCustomBox" class="ht-custom-box">
-        <textarea id="htCustomInput" class="ht-custom-textarea" placeholder="यहाँ अपना गद्यांश (हिंदी या English) पेस्ट करें और 'लागू करें' दबाएं..."></textarea>
-        <button type="button" class="ht-pill-btn active" onclick="applyCustomPassage()">✅ कस्टम गद्यांश लागू करें</button>
-      </div>
-
-      <!-- Live Telemetry Cards -->
-      <div class="ht-stats-strip">
-        <div class="ht-stat-card">
-          <div class="ht-stat-val" id="htTimerVal">05:00</div>
-          <div class="ht-stat-lbl">शेष समय</div>
-        </div>
-        <div class="ht-stat-card highlight">
-          <div class="ht-stat-val" id="htNetWpmVal">0</div>
-          <div class="ht-stat-lbl">Net WPM</div>
-        </div>
-        <div class="ht-stat-card">
-          <div class="ht-stat-val" id="htGrossWpmVal">0</div>
-          <div class="ht-stat-lbl">Gross WPM</div>
-        </div>
-        <div class="ht-stat-card">
-          <div class="ht-stat-val" id="htAccuracyVal">100%</div>
-          <div class="ht-stat-lbl">सटीकता (Accuracy)</div>
-        </div>
-        <div class="ht-stat-card">
-          <div class="ht-stat-val" id="htProgressVal">0 / 0</div>
-          <div class="ht-stat-lbl">शब्द प्रगति</div>
-        </div>
-        <div class="ht-stat-card">
-          <div class="ht-stat-val" id="htBackspaceVal">0</div>
-          <div class="ht-stat-lbl">Backspaces</div>
-        </div>
-      </div>
-
-      <!-- Reference Passage -->
-      <div id="htPassageBox" class="ht-passage-box" lang="hi" aria-label="अभ्यास संदर्भ गद्यांश"></div>
-
-      <!-- Typing Input Box -->
-      <textarea id="htTypingInput" class="ht-input-area font-mangal" lang="hi" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off"
-                placeholder="पहला अक्षर लिखते ही टाइमर स्वतः शुरू हो जाएगा... ऊपर दिए गद्यांश को देखकर टाइप करना शुरू करें।"></textarea>
-
-      <div class="ht-action-row">
-        <span class="ht-notice" id="htStatusNotice">💡 तैयार: ऊपर से गद्यांश और फ़ॉन्ट चुनें और टाइपिंग शुरू करें।</span>
-        <div class="ht-control-group">
-          <button type="button" class="ht-pill-btn" onclick="resetTypingTest()">🔄 रीसेट / नया टेस्ट</button>
-          <button type="button" id="htSubmitBtn" class="seo-btn-primary" onclick="submitTypingTest(false)">📊 स्कोरकार्ड देखें (Submit)</button>
-        </div>
-      </div>
-
-      <!-- Detailed Official Result Panel -->
-      <div id="htResultPanel" class="ht-result-panel">
-        <div class="ht-result-header">
-          <div>
-            <h2 style="margin:0; font-size:1.18rem;">📊 आपका टाइपिंग टेस्ट परिणाम</h2>
-            <div class="ht-notice" id="htResultSummaryText">टेस्ट पूरा हुआ।</div>
-          </div>
-          <span class="ht-verdict-badge" id="htVerdictBadge">मूल्यांकन</span>
-        </div>
-
-        <div class="ht-stats-strip">
-          <div class="ht-stat-card highlight">
-            <div class="ht-stat-val" id="resNetWpm">0</div>
-            <div class="ht-stat-lbl">Net WPM</div>
-          </div>
-          <div class="ht-stat-card">
-            <div class="ht-stat-val" id="resGrossWpm">0</div>
-            <div class="ht-stat-lbl">Gross WPM</div>
-          </div>
-          <div class="ht-stat-card">
-            <div class="ht-stat-val" id="resAccuracy">0%</div>
-            <div class="ht-stat-lbl">सटीकता (Accuracy)</div>
-          </div>
-          <div class="ht-stat-card">
-            <div class="ht-stat-val" id="resCorrect">0</div>
-            <div class="ht-stat-lbl">सही शब्द</div>
-          </div>
-          <div class="ht-stat-card">
-            <div class="ht-stat-val" id="resWrong">0</div>
-            <div class="ht-stat-lbl">गलत / छूटे शब्द</div>
-          </div>
-          <div class="ht-stat-card">
-            <div class="ht-stat-val" id="resKeystrokes">0</div>
-            <div class="ht-stat-lbl">कीस्ट्रोक्स (⌫ <span id="resBackspaces">0</span>)</div>
-          </div>
-        </div>
-
-        <strong style="font-size:0.9rem;">🔍 शब्द-दर-शब्द त्रुटि विश्लेषण (हरा = सही, लाल = गलती / अपेक्षित शब्द):</strong>
-        <div id="htDiffBox" class="ht-diff-box" lang="hi"></div>
-
-        <div class="seo-hero-actions" style="margin-top:14px;">
-          <a id="resPracticeCta" href="/practice?id=1" class="seo-btn-primary">🎧 इसी विषय का ऑडियो डिक्टेशन टेस्ट दें →</a>
-          <a href="/krutidev-to-mangal-converter" class="seo-btn-secondary">🔄 Kruti Dev ⇄ Mangal कन्वर्टर</a>
-        </div>
-      </div>
+    <!-- SEO Intro Moved Cleanly Below Studio (Zero-Scroll Compliant) -->
+    <section class="seo-section-block" style="padding:18px 22px; margin-bottom:20px;">
+      <p style="margin:0; font-size:0.95rem; color:var(--seo-muted,#475569); line-height:1.68;">SSC, UPSSSC, CPCT और High Court परीक्षाओं के पैटर्न पर <strong>Mangal (Remington GAIL / Inscript In-Browser IME)</strong> व <strong>Kruti Dev 010</strong> में अपनी लाइव हिंदी टाइपिंग स्पीड जाँचें — अब वेबसाइट के वास्तविक <strong>रामधारी गुप्ता और आनंद पत्रिका</strong> गद्यांशों व 3-Mode Backspace Lock के साथ! (<a href="/english-typing-speed-test" style="color:var(--seo-primary); font-weight:700;">English Typing Speed Test के लिए यहाँ क्लिक करें →</a>)</p>
     </section>
 
     <section class="seo-section-block">
@@ -684,559 +384,20 @@
   </footer>
 
   <script defer src="/js/seo_landing.min.js?v=1.2"></script>
-  <script>
-    (function () {
-      var BUILTIN_PASSAGES = {
-        hindi: [
-          {
-            key: "ssc",
-            label: "1. SSC / प्रशासनिक गद्यांश (~205 शब्द)",
-            text: "भारत एक विशाल और विविधताओं से भरा लोकतांत्रिक देश है जहाँ संविधान सभी नागरिकों को समान अधिकार और कर्तव्य प्रदान करता है। किसी भी राष्ट्र की वास्तविक प्रगति उसकी शिक्षा प्रणाली, प्रशासनिक ईमानदारी और युवाओं की कार्यकुशलता पर निर्भर करती है। सरकारी कार्यालयों में हिंदी भाषा के प्रभावी और त्वरित उपयोग को बढ़ावा देने के लिए कुशल टंककों और आशुलिपिकों की भूमिका अत्यंत महत्वपूर्ण होती है। नियमित अभ्यास, एकाग्रता और सही वर्तनी का ज्ञान किसी भी अभ्यर्थी को प्रतियोगी परीक्षाओं में सफलता दिला सकता है। समय का सही प्रबंधन करना और प्रत्येक वाक्य में विराम चिह्नों तथा मात्राओं की शुद्धता बनाए रखना एक श्रेष्ठ टंकक की पहचान है। डिजिटल युग में आधुनिक तकनीकों के साथ हिंदी टंकण की दक्षता न केवल रोजगार के नए अवसर खोलती है बल्कि जनसामान्य तक सरकारी योजनाओं की जानकारी सरलता से पहुँचाने में भी सहायक होती है। अतः विद्यार्थियों को प्रतिदिन निर्धारित समय पर शुद्धता और गति दोनों के संतुलन के साथ टंकण का अभ्यास अवश्य करना चाहिए।"
-          },
-          {
-            key: "parliament",
-            label: "2. संसदीय / बजट चर्चा (~200 शब्द)",
-            text: "अध्यक्ष महोदय, मैं आज सदन के समक्ष प्रस्तुत इस महत्वपूर्ण वित्तीय और विकासात्मक प्रस्ताव पर अपने विचार रखने के लिए खड़ा हुआ हूँ। पिछले कई वर्षों में हमारे देश ने बुनियादी ढांचे, सड़क निर्माण, रेलवे आधुनिकीकरण और ग्रामीण विद्युतीकरण के क्षेत्र में उल्लेखनीय प्रगति की है। लेकिन इसके साथ ही हमें यह भी देखना होगा कि किसानों की आय बढ़ाने, छोटे उद्योगों को सस्ता ऋण उपलब्ध कराने और बेरोजगार नौजवानों के लिए स्थायी रोजगार सृजित करने हेतु और अधिक ठोस कदम उठाने की आवश्यकता है। जब तक गांव, गरीब और मजदूर वर्ग को विकास की मुख्यधारा से नहीं जोड़ा जाएगा तब तक देश का सर्वांगीण विकास अधूरा रहेगा। शिक्षा और स्वास्थ्य सेवाओं की गुणवत्ता में सुधार करना सरकार की सर्वोच्च प्राथमिकता होनी चाहिए ताकि प्रत्येक परिवार को बिना किसी आर्थिक बोझ के बेहतर उपचार और उच्च शिक्षा प्राप्त हो सके। हम सभी सदस्यों को दलगत राजनीति से ऊपर उठकर जनहित के इन प्रमुख मुद्दों पर रचनात्मक सुझाव देने चाहिए जिससे राष्ट्र निर्माण की प्रक्रिया अधिक पारदर्शी और गतिशील बन सके।"
-          },
-          {
-            key: "digital",
-            label: "3. डिजिटल भारत व शिक्षा (~195 शब्द)",
-            text: "आधुनिक सूचना क्रांति ने शिक्षा, प्रशासन और व्यापार के पारंपरिक तरीकों को पूरी तरह बदल दिया है। आज एक विद्यार्थी दूरदराज के ग्रामीण क्षेत्र में बैठकर भी ऑनलाइन माध्यमों से उच्च स्तरीय अध्ययन सामग्री, ऑडियो डिक्टेशन और लाइव मूल्यांकन सुविधा का लाभ उठा सकता है। डिजिटल इंडिया अभियान के अंतर्गत सरकारी सेवाओं को पारदर्शी बनाने और नागरिक सुविधाओं को मोबाइल तक पहुँचाने के लिए निरंतर प्रयास किए जा रहे हैं। हालांकि तकनीकी प्रगति के साथ साइबर सुरक्षा, डेटा गोपनीयता और डिजिटल साक्षरता के प्रति जागरूकता फैलाना भी उतना ही जरूरी है। यदि युवा वर्ग तकनीक का उपयोग केवल मनोरंजन के बजाय कौशल विकास, हिंदी टंकण, स्टेनोग्राफी और प्रतियोगी परीक्षाओं की तैयारी के लिए करे तो वह आत्मनिर्भर बनकर समाज में सकारात्मक बदलाव ला सकता है। सफलता का कोई शॉर्टकट नहीं होता बल्कि प्रतिदिन किया गया अनुशासित परिश्रम ही किसी भी लक्ष्य को संभव बनाता है।"
-          }
-        ],
-        english: [
-          {
-            key: "en_ssc",
-            label: "1. SSC Stenographer & Administrative Passage (~160 words)",
-            text: "Effective public administration depends on accurate documentation, timely communication, and disciplined execution of policy decisions across every department. In modern government offices, skilled stenographers and typists play a crucial role in preparing official notes, parliamentary replies, and legal records without factual or grammatical errors. Developing reliable typing speed in English requires consistent daily practice focused on rhythm, posture, and zero-look finger placement on the home row rather than rushing through difficult words. When candidates rely excessively on the backspace key, their overall flow breaks down and accuracy drops under examination pressure. Therefore, aspirants preparing for SSC Grade C, SSC Grade D, and High Court skill tests should practice structured passages every morning with strict time limits and careful proofreading so that high net speed becomes a natural habit."
-          },
-          {
-            key: "en_legal",
-            label: "2. Parliamentary & Judicial Affairs (~155 words)",
-            text: "Mr. Speaker, Sir, I rise to support the motion regarding the strengthening of public infrastructure and digital governance across both rural and urban districts. Over the past decade, rapid expansion in transport connectivity, renewable energy capacity, and electronic service delivery has transformed how citizens interact with public institutions. At the same time, Honourable Members have rightly emphasized that equitable access to quality education, affordable healthcare, and transparent judicial processes must remain at the heart of national development. If small enterprises and young entrepreneurs receive timely credit and technical training, regional employment will grow steadily and strengthen economic self-reliance throughout the country."
-          }
-        ]
-      };
 
-      var SITE_PASSAGES = { hindi: [], english: [] };
+  <!-- Alt Codes Quick Reference Modal -->
+  <div id="tsAltCodesModal" class="ts-modal-backdrop" onclick="if(event.target===this)tsCloseAltCodes()">
+    <div class="ts-modal-card" role="dialog" aria-modal="true" aria-label="Kruti Dev Alt Codes">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3 style="margin:0; font-size:1.05rem; font-weight:900;">🔢 Kruti Dev 010 Essential Alt+Codes</h3>
+        <button type="button" class="ts-ctrl-pill" onclick="tsCloseAltCodes()">✕ Close</button>
+      </div>
+      <div class="ts-alt-grid" id="tsAltGrid"></div>
+    </div>
+  </div>
 
-      var KD_PAIRS = [
-        ['"kksZa', 'र्षों'], ['FkksZa', 'र्थों'], ['/kksZa', 'र्धों'], ["'kksZa", 'र्शों'],
-        ['"kkZ', 'र्षा'], ['FkkZ', 'र्था'], ['/kkZ', 'र्धा'], ['?kkZ', 'र्घा'], ["'kkZ", 'र्शा'],
-        ['[kkZ', 'र्खा'], ['HkkZ', 'र्भा'], ['.kkZ', 'र्णा'], ['TkkZ', 'र्झा'],
-        ['"ksZ', 'र्षे'], ['FksZ', 'र्थे'], ['/ksZ', 'र्धे'], ['?ksZ', 'र्घे'], ["'ksZ", 'र्शे'],
-        ['"khZ', 'र्षी'], ['FkhZ', 'र्थी'], ['/khZ', 'र्धी'], ['?khZ', 'र्घी'], ["'khZ", 'र्शी'],
-        ['"kZ', 'र्ष'], ['FkZ', 'र्थ'], ['/kZ', 'र्ध'], ['?kZ', 'र्घ'], ["'kZ", 'र्श'],
-        ['[kZ', 'र्ख'], ['HkZ', 'र्भ'], ['.kZ', 'र्ण'], ['TkZ', 'र्झ'],
-        ['f=k', 'त्रि'], ['f=', 'त्रि'], ['र्f', 'िर्'], ['vks', 'ओ'], ['vkS', 'औ'], ['vk', 'आ'], ['bZ', 'ई'],
-        ['?k', 'घ'], ['Tk', 'झ'], ['Fk', 'थ'], ['/k', 'ध'], ['Hk', 'भ'], ["'k", 'श'],
-        ['"k', 'ष'], ['.k', 'ण'], ['[k', 'ख'], ['a', 'ं'], ['¡', 'ँ'], ['%', 'ः'],
-        ['1', '१'], ['2', '२'], ['3', '३'], ['4', '४'], ['5', '५'], ['6', '६'], ['7', '७'], ['8', '८'], ['9', '९'], ['0', '०'],
-        ['A', '।'], ['d', 'क'], ['D', 'क्'], ['[', 'ख्'], ['x', 'ग'], ['X', 'ग्'],
-        ['?', 'घ्'], ['p', 'च'], ['P', 'च्'], ['N', 'छ'], ['t', 'ज'], ['T', 'ज्'],
-        ['V', 'ट'], ['B', 'ठ'], ['M', 'ड'], ['<', 'ढ'], ['.', 'ण्'],
-        ['r', 'त'], ['R', 'त्'], ['F', 'थ्'], ['n', 'द'], ['/', 'ध्'],
-        ['u', 'न'], ['U', 'न्'], ['i', 'प'], ['I', 'प्'], ['Q', 'फ'],
-        ['c', 'ब'], ['C', 'ब्'], ['H', 'भ्'], ['e', 'म'], ['E', 'म्'],
-        [';', 'य'], ['Y', 'य्'], ['j', 'र'], ['y', 'ल'], ['L', 'ल्'],
-        ['o', 'व'], ['O', 'व्'], ["'", 'श्'], ['"', 'ष्'], ['l', 'स'],
-        ['S', 'स्'], ['g', 'ह'], ['~', '्'], ['K', 'ज्ञ'], ['=', 'त्र'],
-        ['«', 'त्र'], ['k', 'ा'], ['h', 'ी'], ['q', 'ु'], ['w', 'ू'],
-        ['`', 'ृ'], ['s', 'े'], ['kS', 'ौ'], ['ks', 'ो'],
-        ['v', 'अ'], ['b', 'इ'], ['m', 'उ'], ['Å', 'ऊ'], ['J', 'श्र'],
-        ['&', '-'], ['-', '-'], ['^', '‘'], ['*', '’'], ['\\', '?'], ['@', '/'],
-        [']', ','], ['#', 'रु'], [':', 'रू'], ['_', 'ऋ']
-      ];
-
-      function krutiToUnicode(text) {
-        if (!text) return '';
-        var res = text;
-        for (var i = 0; i < KD_PAIRS.length; i++) {
-          res = res.split(KD_PAIRS[i][0]).join(KD_PAIRS[i][1]);
-        }
-        res = res.replace(/f([\u0915-\u0939]([\u094D][\u0915-\u0939])*)/g, '$1ि');
-        res = res.replace(/f/g, 'ि');
-        res = res.replace(/\u093e\u0947/g, 'ो').replace(/\u093e\u0948/g, 'ौ');
-        res = res.replace(/((?:[\u0915-\u0939]\u094D)*[\u0915-\u0939](?:[\u093E-\u094C])?(?:[\u0901\u0902])?)Z([\u0901\u0902])?/g, 'र्$1$2');
-        res = res.replace(/([\u0915-\u0939](?:[\u093E-\u094C])?)Z/g, 'र्$1');
-        res = res.replace(/Z/g, 'र्');
-        return res.replace(/\u25CC/g, '');
-      }
-
-      var currentLang = 'hindi';
-      var activeSitePassage = null;
-      var currentWords = [];
-      var durationSec = 300;
-      var remainingSec = 300;
-      var elapsedSec = 0;
-      var timerId = null;
-      var isRunning = false;
-      var isFinished = false;
-      var backspaceLocked = false;
-      var totalKeystrokes = 0;
-      var backspaceCount = 0;
-      var fontSizeStep = 0;
-
-      var tabHindi = document.getElementById('htTabHindi');
-      var tabEnglish = document.getElementById('htTabEnglish');
-      var passageSel = document.getElementById('htPassageSelect');
-      var modeWrap = document.getElementById('htModeWrap');
-      var modeSel = document.getElementById('htModeSelect');
-      var englishBadge = document.getElementById('htEnglishBadge');
-      var durSel = document.getElementById('htDurationSelect');
-      var customBox = document.getElementById('htCustomBox');
-      var customInput = document.getElementById('htCustomInput');
-      var passageBox = document.getElementById('htPassageBox');
-      var typingInput = document.getElementById('htTypingInput');
-      var resultPanel = document.getElementById('htResultPanel');
-      var diffBox = document.getElementById('htDiffBox');
-      var noticeEl = document.getElementById('htStatusNotice');
-      var sourceBanner = document.getElementById('htSourceBanner');
-      var sourceInfoText = document.getElementById('htSourceInfoText');
-      var sourceAudioLink = document.getElementById('htSourceAudioLink');
-      var resPracticeCta = document.getElementById('resPracticeCta');
-
-      function formatTime(sec) {
-        var m = Math.floor(sec / 60);
-        var s = sec % 60;
-        return (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
-      }
-
-      function tokenize(str) {
-        return String(str || '').trim().split(/\s+/).filter(Boolean);
-      }
-
-      function getTypedWords(rawText) {
-        var str = rawText || '';
-        if (currentLang === 'hindi' && modeSel.value === 'krutidev') {
-          str = krutiToUnicode(str);
-        }
-        return tokenize(str);
-      }
-
-      function populatePassageDropdown(selectedKey) {
-        var builtins = BUILTIN_PASSAGES[currentLang] || [];
-        var siteItems = SITE_PASSAGES[currentLang] || [];
-        passageSel.innerHTML = '';
-
-        if (siteItems.length > 0) {
-          var grpSite = document.createElement('optgroup');
-          grpSite.label = currentLang === 'hindi'
-            ? '📚 वेबसाइट के वास्तविक अभ्यास (रामधारी / आनंद / स्पेशल)'
-            : '📘 Real Website Passages (Kailash Chandra)';
-          for (var i = 0; i < siteItems.length; i++) {
-            var sp = siteItems[i];
-            var optS = document.createElement('option');
-            optS.value = 'site_' + sp.id;
-            var shortTitle = sp.title.length > 42 ? sp.title.slice(0, 42) + '...' : sp.title;
-            optS.textContent = sp.category_name + ' — ' + shortTitle + ' (' + sp.word_count + ' शब्द)';
-            grpSite.appendChild(optS);
-          }
-          passageSel.appendChild(grpSite);
-        }
-
-        var grpBuilt = document.createElement('optgroup');
-        grpBuilt.label = currentLang === 'hindi' ? '📝 मानक हिंदी अभ्यास सेट' : '📝 Standard English Practice Sets';
-        for (var j = 0; j < builtins.length; j++) {
-          var bp = builtins[j];
-          var optB = document.createElement('option');
-          optB.value = bp.key;
-          optB.textContent = bp.label;
-          grpBuilt.appendChild(optB);
-        }
-
-        var optCust = document.createElement('option');
-        optCust.value = 'custom';
-        optCust.textContent = currentLang === 'hindi' ? '✏️ कस्टम टेक्स्ट (अपना गद्यांश पेस्ट करें)' : '✏️ Custom Text (Paste Your Own English Passage)';
-        grpBuilt.appendChild(optCust);
-        passageSel.appendChild(grpBuilt);
-
-        if (selectedKey && passageSel.querySelector('option[value="' + selectedKey + '"]')) {
-          passageSel.value = selectedKey;
-        }
-      }
-
-      function applyLanguageStyling() {
-        var isEn = currentLang === 'english';
-        if (tabHindi) tabHindi.classList.toggle('active', !isEn);
-        if (tabEnglish) tabEnglish.classList.toggle('active', isEn);
-        modeWrap.style.display = isEn ? 'none' : 'flex';
-        englishBadge.style.display = isEn ? 'inline-block' : 'none';
-
-        passageBox.setAttribute('lang', isEn ? 'en' : 'hi');
-        typingInput.setAttribute('lang', isEn ? 'en' : 'hi');
-        diffBox.setAttribute('lang', isEn ? 'en' : 'hi');
-
-        passageBox.classList.toggle('font-english', isEn);
-        diffBox.classList.toggle('font-english', isEn);
-
-        typingInput.classList.remove('font-mangal', 'font-krutidev', 'font-english');
-        if (isEn) {
-          typingInput.classList.add('font-english');
-          typingInput.placeholder = 'Start typing the English passage above... Timer begins on first keystroke.';
-        } else {
-          typingInput.classList.add(modeSel.value === 'krutidev' ? 'font-krutidev' : 'font-mangal');
-          typingInput.placeholder = 'पहला अक्षर लिखते ही टाइमर स्वतः शुरू हो जाएगा... ऊपर दिए गद्यांश को देखकर हिंदी में टाइप करना शुरू करें।';
-        }
-        adjustHtFont(0);
-      }
-
-      window.setTestLanguage = function (lang, preferredKey) {
-        currentLang = (lang === 'english') ? 'english' : 'hindi';
-        applyLanguageStyling();
-        populatePassageDropdown(preferredKey);
-        loadSelectedPassage();
-      };
-
-      function renderPassageWords() {
-        passageBox.innerHTML = '';
-        var frag = document.createDocumentFragment();
-        for (var i = 0; i < currentWords.length; i++) {
-          var sp = document.createElement('span');
-          sp.className = 'ht-word' + (i === 0 ? ' active' : '');
-          sp.id = 'htw_' + i;
-          sp.textContent = currentWords[i];
-          frag.appendChild(sp);
-          frag.appendChild(document.createTextNode(' '));
-        }
-        passageBox.appendChild(frag);
-      }
-
-      function loadSelectedPassage() {
-        var key = passageSel.value;
-        customBox.classList.toggle('open', key === 'custom');
-        activeSitePassage = null;
-        var raw = '';
-
-        if (key === 'custom') {
-          var defText = (BUILTIN_PASSAGES[currentLang] && BUILTIN_PASSAGES[currentLang][0].text) || '';
-          raw = customInput.value.trim() || defText;
-        } else if (key.indexOf('site_') === 0) {
-          var pid = parseInt(key.slice(5), 10);
-          var list = SITE_PASSAGES[currentLang] || [];
-          for (var i = 0; i < list.length; i++) {
-            if (list[i].id === pid) {
-              activeSitePassage = list[i];
-              raw = list[i].text;
-              break;
-            }
-          }
-        }
-
-        if (!raw) {
-          var bList = BUILTIN_PASSAGES[currentLang] || [];
-          for (var j = 0; j < bList.length; j++) {
-            if (bList[j].key === key) {
-              raw = bList[j].text;
-              break;
-            }
-          }
-          if (!raw && bList.length) raw = bList[0].text;
-        }
-
-        if (activeSitePassage) {
-          sourceBanner.classList.add('open');
-          sourceInfoText.textContent = '📚 वेबसाइट गद्यांश: ' + activeSitePassage.category_name + ' • ' + activeSitePassage.title;
-          sourceAudioLink.href = '/practice?id=' + activeSitePassage.id;
-          resPracticeCta.href = '/practice?id=' + activeSitePassage.id;
-          resPracticeCta.textContent = '🎧 इसी गद्यांश का ऑडियो डिक्टेशन टेस्ट दें →';
-        } else {
-          sourceBanner.classList.remove('open');
-          var fallbackId = currentLang === 'english' ? 332 : 1;
-          resPracticeCta.href = '/practice?id=' + fallbackId;
-          resPracticeCta.textContent = currentLang === 'english'
-            ? '🎧 Kailash Chandra Audio Dictation Test (/practice?id=332) →'
-            : '🎧 रामधारी हिंदी ऑडियो डिक्टेशन टेस्ट (/practice?id=1) →';
-        }
-
-        currentWords = tokenize(raw);
-        renderPassageWords();
-        resetTypingTest();
-      }
-
-      window.applyCustomPassage = function () {
-        if (!customInput.value.trim()) {
-          noticeEl.textContent = '⚠️ कृपया पहले कस्टम बॉक्स में कुछ शब्द पेस्ट करें।';
-          return;
-        }
-        loadSelectedPassage();
-        noticeEl.textContent = '✅ आपका कस्टम गद्यांश लोड हो गया है — टाइपिंग शुरू करें!';
-      };
-
-      window.toggleHtBackspace = function () {
-        backspaceLocked = !backspaceLocked;
-        var btn = document.getElementById('htBackspaceBtn');
-        btn.textContent = backspaceLocked ? '🔒 Backspace: LOCKED' : '⌫ Backspace: ON';
-        btn.classList.toggle('danger-active', backspaceLocked);
-      };
-
-      window.adjustHtFont = function (delta) {
-        fontSizeStep = Math.max(-2, Math.min(4, fontSizeStep + delta));
-        var pPx = (currentLang === 'english' ? 17 : 18) + fontSizeStep * 2;
-        var iPx = (currentLang === 'hindi' && modeSel.value === 'krutidev' ? 22 : 18) + fontSizeStep * 2;
-        passageBox.style.fontSize = pPx + 'px';
-        typingInput.style.fontSize = iPx + 'px';
-      };
-
-      function updateTelemetry() {
-        var typedWords = getTypedWords(typingInput.value);
-        var hasTrailingSpace = /\s$/.test(typingInput.value);
-        var completedCount = hasTrailingSpace ? typedWords.length : Math.max(0, typedWords.length - 1);
-        var correctCount = 0;
-        var wrongCount = 0;
-
-        for (var i = 0; i < currentWords.length; i++) {
-          var el = document.getElementById('htw_' + i);
-          if (!el) continue;
-          el.classList.remove('active', 'correct', 'wrong');
-          if (i < completedCount) {
-            if (typedWords[i] === currentWords[i]) {
-              el.classList.add('correct');
-              correctCount++;
-            } else {
-              el.classList.add('wrong');
-              wrongCount++;
-            }
-          } else if (i === completedCount) {
-            el.classList.add('active');
-            var topOff = el.offsetTop - passageBox.offsetTop;
-            if (topOff < passageBox.scrollTop || topOff > passageBox.scrollTop + passageBox.clientHeight - 44) {
-              passageBox.scrollTop = Math.max(0, topOff - 36);
-            }
-          }
-        }
-
-        var mins = Math.max(elapsedSec, 1) / 60;
-        var charsTyped = typingInput.value.length;
-        var grossWpm = elapsedSec > 0 ? Math.round((charsTyped / 5) / mins) : 0;
-        var netWpm = elapsedSec > 0 ? Math.max(0, Math.round((correctCount - wrongCount) / mins)) : 0;
-        var evalTotal = correctCount + wrongCount;
-        var acc = evalTotal > 0 ? Math.round((correctCount / evalTotal) * 100) : 100;
-
-        document.getElementById('htTimerVal').textContent = formatTime(remainingSec);
-        document.getElementById('htNetWpmVal').textContent = String(netWpm);
-        document.getElementById('htGrossWpmVal').textContent = String(grossWpm);
-        document.getElementById('htAccuracyVal').textContent = acc + '%';
-        document.getElementById('htProgressVal').textContent = Math.min(typedWords.length, currentWords.length) + ' / ' + currentWords.length;
-        document.getElementById('htBackspaceVal').textContent = String(backspaceCount);
-      }
-
-      function startTimerIfNeeded() {
-        if (isRunning || isFinished) return;
-        isRunning = true;
-        noticeEl.textContent = '⏱️ टेस्ट चालू है — सटीकता के साथ निरंतर टाइप करें...';
-        timerId = setInterval(function () {
-          elapsedSec++;
-          remainingSec = Math.max(0, durationSec - elapsedSec);
-          updateTelemetry();
-          if (remainingSec <= 0) {
-            window.submitTypingTest(true);
-          }
-        }, 1000);
-      }
-
-      window.resetTypingTest = function () {
-        clearInterval(timerId);
-        timerId = null;
-        isRunning = false;
-        isFinished = false;
-        durationSec = parseInt(durSel.value, 10) || 300;
-        remainingSec = durationSec;
-        elapsedSec = 0;
-        totalKeystrokes = 0;
-        backspaceCount = 0;
-        typingInput.disabled = false;
-        typingInput.value = '';
-        passageBox.scrollTop = 0;
-        resultPanel.classList.remove('open');
-        noticeEl.textContent = '💡 तैयार: पहला अक्षर दबाते ही ' + Math.round(durationSec / 60) + ' मिनट का टाइमर शुरू होगा।';
-        renderPassageWords();
-        updateTelemetry();
-      };
-
-      window.submitTypingTest = async function (autoExpired) {
-        if (isFinished) return;
-        var rawText = typingInput.value || '';
-        if (!autoExpired && !rawText.trim()) {
-          noticeEl.textContent = '⚠️ स्कोरकार्ड देखने के लिए कम से कम एक वाक्य टाइप करें।';
-          return;
-        }
-        clearInterval(timerId);
-        timerId = null;
-        isRunning = false;
-        isFinished = true;
-        typingInput.disabled = true;
-
-        var finalText = rawText;
-        if (currentLang === 'hindi' && modeSel.value === 'krutidev' && rawText.trim()) {
-          try {
-            var res = await fetch('/api/tools/convert-font', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ text: rawText, direction: 'to_mangal' })
-            });
-            var data = await res.json();
-            if (res.ok && data.success && data.result) {
-              finalText = data.result;
-            } else {
-              finalText = krutiToUnicode(rawText);
-            }
-          } catch (e) {
-            finalText = krutiToUnicode(rawText);
-          }
-        }
-
-        var typedWords = tokenize(finalText);
-        var effSec = Math.max(elapsedSec, 5);
-        var mins = effSec / 60;
-
-        var correct = 0;
-        var wrong = 0;
-        var diffHtml = [];
-        var maxIdx = Math.min(currentWords.length, typedWords.length);
-
-        for (var i = 0; i < maxIdx; i++) {
-          if (typedWords[i] === currentWords[i]) {
-            correct++;
-            diffHtml.push('<span class="diff-ok">' + escapeHtml(typedWords[i]) + '</span>');
-          } else {
-            wrong++;
-            diffHtml.push(
-              '<span class="diff-err">' + escapeHtml(typedWords[i]) +
-              ' <span class="diff-exp">[' + escapeHtml(currentWords[i]) + ']</span></span>'
-            );
-          }
-        }
-        if (typedWords.length > currentWords.length) {
-          wrong += (typedWords.length - currentWords.length);
-        }
-
-        var effectiveKeystrokes = Math.max(totalKeystrokes, rawText.length);
-        var grossWpm = Math.round((rawText.length / 5) / mins);
-        var netWpm = Math.max(0, Math.round((correct - wrong) / mins));
-        var accuracy = typedWords.length > 0 ? Math.round((correct / typedWords.length) * 100) : 0;
-
-        document.getElementById('resNetWpm').textContent = String(netWpm);
-        document.getElementById('resGrossWpm').textContent = String(grossWpm);
-        document.getElementById('resAccuracy').textContent = accuracy + '%';
-        document.getElementById('resCorrect').textContent = String(correct);
-        document.getElementById('resWrong').textContent = String(wrong);
-        document.getElementById('resKeystrokes').textContent = String(effectiveKeystrokes);
-        document.getElementById('resBackspaces').textContent = String(backspaceCount);
-
-        var verdict = 'प्रैक्टिस जारी रखें 💪';
-        var verdictBg = '#d97706';
-        if (currentLang === 'english') {
-          if (netWpm >= 40 && accuracy >= 95) {
-            verdict = '🏆 High Court / SSC Grade C English (Excellent!)';
-            verdictBg = '#059669';
-          } else if (netWpm >= 30 && accuracy >= 90) {
-            verdict = '✅ SSC / CPCT Qualifying Level';
-            verdictBg = '#2563eb';
-          }
-        } else {
-          if (netWpm >= 35 && accuracy >= 95) {
-            verdict = '🏆 High Court / SSC Grade C लेवल (उत्कृष्ट!)';
-            verdictBg = '#059669';
-          } else if (netWpm >= 25 && accuracy >= 90) {
-            verdict = '✅ UPSSSC / CPCT क्वालिफाइंग लेवल';
-            verdictBg = '#2563eb';
-          }
-        }
-        var badge = document.getElementById('htVerdictBadge');
-        badge.textContent = verdict;
-        badge.style.background = verdictBg;
-
-        var modeLabel = currentLang === 'english'
-          ? 'English QWERTY'
-          : (modeSel.value === 'krutidev' ? 'Kruti Dev 010' : 'Mangal Unicode');
-        document.getElementById('htResultSummaryText').textContent =
-          (autoExpired ? '⏱️ निर्धारित समय समाप्त हुआ। ' : '✅ टेस्ट सबमिट किया गया। ') +
-          'मोड: ' + modeLabel + ' • समय: ' + effSec + ' सेकंड';
-
-        document.getElementById('htDiffBox').innerHTML = diffHtml.join(' ');
-        resultPanel.classList.add('open');
-        resultPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-        noticeEl.textContent = '📊 स्कोरकार्ड नीचे तैयार है। नया टेस्ट देने के लिए "रीसेट" दबाएं।';
-      };
-
-      function escapeHtml(s) {
-        return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-      }
-
-      typingInput.addEventListener('keydown', function (e) {
-        if (isFinished) return;
-        totalKeystrokes++;
-        if (e.key === 'Backspace') {
-          backspaceCount++;
-          if (backspaceLocked) {
-            e.preventDefault();
-            noticeEl.textContent = '🔒 Backspace लॉक सक्रिय है — बिना बैकस्पेस के आगे बढ़ें।';
-            return;
-          }
-        }
-        if (e.key === 'Delete' && backspaceLocked) {
-          e.preventDefault();
-        }
-      });
-
-      typingInput.addEventListener('paste', function (e) {
-        e.preventDefault();
-        noticeEl.textContent = '🚫 टाइपिंग टेस्ट में कॉपी-पेस्ट की अनुमति नहीं है।';
-      });
-
-      typingInput.addEventListener('input', function () {
-        if (!isFinished && typingInput.value.length > 0) {
-          startTimerIfNeeded();
-        }
-        updateTelemetry();
-      });
-
-      modeSel.addEventListener('change', function () {
-        applyLanguageStyling();
-        updateTelemetry();
-      });
-
-      passageSel.addEventListener('change', loadSelectedPassage);
-      durSel.addEventListener('change', resetTypingTest);
-
-      async function hydrateSitePassages() {
-        var badgeEl = document.getElementById('htSitePassagesBadge');
-        try {
-          var res = await fetch('/api/tools/typing-passages');
-          var data = await res.json();
-          var items = (data && data.passages) || [];
-          SITE_PASSAGES = { hindi: [], english: [] };
-          for (var i = 0; i < items.length; i++) {
-            var it = items[i];
-            if (it.language === 'english') SITE_PASSAGES.english.push(it);
-            else SITE_PASSAGES.hindi.push(it);
-          }
-          if (badgeEl) {
-            badgeEl.textContent = '✅ ' + items.length + ' वेबसाइट गद्यांश उपलब्ध (रामधारी, आनंद, कैलाश चंद्र)';
-          }
-          var wasModified = isRunning || typingInput.value.trim().length > 0;
-          if (!wasModified) {
-            var prefKey = currentLang === 'hindi' && SITE_PASSAGES.hindi.length
-              ? 'site_' + SITE_PASSAGES.hindi[0].id
-              : (currentLang === 'english' && SITE_PASSAGES.english.length ? 'site_' + SITE_PASSAGES.english[0].id : null);
-            populatePassageDropdown(prefKey);
-            loadSelectedPassage();
-          } else {
-            populatePassageDropdown(passageSel.value);
-          }
-        } catch (err) {
-          if (badgeEl) badgeEl.textContent = '📝 मानक परीक्षा गद्यांश तैयार हैं';
-        }
-      }
-
-      var urlLang = new URLSearchParams(window.location.search).get('lang');
-      currentLang = (urlLang === 'en' || urlLang === 'english') ? 'english' : 'hindi';
-      applyLanguageStyling();
-      populatePassageDropdown();
-      loadSelectedPassage();
-      hydrateSitePassages();
-    })();
-  </script>
+  <script>window.STENO_TYPING_CONFIG = { defaultLang: 'hindi' };</script>
+  <script defer src="/js/keyboard_map.min.js?v=8.2"></script>
+  <script defer src="/js/typing-studio.min.js?v=1.0"></script>
 </body>
 </html>
