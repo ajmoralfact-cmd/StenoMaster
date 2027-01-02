@@ -845,7 +845,7 @@ class StenoApp {
         this.updateUserUI();
       }
       this.restoreRouteOnLoad();
-      this.initStatsCarousel(); this.initHeroPosterCarousel(); this.renderHorizontalCategories(); this.loadHomePulse();
+      this.initStatsCarousel(); this.initHeroPosterCarousel(); this.renderHorizontalCategories(); this.initHomeExamSwitcher(); this.loadHomePulse();
 
       // Parallel background refresh without blocking initial render; defer full 822-passage list unless needed immediately
       const initHash = (window.location.hash || '').toLowerCase();
@@ -873,7 +873,7 @@ class StenoApp {
       this.hideAuthGateway();
       this.updateUserUI();
       this.restoreRouteOnLoad();
-      this.initStatsCarousel(); this.initHeroPosterCarousel(); this.renderHorizontalCategories(); this.loadHomePulse();
+      this.initStatsCarousel(); this.initHeroPosterCarousel(); this.renderHorizontalCategories(); this.initHomeExamSwitcher(); this.loadHomePulse();
 
       // Parallel background load of categories for guest browsing; defer full passages list off critical path
       const guestNeedsPassagesNow = hash.toLowerCase().includes('classes') || hash.toLowerCase().includes('bookmarks');
@@ -1722,14 +1722,12 @@ class StenoApp {
       this.showToast('🎉 StenoMaster ऐप सफलतापूर्वक इंस्टॉल हो गया!', 'success');
     });
 
-    // Mount Mobile Download App Popup on Page Load
+    // Keep homepage free of floating bottom-right install overlays; top header Install button handles PWA install
     if (document.readyState === 'loading') {
       document.addEventListener('DOMContentLoaded', () => {
-        this.mountPwaInstallPopup();
         this.checkGlobalCampaignBanner();
       });
     } else {
-      this.mountPwaInstallPopup();
       this.checkGlobalCampaignBanner();
     }
   }
@@ -3320,7 +3318,7 @@ class StenoApp {
         if (isProHeader) {
           planBadge.classList.remove('free-demo-pill');
           if (pIcon) pIcon.textContent = '👑';
-          if (pText) pText.textContent = isEnUi ? 'PRO Active' : 'PRO सक्रिय';
+          if (pText) pText.textContent = 'PRO';
           planBadge.title = isEnUi ? 'View Active Plan' : 'सक्रिय प्लान देखें';
         } else {
           planBadge.classList.add('free-demo-pill');
@@ -3438,43 +3436,126 @@ class StenoApp {
     if (mobileStats) mobileStats.classList.toggle('zero-state-hidden', !hasPractice);
   }
 
+  initHomeExamSwitcher() {
+    let savedExam = 'all';
+    try { savedExam = localStorage.getItem('stenomaster_selected_exam') || 'all'; } catch (e) {}
+    if (!['all', 'ssc', 'upsssc', 'court', 'english'].includes(savedExam)) savedExam = 'all';
+    this.selectHomeExam(savedExam);
+  }
+
+  selectHomeExam(examKey, btnEl = null) {
+    const key = ['all', 'ssc', 'upsssc', 'court', 'english'].includes(examKey) ? examKey : 'all';
+    this.currentHomeExam = key;
+    try { localStorage.setItem('stenomaster_selected_exam', key); } catch (e) {}
+
+    document.querySelectorAll('#homeExamPillsRow .exam-pill').forEach(b => {
+      const bKey = b.getAttribute('data-exam');
+      b.classList.toggle('active', bKey === key);
+    });
+    if (btnEl) btnEl.classList.add('active');
+
+    this.applyHomeExamQuickCards();
+    this.applyHomeExamCategoriesFilter();
+  }
+
+  applyHomeExamQuickCards() {
+    const isEn = this.currentLang === 'en';
+    const key = this.currentHomeExam || 'all';
+    const presets = {
+      all: {
+        heading: isEn ? 'Quick Start — Start Practice in 1 Click' : 'क्विक स्टार्ट — 1 क्लिक में अभ्यास शुरू करें',
+        cards: [
+          { icon: '🎧', title: isEn ? 'Hindi Steno 80 WPM' : 'हिंदी स्टेनो 80 WPM', sub: isEn ? 'Ramdhari Vol 1 • Class 1' : 'रामधारी खंड 1 • अभ्यास 1', btn: isEn ? '▶ Start Free' : '▶ शुरू करें', action: () => this.openPractice(1) },
+          { icon: '🚀', title: isEn ? 'Hindi Steno 100 WPM' : 'हिंदी स्टेनो 100 WPM', sub: isEn ? 'Speed Test • 100 WPM' : 'स्पीड टेस्ट • 100 WPM', btn: isEn ? '▶ Start Free' : '▶ शुरू करें', action: () => this.openPractice(860) },
+          { icon: '📘', title: 'English Steno 80/100', sub: 'Kailash Chandra Vol 1', btn: isEn ? '▶ Start Free' : '▶ शुरू करें', action: () => this.openPractice(331) },
+          { icon: '⌨️', title: isEn ? 'Typing Speed Test' : 'टाइपिंग स्पीड टेस्ट', sub: isEn ? 'Hindi / English • No Audio' : 'हिंदी / English • बिना ऑडियो', btn: isEn ? '▶ Start Typing' : '▶ टाइपिंग शुरू', action: () => { window.location.href = '/hindi-typing-speed-test'; } }
+        ]
+      },
+      ssc: {
+        heading: isEn ? 'Quick Start — SSC Steno Practice in 1 Click' : 'क्विक स्टार्ट — SSC स्टेनो अभ्यास (1 क्लिक)',
+        cards: [
+          { icon: '🎧', title: isEn ? 'SSC Grade D • 80 WPM' : 'SSC ग्रेड D • 80 WPM', sub: isEn ? 'Ramdhari Vol 1 • Class 1' : 'रामधारी खंड 1 • अभ्यास 1', btn: isEn ? '▶ Start Test' : '▶ टेस्ट शुरू', action: () => this.openPractice(1) },
+          { icon: '🚀', title: isEn ? 'SSC Grade C • 100 WPM' : 'SSC ग्रेड C • 100 WPM', sub: isEn ? '100 WPM Speed Special' : '100 WPM स्पीड स्पेशल', btn: isEn ? '▶ Start Test' : '▶ टेस्ट शुरू', action: () => this.openPractice(860) },
+          { icon: '📘', title: 'English Steno 80/100', sub: 'Kailash Chandra Vol 1', btn: isEn ? '▶ Start Test' : '▶ टेस्ट शुरू', action: () => this.openPractice(331) },
+          { icon: '⌨️', title: isEn ? 'Typing Speed Test' : 'टाइपिंग स्पीड टेस्ट', sub: isEn ? 'Hindi / English • No Audio' : 'हिंदी / English • बिना ऑडियो', btn: isEn ? '▶ Start Typing' : '▶ टाइपिंग शुरू', action: () => { window.location.href = '/hindi-typing-speed-test'; } }
+        ]
+      },
+      upsssc: {
+        heading: isEn ? 'Quick Start — UPSSSC Steno Practice in 1 Click' : 'क्विक स्टार्ट — UPSSSC स्टेनो अभ्यास (1 क्लिक)',
+        cards: [
+          { icon: '🎧', title: isEn ? 'UPSSSC Steno • 80 WPM' : 'UPSSSC स्टेनो • 80 WPM', sub: isEn ? 'Ramdhari Vol 1 • Class 1' : 'रामधारी खंड 1 • अभ्यास 1', btn: isEn ? '▶ Start Test' : '▶ टेस्ट शुरू', action: () => this.openPractice(1) },
+          { icon: '⌨️', title: isEn ? 'Hindi Typing • 25 WPM' : 'हिंदी टाइपिंग • 25 WPM', sub: isEn ? 'Mangal / Kruti Dev Test' : 'मंगल / कृति देव टेस्ट', btn: isEn ? '▶ Start Typing' : '▶ टाइपिंग शुरू', action: () => { window.location.href = '/hindi-typing-speed-test'; } },
+          { icon: '📰', title: isEn ? 'Anand Patrika • 90 WPM' : 'आनंद पत्रिका • 90 WPM', sub: isEn ? 'Anand Issue 01 • Class 1' : 'अंक 01 • अभ्यास 1', btn: isEn ? '▶ Start Test' : '▶ टेस्ट शुरू', action: () => this.openPractice(297) },
+          { icon: '📗', title: isEn ? 'Ramdhari Vol 2 • 80 WPM' : 'रामधारी खंड 2 • 80 WPM', sub: isEn ? 'Editorial Matter • Class 1' : 'संपादकीय • अभ्यास 1', btn: isEn ? '▶ Start Test' : '▶ टेस्ट शुरू', action: () => this.openPractice(147) }
+        ]
+      },
+      court: {
+        heading: isEn ? 'Quick Start — High Court Steno Practice in 1 Click' : 'क्विक स्टार्ट — हाई कोर्ट / सिविल कोर्ट अभ्यास',
+        cards: [
+          { icon: '⚖️', title: isEn ? 'Court Matter • 90 WPM' : 'कोर्ट स्पेशल • 90 WPM', sub: isEn ? 'Anand Patrika • Class 1' : 'आनंद पत्रिका • अभ्यास 1', btn: isEn ? '▶ Start Test' : '▶ टेस्ट शुरू', action: () => this.openPractice(297) },
+          { icon: '📗', title: isEn ? 'Editorial & Legal • 80 WPM' : 'संपादकीय मैटर • 80 WPM', sub: isEn ? 'Ramdhari Vol 2 • Class 1' : 'रामधारी खंड 2 • अभ्यास 1', btn: isEn ? '▶ Start Test' : '▶ टेस्ट शुरू', action: () => this.openPractice(147) },
+          { icon: '🚀', title: isEn ? 'High Speed • 100 WPM' : 'हाई स्पीड • 100 WPM', sub: isEn ? '100 WPM Speed Special' : '100 WPM स्पीड स्पेशल', btn: isEn ? '▶ Start Test' : '▶ टेस्ट शुरू', action: () => this.openPractice(860) },
+          { icon: '⌨️', title: isEn ? 'Typing Speed Test' : 'टाइपिंग स्पीड टेस्ट', sub: isEn ? 'Hindi / English • No Audio' : 'हिंदी / English • बिना ऑडियो', btn: isEn ? '▶ Start Typing' : '▶ टाइपिंग शुरू', action: () => { window.location.href = '/hindi-typing-speed-test'; } }
+        ]
+      },
+      english: {
+        heading: isEn ? 'Quick Start — English Shorthand Practice in 1 Click' : 'क्विक स्टार्ट — English Shorthand (1 क्लिक)',
+        cards: [
+          { icon: '📘', title: 'Kailash Chandra • Class 1', sub: 'Vol 1 • 80 WPM Dictation', btn: isEn ? '▶ Start Test' : '▶ टेस्ट शुरू', action: () => this.openPractice(331) },
+          { icon: '🚀', title: 'Kailash Chandra • Class 2', sub: 'Vol 1 • Free Practice', btn: isEn ? '▶ Start Test' : '▶ टेस्ट शुरू', action: () => this.openPractice(332) },
+          { icon: '🏛️', title: isEn ? 'All 24 Volumes (528)' : 'सभी 24 वॉल्यूम (528)', sub: 'Outlines PDF + Audio', btn: isEn ? '▶ Open Series' : '▶ वॉल्यूम खोलें', action: () => this.openCategoryDetail(132) },
+          { icon: '⌨️', title: 'English Typing Test', sub: 'High Speed • No Audio', btn: isEn ? '▶ Start Typing' : '▶ टाइपिंग शुरू', action: () => { window.location.href = '/english-typing-speed-test'; } }
+        ]
+      }
+    };
+    const cfg = presets[key] || presets.all;
+    const hEl = document.getElementById('qftHeading');
+    if (hEl) hEl.textContent = cfg.heading;
+    cfg.cards.forEach((c, idx) => {
+      const n = idx + 1;
+      const cardEl = document.getElementById('qftCard' + n);
+      const icEl = document.getElementById('qftIcon' + n);
+      const tEl = document.getElementById('qftTitle' + n);
+      const sEl = document.getElementById('qftSub' + n);
+      const bEl = document.getElementById('qftBtn' + n);
+      if (icEl) icEl.textContent = c.icon;
+      if (tEl) tEl.textContent = c.title;
+      if (sEl) sEl.textContent = c.sub;
+      if (bEl) bEl.textContent = c.btn;
+      if (cardEl) cardEl.onclick = c.action;
+    });
+  }
+
+  applyHomeExamCategoriesFilter() {
+    const container = document.getElementById('homeCategoriesList');
+    if (!container) return;
+    const key = this.currentHomeExam || 'all';
+    const allowMap = {
+      all: null,
+      ssc: [126, 129, 132],
+      upsssc: [126, 130, 131],
+      court: [129, 130, 131, 132],
+      english: [132]
+    };
+    const allowed = allowMap[key];
+    const cards = container.querySelectorAll('.category-series-card');
+    cards.forEach(card => {
+      const oc = card.getAttribute('onclick') || '';
+      const m = oc.match(/openCategoryDetail\((\d+)\)/);
+      const cid = m ? Number(m[1]) : 0;
+      if (!allowed || allowed.includes(cid)) {
+        card.style.removeProperty('display');
+      } else {
+        card.style.setProperty('display', 'none', 'important');
+      }
+    });
+  }
+
   syncHomeLaunchpadLang() {
     const isEn = this.currentLang === 'en';
-    const map = isEn ? {
-      qftHeading: 'Start Free Test in 1 Click (No Login Needed)',
-      qftTitle1: 'Hindi Steno 80 WPM', qftSub1: 'Ramdhari Vol 1 • Class 1', qftBtn1: '▶ Start Free',
-      qftTitle2: 'Hindi Steno 100 WPM', qftSub2: 'Speed Test • 100 WPM', qftBtn2: '▶ Start Free',
-      qftTitle3: 'English Steno 80/100', qftSub3: 'Kailash Chandra Vol 1', qftBtn3: '▶ Start Free',
-      qftTitle4: 'Typing Speed Test', qftSub4: 'Hindi / English • No Audio', qftBtn4: '▶ Start Typing',
-      zeroChallengeBtn: '▶ Start 5-Min Challenge',
-      mcpsTitle: 'Complete Shorthand Mastery • 60–160 WPM',
-      mcpsCtaBtn: '🎁 Take 1st Free Test →'
-    } : {
-      qftHeading: '1 क्लिक में फ्री टेस्ट शुरू करें (बिना लॉगिन)',
-      qftTitle1: 'हिंदी स्टेनो 80 WPM', qftSub1: 'रामधारी खंड 1 • अभ्यास 1', qftBtn1: '▶ फ्री शुरू करें',
-      qftTitle2: 'हिंदी स्टेनो 100 WPM', qftSub2: 'स्पीड टेस्ट • 100 WPM', qftBtn2: '▶ फ्री शुरू करें',
-      qftTitle3: 'English Steno 80/100', qftSub3: 'Kailash Chandra Vol 1', qftBtn3: '▶ फ्री शुरू करें',
-      qftTitle4: 'टाइपिंग स्पीड टेस्ट', qftSub4: 'हिंदी / English • बिना ऑडियो', qftBtn4: '▶ टाइपिंग शुरू',
-      zeroChallengeBtn: '▶ 5-मिनट चैलेंज शुरू करें',
-      mcpsTitle: 'Complete Shorthand Mastery • 60–160 WPM',
-      mcpsCtaBtn: '🎁 पहला फ्री टेस्ट दें →'
-    };
-    Object.keys(map).forEach(id => {
-      const el = document.getElementById(id);
-      if (el) el.textContent = map[id];
-    });
-    const zTxt = document.getElementById('zeroChallengeText');
-    if (zTxt) {
-      zTxt.innerHTML = isEn
-        ? '<strong>First Step:</strong> Complete 1 Free Dictation Test to unlock your <strong>Live WPM Speedometer, Accuracy &amp; All-India Rank</strong>'
-        : '<strong>पहला कदम:</strong> 1 फ्री डिक्टेशन टेस्ट पूरा करें और अपनी <strong>लाइव WPM स्पीडमीटर, सटीकता व ऑल-इंडिया रैंक</strong> अनलॉक करें';
-    }
-    document.querySelectorAll('.poster-cta-primary-txt').forEach(el => {
-      el.textContent = isEn ? 'Take 1st Free Test Now →' : 'पहला फ्री टेस्ट अभी दें →';
-    });
-    document.querySelectorAll('.poster-cta-sec-txt').forEach(el => {
-      el.textContent = isEn ? 'View Pro Plans (56% OFF)' : 'प्लान देखें (56% OFF)';
-    });
+    const examAll = document.getElementById('examLabelAll');
+    if (examAll) examAll.textContent = isEn ? 'All Exams' : 'सभी परीक्षाएं';
+    this.applyHomeExamQuickCards();
     if (this._lastHomePulse) this._applyHomePulseText(this._lastHomePulse);
   }
 
@@ -3488,14 +3569,12 @@ class StenoApp {
     const enSuffix = today > 0 ? (' (' + today + ' today)') : '';
     const hiSuffix = today > 0 ? (' (आज ' + today + ')') : '';
     const txt = isEn
-      ? ('Live: ' + total + '+ tests completed' + enSuffix + ' • Top Accuracy: ' + topAcc + '%')
-      : ('लाइव: ' + total + '+ अभ्यास पूर्ण' + hiSuffix + ' • सर्वश्रेष्ठ सटीकता: ' + topAcc + '%');
+      ? ('Live: ' + total + '+ tests' + enSuffix + ' • Top: ' + topAcc + '%')
+      : ('लाइव: ' + total + '+ अभ्यास' + hiSuffix + ' • ' + topAcc + '%');
     ['homePulseTextShared', 'homePulseTextDesktop'].forEach(id => {
       const el = document.getElementById(id);
       if (el) el.textContent = txt;
     });
-    const mEl = document.getElementById('mobileHomeLivePulse');
-    if (mEl) mEl.textContent = `🟢 ${txt}`;
   }
 
   loadHomePulse() {
@@ -7914,7 +7993,10 @@ class StenoApp {
       const homeHtml = homeCatsOnly.map(buildCatCard).join('');
       const html = displayCats.map(buildCatCard).join('');
 
-      if (homeContainer) homeContainer.innerHTML = homeHtml;
+      if (homeContainer) {
+        homeContainer.innerHTML = homeHtml;
+        this.applyHomeExamCategoriesFilter();
+      }
       if (classesContainer) {
         classesContainer.innerHTML = html;
         if (this.activeClassesSpeedFilter) {
